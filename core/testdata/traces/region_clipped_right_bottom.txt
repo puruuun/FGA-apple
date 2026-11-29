@@ -1,0 +1,7 @@
+0 screenshot 0 color=false
+40000000 highlight 1540,813,250,188 Success 300000000
+= findAll [2420,1320,100,80@0.9]
+40000000 screenshot 0 color=false
+80000000 highlight 1540,813,250,188 Info 300000000
+= getPattern pattern edge 80x70
+= end

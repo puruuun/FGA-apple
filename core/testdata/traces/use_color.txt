@@ -1,0 +1,13 @@
+0 screenshot 0 color=true
+40000000 highlight 353,188,250,125 Success 300000000
+= color true
+40000000 screenshot 0 color=true
+80000000 highlight 353,188,250,125 Success 300000000
+= nested true
+80000000 screenshot 0 color=false
+120000000 highlight 353,188,250,125 Success 300000000
+= after nested true
+120000000 screenshot 0 color=false
+160000000 highlight 353,188,250,125 Success 300000000
+= outside true
+= end

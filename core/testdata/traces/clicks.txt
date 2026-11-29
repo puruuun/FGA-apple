@@ -1,0 +1,5 @@
+0 click 665,313 x1
+120000000 click 478,250 x2
+240000000 click 34,1875 x1
+= clicked ok
+= end

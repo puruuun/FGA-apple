@@ -1,0 +1,2 @@
+0 screenshot 0 color=false
+= abort

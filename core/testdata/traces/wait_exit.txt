@@ -1,0 +1,4 @@
+0 sleep 600000000
+= first ok
+600000000 sleep 600000000 interrupted
+= abort

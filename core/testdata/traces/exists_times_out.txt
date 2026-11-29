@@ -1,0 +1,13 @@
+0 screenshot 0 color=false
+40000000 highlight 353,188,250,125 Error 300000000
+40000000 sleep 290000000
+330000000 screenshot 0 color=false
+370000000 highlight 353,188,250,125 Error 300000000
+370000000 sleep 290000000
+660000000 screenshot 0 color=false
+700000000 highlight 353,188,250,125 Error 300000000
+700000000 sleep 290000000
+990000000 screenshot 0 color=false
+1030000000 highlight 353,188,250,125 Error 300000000
+= exists false
+= end

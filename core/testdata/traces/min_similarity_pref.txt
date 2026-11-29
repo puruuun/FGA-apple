@@ -1,0 +1,7 @@
+0 screenshot 0 color=false
+40000000 highlight 353,188,250,125 Error 300000000
+= default []
+40000000 screenshot 0 color=false
+80000000 highlight 353,188,250,125 Success 300000000
+= 0.8 [600,400,100,80@0.85]
+= end
