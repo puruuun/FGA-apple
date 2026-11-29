@@ -14,11 +14,13 @@ import org.opencv.core.Mat
 import org.opencv.imgproc.Imgproc
 import java.io.File
 
-fun main(args: Array<String>) {
+fun main(args: Array<String>) = runCommand(args, BoardFacing.live())
+
+internal fun runCommand(args: Array<String>, facing: BoardFacing) {
     when (args.firstOrNull()) {
         "probe" -> probe(args.drop(1))
         "screen" -> screen(args.drop(1))
-        "battle" -> battle(args.drop(1))
+        "battle" -> battle(args.drop(1), facing)
         "regions" -> regions()
         else -> println(
             """
@@ -52,8 +54,8 @@ private fun regions() {
     component.gestures().close()
 }
 
-internal fun battle(args: List<String>, ports: BattlePorts = BattlePorts.real()) {
-    val start = launchBattle(args, ports) ?: return
+internal fun battle(args: List<String>, facing: BoardFacing) {
+    val start = launchBattle(args, BattlePorts.real(facing)) ?: return
     val prefs = start.prefs
     val dryRun = start.dryRun
     val stopFile = start.stopFile

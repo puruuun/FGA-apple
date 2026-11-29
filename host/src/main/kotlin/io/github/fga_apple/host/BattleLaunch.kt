@@ -20,11 +20,8 @@ class BattlePorts(
     val guard: (IPerServerConfigPrefs, Boolean) -> RefillDecision
 ) {
     companion object {
-        fun real(
-            hostConfig: () -> HostConfig = boardFacing.hostConfig,
-            openRecorder: (File, HostConfig, HostPreferences) -> Recorder = boardFacing.openRecorder,
-            buildGraph: (HostPreferences, HostConfig, Recorder?) -> HostGraph = boardFacing.buildGraph
-        ) = BattlePorts(hostConfig, openRecorder, buildGraph, RefillGuard::decide)
+        fun real(facing: BoardFacing) =
+            BattlePorts(facing.hostConfig, facing.openRecorder, facing.buildGraph, RefillGuard::decide)
     }
 }
 
@@ -56,8 +53,6 @@ class BoardFacing(
         )
     }
 }
-
-internal var boardFacing: BoardFacing = BoardFacing.live()
 
 class BattleStart(
     val prefs: HostPreferences,

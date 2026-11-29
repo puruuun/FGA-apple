@@ -7,6 +7,7 @@ import io.github.fate_grand_automata.scripts.prefs.IPerServerConfigPrefs
 import io.github.fga_apple.host.di.HostConfig
 import io.github.fga_apple.host.di.HostGraph
 import io.github.fga_apple.host.prefs.HostPreferences
+import io.github.fga_apple.host.prefs.PrefsFixtures
 import io.github.fga_apple.host.recording.RawFrameSource
 import io.github.fga_apple.host.recording.Recorder
 import io.github.lib_automata.ExitManager
@@ -23,7 +24,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -91,16 +91,9 @@ class BattleLaunchTest {
     private val tmp: File = Files.createTempDirectory("battle-launch").toFile()
     private val events = mutableListOf<String>()
     private val touched = Touched(events)
-    private val liveFacing = boardFacing
-
-    @BeforeTest
-    fun fakeTheBoardFacingParts() {
-        boardFacing = touched.facing(tmp)
-    }
 
     @AfterTest
     fun cleanup() {
-        boardFacing = liveFacing
         tmp.deleteRecursively()
     }
 
@@ -197,7 +190,7 @@ class BattleLaunchTest {
 
     @Test
     fun theRealPortsGuardRefusesGoldAndProceedsOnCopper() {
-        val real = BattlePorts.real()
+        val real = BattlePorts.real(touched.facing(tmp))
         val gold = HostPreferences.load(configFile(listOf("Gold"), "Gold")).selectedServerConfigPref
         assertIs<RefillDecision.Refuse>(real.guard(gold, true))
         val copper = HostPreferences.load(configFile(listOf("Copper"))).selectedServerConfigPref
@@ -209,9 +202,11 @@ class BattleLaunchTest {
     fun buildingTheRealPortsInvokesNoneOfTheirActions() {
         var calls = 0
         val real = BattlePorts.real(
-            hostConfig = { calls++; HostConfig(dataDir = tmp) },
-            openRecorder = { _, _, _ -> calls++; throw BoardReached() },
-            buildGraph = { _, _, _ -> calls++; throw BoardReached() }
+            BoardFacing(
+                hostConfig = { calls++; HostConfig(dataDir = tmp) },
+                openRecorder = { _, _, _ -> calls++; throw BoardReached() },
+                buildGraph = { _, _, _ -> calls++; throw BoardReached() }
+            )
         )
         assertEquals(0, calls)
         real.hostConfig()
@@ -222,7 +217,7 @@ class BattleLaunchTest {
     fun battleStopsOnARefusalWithoutTouchingAnything() {
         for (flags in listOf(emptyList(), listOf("--dry-run"), listOf("--record=${File(tmp, "rec").path}"))) {
             val args = listOf(configFile(listOf("Copper", "Gold")).path, "--allow-refill") + flags
-            battle(args, touched.ports(tmp))
+            battle(args, touched.facing(tmp))
             assertEquals(0, touched.total, flags.toString())
             assertTrue(events.isEmpty(), flags.toString())
         }
@@ -230,27 +225,35 @@ class BattleLaunchTest {
 
     @Test
     fun battleReachesTheBoardOnAnAcceptedConfig() {
-        assertFailsWith<BoardReached> { battle(listOf(configFile(emptyList()).path), touched.ports(tmp)) }
+        assertFailsWith<BoardReached> { battle(listOf(configFile(emptyList()).path), touched.facing(tmp)) }
         assertEquals(listOf("battle"), events)
     }
 
     @Test
     fun theCommandLineEntryRefusesGoldWithTheRealGuardAndTouchesNothing() {
-        main(arrayOf("battle", configFile(listOf("Gold"), "Gold").path, "--allow-refill"))
+        runCommand(arrayOf("battle", configFile(listOf("Gold"), "Gold").path, "--allow-refill"), touched.facing(tmp))
         assertEquals(0, touched.total)
         assertTrue(events.isEmpty())
     }
 
     @Test
     fun theCommandLineEntryReachesTheFakedGraphOnAnAcceptedConfig() {
-        assertFailsWith<BoardReached> { main(arrayOf("battle", configFile(emptyList()).path)) }
+        assertFailsWith<BoardReached> { runCommand(arrayOf("battle", configFile(emptyList()).path), touched.facing(tmp)) }
         assertEquals(listOf("battle"), events)
         assertEquals(1, touched.graphs.size)
     }
 
     @Test
-    fun battleWithDefaultPortsRefusesCopperAndGoldWithTheRealGuard() {
-        battle(listOf(configFile(listOf("Copper", "Gold")).path, "--allow-refill"))
+    fun battleRefusesCopperAndGoldWithTheRealGuard() {
+        battle(listOf(configFile(listOf("Copper", "Gold")).path, "--allow-refill"), touched.facing(tmp))
         assertEquals(0, touched.total)
+    }
+
+    @Test
+    fun noTestSourceBuildsTheLiveBoardFacing() {
+        val forbidden = "BoardFacing" + ".live"
+        val sources = File(PrefsFixtures.root, "host/src/test").walkTopDown().filter { it.extension == "kt" }.toList()
+        assertTrue(sources.size > 1)
+        assertEquals(emptyList(), sources.filter { forbidden in it.readText() }.map { it.name })
     }
 }
