@@ -5,11 +5,11 @@ use crate::game_area_manager::GameAreaManager;
 use crate::pattern::Pattern;
 use crate::scale::Scale;
 use crate::screenshot_service::ScreenshotService;
-use crate::shared::{Shared, borrow, borrow_mut};
+use crate::shared::{borrow, borrow_mut};
 
 pub struct ScreenshotManager<'a, P> {
     game_area_manager: &'a dyn GameAreaManager,
-    screenshot_service: Shared<'a, dyn ScreenshotService<P> + 'a>,
+    screenshot_service: &'a dyn ScreenshotService<P>,
     scale: &'a dyn Scale,
     use_previous_snap: Cell<bool>,
     previous_pattern: RefCell<Option<P>>,
@@ -18,7 +18,7 @@ pub struct ScreenshotManager<'a, P> {
 impl<'a, P: Pattern> ScreenshotManager<'a, P> {
     pub fn new(
         game_area_manager: &'a dyn GameAreaManager,
-        screenshot_service: Shared<'a, dyn ScreenshotService<P> + 'a>,
+        screenshot_service: &'a dyn ScreenshotService<P>,
         scale: &'a dyn Scale,
     ) -> Self {
         Self {
@@ -39,8 +39,7 @@ impl<'a, P: Pattern> ScreenshotManager<'a, P> {
     }
 
     fn get_scaled_screenshot(&self) -> AutomataResult<P> {
-        let mut service = borrow_mut(self.screenshot_service, "screenshot service")?;
-        let screenshot = service.take_screenshot()?;
+        let screenshot = self.screenshot_service.take_screenshot()?;
         let game_area =
             (self.game_area_manager.game_area() * self.scale.screen_to_image().unwrap_or(1.0))?;
         screenshot.crop(game_area)

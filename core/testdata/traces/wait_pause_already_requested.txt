@@ -1,0 +1,7 @@
+0 click 665,313 x1
+= clicked ok
+120000000 paused
+2000000000 resumed
+2000000000 sleep 1000000000
+= waited ok
+= end

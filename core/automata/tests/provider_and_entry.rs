@@ -2,7 +2,7 @@
 
 mod common;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::convert::Infallible;
 use std::io::Write;
 use std::time::Duration;
@@ -10,8 +10,8 @@ use std::time::Duration;
 use automata::pattern::Matches;
 use automata::{
     AutomataError, AutomataResult, EntryPoint, HighlightColor, MeanColor, Pattern, PlatformImpl,
-    PlatformPrefs, Region, ResizedScreenshotProvider, ScreenshotService, ScriptAbortException,
-    ScriptExitListener, Size,
+    PlatformPrefs, Region, ResizedScreenshotProvider, Screenshot, ScreenshotService,
+    ScriptAbortException, ScriptExitListener, Size,
 };
 use common::expected;
 
@@ -119,19 +119,20 @@ impl Pattern for ResizeRecorder<'_> {
 }
 
 struct Original<'l> {
-    shots: u32,
-    current: Option<ResizeRecorder<'l>>,
+    shots: Cell<u32>,
     lines: &'l RefCell<Vec<String>>,
 }
 
 impl<'l> ScreenshotService<ResizeRecorder<'l>> for Original<'l> {
-    fn take_screenshot(&mut self) -> AutomataResult<&ResizeRecorder<'l>> {
-        self.shots += 1;
-        self.lines.borrow_mut().push(format!("take {}", self.shots));
-        Ok(self.current.insert(ResizeRecorder {
+    fn take_screenshot(&self) -> AutomataResult<Screenshot<'_, ResizeRecorder<'l>>> {
+        self.shots.set(self.shots.get() + 1);
+        self.lines
+            .borrow_mut()
+            .push(format!("take {}", self.shots.get()));
+        Ok(Screenshot::Owned(ResizeRecorder {
             width: 1683,
             height: 901,
-            tag: format!("shot{}", self.shots),
+            tag: format!("shot{}", self.shots.get()),
             lines: self.lines,
         }))
     }
@@ -184,7 +185,7 @@ impl<'l> PlatformImpl<ResizeRecorder<'l>> for Platform<'l> {
     }
 
     fn highlight(
-        &mut self,
+        &self,
         _region: Region,
         _duration: Duration,
         _color: HighlightColor,
@@ -197,20 +198,21 @@ impl<'l> PlatformImpl<ResizeRecorder<'l>> for Platform<'l> {
 fn resized_screenshot_provider_matches_kotlin() {
     let lines = RefCell::new(Vec::new());
     let original = Original {
-        shots: 0,
-        current: None,
+        shots: Cell::new(0),
         lines: &lines,
     };
     let platform = Platform { lines: &lines };
-    let mut provider = ResizedScreenshotProvider::new(Box::new(original), 0.8, &platform).unwrap();
+    let provider = ResizedScreenshotProvider::new(&original, 0.8, &platform).unwrap();
     let first = provider.take_screenshot().unwrap();
     let first_line = format!("got {} {}x{}", first.tag, first.width, first.height);
-    let first_address = std::ptr::from_ref(first);
+    let first_address = std::ptr::from_ref(&*first);
+    drop(first);
     lines.borrow_mut().push(first_line);
     provider.resize(0.5);
     let second = provider.take_screenshot().unwrap();
-    let same = std::ptr::eq(first_address, second);
+    let same = std::ptr::eq(first_address, &*second);
     let second_line = format!("got {} same={same}", second.tag);
+    drop(second);
     lines.borrow_mut().push(second_line);
     let full = provider.take_full_display_screenshot().unwrap();
     let full_line = format!("full {} {}x{}", full.tag, full.width, full.height);

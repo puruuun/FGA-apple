@@ -13,7 +13,6 @@ use crate::ocr_service::OcrService;
 use crate::pattern::Pattern;
 use crate::region::Region;
 use crate::screenshot_manager::ScreenshotManager;
-use crate::shared::{Shared, borrow_mut};
 use crate::transformer::Transformer;
 use crate::waiter::Waiter;
 
@@ -25,7 +24,7 @@ pub struct StandardAutomataApi<'a, P> {
     transform: &'a dyn Transformer,
     color_manager: &'a ColorManager,
     wait: &'a dyn Waiter,
-    ocr_service: Shared<'a, dyn OcrService<P> + 'a>,
+    ocr_service: &'a dyn OcrService<P>,
 }
 
 impl<'a, P: Pattern> StandardAutomataApi<'a, P> {
@@ -38,7 +37,7 @@ impl<'a, P: Pattern> StandardAutomataApi<'a, P> {
         transform: &'a dyn Transformer,
         color_manager: &'a ColorManager,
         wait: &'a dyn Waiter,
-        ocr_service: Shared<'a, dyn OcrService<P> + 'a>,
+        ocr_service: &'a dyn OcrService<P>,
     ) -> Self {
         Self {
             screenshot_manager,
@@ -140,7 +139,7 @@ impl<P: Pattern> AutomataApi for StandardAutomataApi<'_, P> {
         };
         self.highlight
             .invoke(region, HighlightColor::Info, DEFAULT_DURATION)?;
-        borrow_mut(self.ocr_service, "ocr service")?.detect_text(&text)
+        self.ocr_service.detect_text(&text)
     }
 
     fn exists_map(
