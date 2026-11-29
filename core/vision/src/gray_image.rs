@@ -26,6 +26,14 @@ impl GrayImage {
         })
     }
 
+    pub fn empty() -> Self {
+        Self {
+            width: 0,
+            height: 0,
+            pixels: Vec::new(),
+        }
+    }
+
     pub fn width(&self) -> usize {
         self.width
     }
