@@ -1,0 +1,4750 @@
+{
+  "configs": [
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "En"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "En"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "En"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "En"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "En"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "En"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "En BFGO"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "En BFGO"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "En BFGO"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "En BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "En BFGO"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "En BFGO"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "En BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "En BFGO"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Jp"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Jp"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Jp"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Jp"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Jp"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Jp"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Jp BFGO"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Jp BFGO"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Jp BFGO"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Jp BFGO",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Jp BFGO"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Jp BFGO"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Jp BFGO",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Jp BFGO"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Cn"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Cn"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Cn"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Cn",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Cn"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Cn"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Cn",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Cn"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Tw"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Tw"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Tw"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Tw",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Tw"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Tw"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Tw",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Tw"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Kr"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1080, "width": 1920},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Kr"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Kr"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 171,
+          "gameServer": "Kr",
+          "isWide": true,
+          "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1206, "width": 2622},
+      "scriptArea": {"height": 1440, "width": 3131, "x": 0, "y": 0},
+      "server": "Kr"
+    },
+    {
+      "canLongSwipe": true,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": true,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Kr"
+    },
+    {
+      "canLongSwipe": false,
+      "holders": {
+        "AttackScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BattleScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "BondLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "CEEnhanceLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FPLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "FpSellLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "Locations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "LotteryLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "MasterLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestItemLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "QuestPanelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "ServantLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SkillLevelLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "SupportScreenLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        },
+        "WeeklyRouteLocations": {
+          "canLongSwipe": false,
+          "edgeInset": 0,
+          "gameServer": "Kr",
+          "isWide": false,
+          "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0}
+        }
+      },
+      "screen": {"height": 1536, "width": 2048},
+      "scriptArea": {"height": 1440, "width": 2560, "x": 0, "y": 0},
+      "server": "Kr"
+    }
+  ]
+}

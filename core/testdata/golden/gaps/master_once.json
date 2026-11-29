@@ -1,0 +1,2452 @@
+{
+  "files": {
+    "Cn_1920x1080": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2262, "y": 640},
+        "second": {"x": 2262, "y": 640}
+      }
+    },
+    "Cn_2048x1536": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2262, "y": 640},
+        "second": {"x": 2262, "y": 640}
+      }
+    },
+    "Cn_2622x1206": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2833, "y": 640},
+        "second": {"x": 2833, "y": 640}
+      }
+    },
+    "En_1920x1080": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2262, "y": 640},
+        "second": {"x": 2262, "y": 640}
+      }
+    },
+    "En_2048x1536": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2262, "y": 640},
+        "second": {"x": 2262, "y": 640}
+      }
+    },
+    "En_2622x1206": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2272, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2452, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2612, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2834, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2263, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2272, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2452, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2612, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2834, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2263, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2272, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2452, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2612, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2834, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2263, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2272, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2452, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2612, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2834, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2263, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2833, "y": 640},
+        "second": {"x": 2833, "y": 640}
+      }
+    },
+    "Jp_1920x1080": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2262, "y": 640},
+        "second": {"x": 2262, "y": 640}
+      }
+    },
+    "Jp_2048x1536": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2262, "y": 640},
+        "second": {"x": 2262, "y": 640}
+      }
+    },
+    "Jp_2622x1206": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2833, "y": 640},
+        "second": {"x": 2833, "y": 640}
+      }
+    },
+    "Tw_1920x1080": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2262, "y": 640},
+        "second": {"x": 2262, "y": 640}
+      }
+    },
+    "Tw_2048x1536": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1701, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1881, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2041, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2263, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1625, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 1700, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 1880, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2040, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2262, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 1624, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2160, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2262, "y": 640},
+        "second": {"x": 2262, "y": 640}
+      }
+    },
+    "Tw_2622x1206": {
+      "found": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2272, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2452, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2612, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2834, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2263, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2272, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2452, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2612, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2834, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2263, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "foundThenGone": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2272, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2452, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2612, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2834, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2263, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 0,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2272, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2452, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2612, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2834, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2263, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "goneThenFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "notFound": {
+        "again": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "defaultOffsetLogged": 1,
+        "finderCalls": 1,
+        "results": [
+          {
+            "call": "locateA",
+            "value": {"x": 2271, "y": 620}
+          },
+          {
+            "call": "locateB",
+            "value": {"x": 2451, "y": 620}
+          },
+          {
+            "call": "locateC",
+            "value": {"x": 2611, "y": 620}
+          },
+          {
+            "call": "masterSkillOpenClick",
+            "value": {"x": 2833, "y": 640}
+          },
+          {
+            "call": "stageCountRegion",
+            "value": {"height": 53, "width": 33, "x": 2262, "y": 23}
+          }
+        ],
+        "search": {"height": 80, "width": 400, "x": 2731, "y": 360}
+      },
+      "twoInstancesNotFound": {
+        "defaultOffsetLogged": 2,
+        "finderCalls": 2,
+        "first": {"x": 2833, "y": 640},
+        "second": {"x": 2833, "y": 640}
+      }
+    }
+  }
+}
