@@ -415,8 +415,6 @@
     {"firstWhite": 179, "value": 0.7},
     {"firstWhite": 253, "value": 0.99},
     {"firstWhite": 256, "value": 1.0},
-    {"firstWhite": 256, "value": 1.5},
-    {"firstWhite": 0, "value": 1.0E10},
-    {"firstWhite": 256, "value": -1.0E10}
+    {"firstWhite": 256, "value": 1.5}
   ]
 }

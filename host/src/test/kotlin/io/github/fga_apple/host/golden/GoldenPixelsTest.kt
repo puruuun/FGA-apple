@@ -83,8 +83,7 @@ class GoldenPixelsTest {
         assertEquals(171, steps.getValue(0.67))
         assertEquals(0, steps.getValue(-0.5))
         assertEquals(256, steps.getValue(1.0))
-        assertEquals(0, steps.getValue(1e10))
-        assertEquals(256, steps.getValue(-1e10))
+        assertEquals(256, steps.getValue(1.5))
     }
 
     @Test

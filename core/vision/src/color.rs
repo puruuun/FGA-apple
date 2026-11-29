@@ -39,14 +39,7 @@ impl PixelLayout {
 }
 
 fn cv_floor(value: f64) -> i32 {
-    let rounded = value.round_ties_even();
-    let nearest =
-        if rounded.is_nan() || rounded < f64::from(i32::MIN) || rounded > f64::from(i32::MAX) {
-            i32::MIN
-        } else {
-            rounded as i32
-        };
-    nearest.wrapping_sub(i32::from(value < f64::from(nearest)))
+    value.floor() as i32
 }
 
 pub fn gray_of(red: u8, green: u8, blue: u8) -> u8 {

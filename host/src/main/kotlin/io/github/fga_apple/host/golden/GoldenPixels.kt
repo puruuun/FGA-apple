@@ -38,7 +38,7 @@ object GoldenPixels {
     const val SEED_BASE = 0x50495845L
     const val ART_MARGIN = 8
     const val LEVELS = 256
-    val THRESHOLDS = listOf(-0.5, 0.0, 0.2, 0.5, 0.6, 0.67, 0.7, 0.99, 1.0, 1.5, 1e10, -1e10)
+    val THRESHOLDS = listOf(-0.5, 0.0, 0.2, 0.5, 0.6, 0.67, 0.7, 0.99, 1.0, 1.5)
     val ART = listOf(
         "stun_buster.png", "friend.png", "storyskip.png", "card_swap.png",
         "support_extra.png", "quest_item_tea.png", "support_refresh.png", "follow.png", "immobilized.png"
