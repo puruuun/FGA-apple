@@ -5,7 +5,11 @@ import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.entrypoints.isInSupport
 import io.github.fga_apple.host.capture.MacFrameSource
 import io.github.fga_apple.host.di.DaggerHostComponent
+import io.github.fga_apple.host.di.DaggerRecordingHostComponent
 import io.github.fga_apple.host.di.HostConfig
+import io.github.fga_apple.host.recording.HttpFrameSource
+import io.github.fga_apple.host.recording.Recorder
+import io.github.fga_apple.host.recording.recordingMeta
 import io.github.fga_apple.host.prefs.HostPreferences
 import io.github.fga_apple.host.imaging.CvPattern
 import io.github.fga_apple.host.imaging.use
@@ -14,7 +18,36 @@ import org.opencv.core.Mat
 import org.opencv.imgproc.Imgproc
 import java.io.File
 
-fun main(args: Array<String>) = runCommand(args, BoardFacing.live())
+fun main(args: Array<String>) = runCommand(args, liveBoardFacing())
+
+private fun liveBoardFacing() = BoardFacing(
+    hostConfig = { HostConfig.load() },
+    openRecorder = { dir, config, prefs ->
+        Recorder.open(
+            dir,
+            HttpFrameSource(config.frameUrl),
+            recordingMeta(
+                config.screenWidth, config.screenHeight, prefs.gameServer.simple,
+                prefs.battleConfigRaw, fgaCommit()
+            )
+        )
+    },
+    buildGraph = { prefs, config, recorder ->
+        if (recorder == null) {
+            DaggerHostComponent.builder().preferences(prefs).config(config).build()
+        } else {
+            DaggerRecordingHostComponent.builder().preferences(prefs).config(config).recorder(recorder).build()
+        }
+    }
+)
+
+private fun fgaCommit(): String? = try {
+    val process = ProcessBuilder("git", "-C", "fga", "rev-parse", "HEAD").redirectErrorStream(true).start()
+    val text = process.inputStream.bufferedReader().readText().trim()
+    if (process.waitFor() == 0 && text.isNotEmpty()) text else null
+} catch (e: java.io.IOException) {
+    null
+}
 
 internal fun runCommand(args: Array<String>, facing: BoardFacing) {
     when (args.firstOrNull()) {

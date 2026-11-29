@@ -250,10 +250,14 @@ class BattleLaunchTest {
     }
 
     @Test
-    fun noTestSourceBuildsTheLiveBoardFacing() {
-        val forbidden = "BoardFacing" + ".live"
+    fun noTestSourceReachesTheLiveBoardFacingOrMain() {
+        val forbidden = listOf("live" + "BoardFacing", "BoardFacing" + ".live", Regex("(^|[^A-Za-z0-9_])" + "ma" + "in\\("))
         val sources = File(PrefsFixtures.root, "host/src/test").walkTopDown().filter { it.extension == "kt" }.toList()
         assertTrue(sources.size > 1)
-        assertEquals(emptyList(), sources.filter { forbidden in it.readText() }.map { it.name })
+        val hits = sources.filter { file ->
+            val text = file.readText()
+            forbidden.any { if (it is Regex) it.containsMatchIn(text) else text.contains(it as String) }
+        }.map { it.name }
+        assertEquals(emptyList(), hits)
     }
 }

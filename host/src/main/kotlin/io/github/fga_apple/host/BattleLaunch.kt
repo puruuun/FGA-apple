@@ -2,15 +2,11 @@ package io.github.fga_apple.host
 
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.prefs.IPerServerConfigPrefs
-import io.github.fga_apple.host.di.DaggerHostComponent
-import io.github.fga_apple.host.di.DaggerRecordingHostComponent
 import io.github.fga_apple.host.di.HostConfig
 import io.github.fga_apple.host.di.HostGraph
 import io.github.fga_apple.host.prefs.HostPreferences
-import io.github.fga_apple.host.recording.HttpFrameSource
 import io.github.fga_apple.host.recording.Recorder
 import io.github.fga_apple.host.recording.RecordingException
-import io.github.fga_apple.host.recording.recordingMeta
 import java.io.File
 
 class BattlePorts(
@@ -30,28 +26,6 @@ class BoardFacing(
     val openRecorder: (File, HostConfig, HostPreferences) -> Recorder,
     val buildGraph: (HostPreferences, HostConfig, Recorder?) -> HostGraph
 ) {
-    companion object {
-        fun live() = BoardFacing(
-            hostConfig = { HostConfig.load() },
-            openRecorder = { dir, config, prefs ->
-                Recorder.open(
-                    dir,
-                    HttpFrameSource(config.frameUrl),
-                    recordingMeta(
-                        config.screenWidth, config.screenHeight, prefs.gameServer.simple,
-                        prefs.battleConfigRaw, fgaCommit()
-                    )
-                )
-            },
-            buildGraph = { prefs, config, recorder ->
-                if (recorder == null) {
-                    DaggerHostComponent.builder().preferences(prefs).config(config).build()
-                } else {
-                    DaggerRecordingHostComponent.builder().preferences(prefs).config(config).recorder(recorder).build()
-                }
-            }
-        )
-    }
 }
 
 class BattleStart(
@@ -115,12 +89,4 @@ fun launchBattle(args: List<String>, ports: BattlePorts): BattleStart? {
         throw e
     }
     return BattleStart(prefs, dryRun, stopFile, recorder, graph, entry)
-}
-
-private fun fgaCommit(): String? = try {
-    val process = ProcessBuilder("git", "-C", "fga", "rev-parse", "HEAD").redirectErrorStream(true).start()
-    val text = process.inputStream.bufferedReader().readText().trim()
-    if (process.waitFor() == 0 && text.isNotEmpty()) text else null
-} catch (e: java.io.IOException) {
-    null
 }
