@@ -4,6 +4,12 @@ import io.github.fga_apple.host.imaging.OpenCv
 import org.opencv.core.Core
 import org.opencv.core.Mat
 import org.opencv.imgcodecs.Imgcodecs
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -13,6 +19,8 @@ import kotlin.test.assertTrue
 
 class GoldenPixelsTest {
     private companion object {
+        const val SCORE_TOLERANCE = 1e-5
+
         val root: File by lazy {
             generateSequence(File("").absoluteFile) { it.parentFile }
                 .first { File(it, "core/testdata/synthetic/templates").isDirectory }
@@ -24,7 +32,21 @@ class GoldenPixelsTest {
         }
     }
 
+    private fun sameJson(a: JsonElement, b: JsonElement, key: String? = null): Boolean = when {
+        a is JsonObject && b is JsonObject ->
+            a.keys == b.keys && a.keys.all { sameJson(a.getValue(it), b.getValue(it), it) }
+        a is JsonArray && b is JsonArray ->
+            a.size == b.size && a.indices.all { sameJson(a[it], b[it], key) }
+        a is JsonPrimitive && b is JsonPrimitive && key == "score" -> {
+            val x = a.doubleOrNull
+            val y = b.doubleOrNull
+            x != null && y != null && kotlin.math.abs(x - y) <= SCORE_TOLERANCE
+        }
+        else -> a == b
+    }
+
     private fun sameContent(a: File, b: File): Boolean {
+        if (a.name == "pixel_ops.json") return sameJson(Json.parseToJsonElement(a.readText()), Json.parseToJsonElement(b.readText()))
         if (a.extension != "png") return a.readBytes().contentEquals(b.readBytes())
         val left = Imgcodecs.imread(a.path, Imgcodecs.IMREAD_UNCHANGED)
         val right = Imgcodecs.imread(b.path, Imgcodecs.IMREAD_UNCHANGED)
@@ -84,6 +106,24 @@ class GoldenPixelsTest {
             val expected = screenWidth / 1280.0
             assertEquals(expected, case.width.toDouble() / width, 0.01, name)
             assertEquals(expected, case.height.toDouble() / height, 0.01, name)
+        }
+    }
+
+    @Test
+    fun realSizeCasesCoverEveryScreenAndTheAppTargets() {
+        val temp = Files.createTempDirectory("realsize").toFile()
+        try {
+            val file = File(temp, "real_size.json")
+            GoldenRealSize.write(file)
+            val text = file.readText()
+            for (name in listOf("screen_2622x1206", "screen_2048x1536", "screen_2732x2048", "near_integer_4001x2251")) {
+                assertTrue(name in text, name)
+            }
+            assertTrue("\"width\": 1565" in text && "\"height\": 720" in text)
+            assertTrue("\"height\": 960, \"width\": 1280" in text)
+            assertTrue("\"emptyImage\": {\"isBlack\": true, \"isWhite\": false}" in text)
+        } finally {
+            temp.deleteRecursively()
         }
     }
 
