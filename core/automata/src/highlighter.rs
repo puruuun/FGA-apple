@@ -5,7 +5,6 @@ use crate::exit_manager::ExitManager;
 use crate::highlight_color::HighlightColor;
 use crate::platform_impl::PlatformImpl;
 use crate::region::Region;
-use crate::shared::{Shared, borrow, borrow_mut};
 use crate::transformer::Transformer;
 
 pub const DEFAULT_DURATION: Duration = Duration::from_millis(300);
@@ -21,14 +20,14 @@ pub trait Highlighter {
 
 pub struct RealHighlighter<'a, P> {
     exit_manager: &'a ExitManager<'a>,
-    platform_impl: Shared<'a, dyn PlatformImpl<P> + 'a>,
+    platform_impl: &'a dyn PlatformImpl<P>,
     transform: &'a dyn Transformer,
 }
 
 impl<'a, P> RealHighlighter<'a, P> {
     pub fn new(
         exit_manager: &'a ExitManager<'a>,
-        platform_impl: Shared<'a, dyn PlatformImpl<P> + 'a>,
+        platform_impl: &'a dyn PlatformImpl<P>,
         transform: &'a dyn Transformer,
     ) -> Self {
         Self {
@@ -47,10 +46,10 @@ impl<P> Highlighter for RealHighlighter<'_, P> {
         duration: Duration,
     ) -> AutomataResult<()> {
         self.exit_manager.check_exit_requested()?;
-        let debug_mode = borrow(self.platform_impl, "platform")?.prefs().debug_mode();
+        let debug_mode = self.platform_impl.prefs().debug_mode();
         if debug_mode {
             let screen = self.transform.to_screen_region(region)?;
-            borrow_mut(self.platform_impl, "platform")?.highlight(screen, duration, color)?;
+            self.platform_impl.highlight(screen, duration, color)?;
         }
         Ok(())
     }

@@ -1,0 +1,3 @@
+0 click 665,313 x1
+= clicked ok
+= abort

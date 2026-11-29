@@ -4,7 +4,10 @@ mod common;
 
 use std::time::Duration;
 
-use automata::{AutomataApi, DurationExt, Location, LocationExt, PatternMapExt, Region, RegionExt};
+use automata::{
+    AutomataApi, AutomataError, DurationExt, Location, LocationExt, PatternMapExt, Region,
+    RegionExt,
+};
 use common::{Config, FakePattern, check, matches, optional, pattern, run};
 
 const ZERO: Duration = Duration::ZERO;
@@ -525,4 +528,100 @@ fn matcher_direct() {
         c.out("vanish", c.matcher.wait_vanish(r(), &a(), ZERO, None)?)
     });
     check("matcher_direct", trace);
+}
+
+#[test]
+fn wait_exit_already_requested() {
+    let config = Config {
+        exit_at_ms: Some(50),
+        ..Config::default()
+    };
+    let trace = run(config, |c| {
+        Location::new(1000, 500).click(c.api, 1)?;
+        c.out("clicked", "ok")?;
+        secs(1).wait(c.api, true)?;
+        c.out("waited", "ok")
+    });
+    check("wait_exit_already_requested", trace);
+}
+
+#[test]
+fn wait_pause_already_requested() {
+    let config = Config {
+        pause_ms: Some((50, 2000)),
+        ..Config::default()
+    };
+    let trace = run(config, |c| {
+        Location::new(1000, 500).click(c.api, 1)?;
+        c.out("clicked", "ok")?;
+        secs(1).wait(c.api, true)?;
+        c.out("waited", "ok")
+    });
+    check("wait_pause_already_requested", trace);
+}
+
+#[test]
+fn wait_vanish_exit_before_start() {
+    let config = Config {
+        exit_at_ms: Some(0),
+        ..frames(vec![with_a()])
+    };
+    let trace = run(config, |c| {
+        c.out("vanished", r().wait_vanish(c.api, &a(), secs(1), None)?)
+    });
+    check("wait_vanish_exit_before_start", trace);
+}
+
+#[test]
+fn pause_spurious_wake() {
+    let config = Config {
+        pause_ms: Some((100, 2000)),
+        spurious_wakes: 1,
+        ..Config::default()
+    };
+    let trace = run(config, |c| {
+        Location::new(1000, 500).click(c.api, 1)?;
+        Location::new(1000, 500).click(c.api, 1)?;
+        c.out("clicked", "ok")
+    });
+    check("pause_spurious_wake", trace);
+}
+
+#[test]
+fn screenshot_fails_in_same_snap() {
+    let config = Config {
+        failing_screenshot: Some(1),
+        ..frames(vec![with_a(), with_a(), with_a()])
+    };
+    let trace = run(config, |c| {
+        c.out("before", r().contains(c.api, &a())?)?;
+        match c
+            .api
+            .use_same_snap_in(|| c.out("inside", r().contains(c.api, &a())?))
+        {
+            Err(AutomataError::Platform(_)) => c.out("snap", "error")?,
+            other => other?,
+        }
+        c.out("after", r().contains(c.api, &a())?)
+    });
+    check("screenshot_fails_in_same_snap", trace);
+}
+
+#[test]
+fn screenshot_fails_in_exists_map() {
+    let config = Config {
+        failing_screenshot: Some(0),
+        ..frames(vec![with_a(), with_a()])
+    };
+    let trace = run(config, |c| {
+        let a = a();
+        let items = [(&a, r())];
+        match items.exists(c.api, secs(1), None, false) {
+            Ok(found) => c.out("map", found)?,
+            Err(AutomataError::Platform(_)) => c.out("map", "error")?,
+            Err(e) => return Err(e),
+        }
+        c.out("after", r().contains(c.api, &a)?)
+    });
+    check("screenshot_fails_in_exists_map", trace);
 }

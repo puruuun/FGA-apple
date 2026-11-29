@@ -4,26 +4,22 @@ use crate::automata_error::AutomataResult;
 use crate::clock::{Clock, Sleep};
 use crate::kotlin_duration::to_delay_millis;
 use crate::script_abort_exception::ScriptAbortException;
-use crate::shared::{Shared, borrow, borrow_mut};
 
 pub trait ScriptControl {
     fn is_exit_requested(&self) -> bool;
 
     fn is_paused(&self) -> bool;
 
-    fn wait_while_paused(&mut self) -> AutomataResult<()>;
+    fn wait_while_paused(&self) -> AutomataResult<()>;
 }
 
 pub struct ExitManager<'a> {
-    control: Shared<'a, dyn ScriptControl + 'a>,
-    clock: Shared<'a, dyn Clock + 'a>,
+    control: &'a dyn ScriptControl,
+    clock: &'a dyn Clock,
 }
 
 impl<'a> ExitManager<'a> {
-    pub fn new(
-        control: Shared<'a, dyn ScriptControl + 'a>,
-        clock: Shared<'a, dyn Clock + 'a>,
-    ) -> Self {
+    pub fn new(control: &'a dyn ScriptControl, clock: &'a dyn Clock) -> Self {
         Self { control, clock }
     }
 
@@ -34,7 +30,7 @@ impl<'a> ExitManager<'a> {
         if millis == 0 {
             return Ok(());
         }
-        let slept = borrow_mut(self.clock, "clock")?.sleep(Duration::from_millis(millis))?;
+        let slept = self.clock.sleep(Duration::from_millis(millis))?;
         match slept {
             Sleep::Elapsed => Ok(()),
             Sleep::ExitRequested => Err(ScriptAbortException.into()),
@@ -43,7 +39,7 @@ impl<'a> ExitManager<'a> {
 
     pub fn check_exit_requested(&self) -> AutomataResult<()> {
         let (exit_requested, paused) = {
-            let control = borrow(self.control, "script control")?;
+            let control = self.control;
             (control.is_exit_requested(), control.is_paused())
         };
         if !exit_requested && !paused {
@@ -54,8 +50,8 @@ impl<'a> ExitManager<'a> {
             return Err(ScriptAbortException.into());
         }
         loop {
-            borrow_mut(self.control, "script control")?.wait_while_paused()?;
-            let control = borrow(self.control, "script control")?;
+            self.control.wait_while_paused()?;
+            let control = self.control;
             if control.is_exit_requested() {
                 return Err(ScriptAbortException.into());
             }

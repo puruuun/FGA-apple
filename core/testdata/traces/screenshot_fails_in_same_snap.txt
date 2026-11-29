@@ -1,0 +1,9 @@
+0 screenshot 0 color=false
+40000000 highlight 353,188,250,125 Success 300000000
+= before true
+40000000 screenshot 1 color=false failed
+= snap error
+80000000 screenshot 2 color=false
+120000000 highlight 353,188,250,125 Success 300000000
+= after true
+= end

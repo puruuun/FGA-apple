@@ -10,7 +10,6 @@ use crate::pattern::Pattern;
 use crate::platform_impl::PlatformImpl;
 use crate::region::Region;
 use crate::screenshot_manager::ScreenshotManager;
-use crate::shared::{Shared, borrow};
 use crate::transformer::Transformer;
 use crate::waiter::Waiter;
 
@@ -56,22 +55,22 @@ pub trait ImageMatcher<P> {
 pub struct RealImageMatcher<'a, P> {
     exit_manager: &'a ExitManager<'a>,
     screenshot_manager: &'a ScreenshotManager<'a, P>,
-    platform_impl: Shared<'a, dyn PlatformImpl<P> + 'a>,
+    platform_impl: &'a dyn PlatformImpl<P>,
     wait: &'a dyn Waiter,
     highlight: &'a dyn Highlighter,
     transform: &'a dyn Transformer,
-    clock: Shared<'a, dyn Clock + 'a>,
+    clock: &'a dyn Clock,
 }
 
 impl<'a, P: Pattern> RealImageMatcher<'a, P> {
     pub fn new(
         exit_manager: &'a ExitManager<'a>,
         screenshot_manager: &'a ScreenshotManager<'a, P>,
-        platform_impl: Shared<'a, dyn PlatformImpl<P> + 'a>,
+        platform_impl: &'a dyn PlatformImpl<P>,
         wait: &'a dyn Waiter,
         highlight: &'a dyn Highlighter,
         transform: &'a dyn Transformer,
-        clock: Shared<'a, dyn Clock + 'a>,
+        clock: &'a dyn Clock,
     ) -> Self {
         Self {
             exit_manager,
@@ -85,7 +84,7 @@ impl<'a, P: Pattern> RealImageMatcher<'a, P> {
     }
 
     fn mark_now(&self) -> AutomataResult<Duration> {
-        Ok(borrow(self.clock, "clock")?.now())
+        Ok(self.clock.now())
     }
 
     fn exists_now(
@@ -177,9 +176,7 @@ impl<P: Pattern> ImageMatcher<P> for RealImageMatcher<'_, P> {
             let cropped = self.crop_screenshot(region)?;
             let similarity = match similarity {
                 Some(similarity) => similarity,
-                None => borrow(self.platform_impl, "platform")?
-                    .prefs()
-                    .min_similarity(),
+                None => self.platform_impl.prefs().min_similarity(),
             };
             let mut matches = Vec::new();
             for found in cropped.find_matches(pattern, similarity)? {
