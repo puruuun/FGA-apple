@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
-use scripts::prefs::pref_maker::PrefType;
 use serde_json::Value;
 
 fn testdata() -> PathBuf {
@@ -35,33 +34,6 @@ fn inputs() -> Result<Vec<PathBuf>, String> {
     }
     files.sort();
     Ok(files)
-}
-
-fn retype(text: &str) -> Result<String, String> {
-    let mut root: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
-    let object = root.as_object_mut().ok_or("not an object")?;
-    for (key, value) in object.iter_mut() {
-        let Some(stored) = BattleConfig::pref_types().get(key.as_str()) else {
-            continue;
-        };
-        let replacement = match (stored, &*value) {
-            (PrefType::String, Value::Number(number)) => Some(Value::String(number.to_string())),
-            (PrefType::String, Value::Bool(flag)) => Some(Value::String(flag.to_string())),
-            (PrefType::Boolean, Value::String(text)) => match text.as_str() {
-                "true" => Some(Value::Bool(true)),
-                "false" => Some(Value::Bool(false)),
-                _ => None,
-            },
-            (PrefType::Int, Value::String(text)) => {
-                text.trim().parse::<i32>().ok().map(Value::from)
-            }
-            _ => None,
-        };
-        if let Some(replacement) = replacement {
-            *value = replacement;
-        }
-    }
-    serde_json::to_string(&root).map_err(|e| e.to_string())
 }
 
 fn first_difference(path: &str, expected: &Value, actual: &Value) -> Option<String> {
@@ -114,8 +86,7 @@ fn every_golden_key_of_every_input_matches_in_both_readers() -> Result<(), Strin
         )?)
         .map_err(|e| format!("{name}: golden is not JSON: {e}"))?;
 
-        let store =
-            BattleConfigFile::decode(&retype(&text)?).map_err(|e| format!("{name}: {e}"))?;
+        let store = BattleConfigFile::decode(&text).map_err(|e| format!("{name}: {e}"))?;
         let actual = prefs_dump::dump(&BattleConfig::from_store("host", &store));
         if let Some(difference) = first_difference(name, &golden, &actual) {
             return Err(difference);
@@ -132,19 +103,11 @@ fn every_golden_key_of_every_input_matches_in_both_readers() -> Result<(), Strin
 }
 
 #[test]
-fn the_files_the_android_app_would_refuse_are_the_two_with_mistyped_values() -> Result<(), String> {
-    let mut refused = Vec::new();
-    for path in inputs()? {
-        let text = read(&path)?;
-        if BattleConfigFile::decode(&text).is_err() {
-            refused.push(
-                path.file_name()
-                    .and_then(|n| n.to_str())
-                    .unwrap_or_default()
-                    .to_string(),
-            );
-        }
+fn the_mistyped_copies_of_two_golden_inputs_are_refused() -> Result<(), String> {
+    let dir = testdata().join("prefs_cases");
+    for name in ["skills_mistyped", "strings_mistyped"] {
+        let text = read(&dir.join(format!("{name}.fga.json")))?;
+        assert!(BattleConfigFile::decode(&text).is_err(), "{name}");
     }
-    assert_eq!(refused, ["skills.fga.json", "strings.fga.json"]);
     Ok(())
 }

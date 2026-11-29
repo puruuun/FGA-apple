@@ -9,6 +9,6 @@ Kotlin 원본(FGA-Modified)이 내보낸 값입니다. Rust 쪽 테스트가 이
   - `buttonFound`: 그 서버의 `battle_menu.png`를 코드가 기본 위치로 삼는 곳에 붙인 화면. 찾은 버튼의 중심을 씁니다.
   - `defaultOffsetLogged`: 코드가 기본 위치를 썼다고 기록했는지(`ScriptLog.DefaultMasterOffset`). 두 경우의 좌표가 1픽셀 안쪽으로 같거나 달라도 어느 경우인지 구별됩니다.
   화면 캡처는 쓰지 않고, 템플릿 이미지는 서브모듈의 것을 그대로 씁니다.
-- `prefs/<이름>.json`: `core/testdata/fga/`의 입력 파일마다 전투 설정을 읽은 결과. 이 값은 Android의 `prefs` 모듈이 아니라 `host/.../prefs`의 손으로 옮긴 읽기 코드가 낸 것입니다.
+- `prefs/<이름>.json`: `core/testdata/fga/`의 입력 파일마다 전투 설정을 읽은 결과. 이 값은 `host/.../prefs`의 읽기 코드가 낸 것입니다. 이 읽기 코드가 Android의 `prefs` 모듈과 같은 값을 내고 잘못된 형식의 파일을 같은 오류로 거부하는지는 `host`의 테스트가 `prefs_cases`의 원본 기대값으로 검사합니다. 입력 파일은 모두 Android가 가져올 수 있는 형식이어야 하며, 문자열로 저장되는 숫자(`autoskill_party` 등)는 문자열로 적습니다.
 
 다시 만들기: `git submodule update --init` 후 `./gradlew :host:golden`. 두 번 실행해도 파일은 바뀌지 않아야 합니다.

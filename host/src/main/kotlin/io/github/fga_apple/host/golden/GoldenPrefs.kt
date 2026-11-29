@@ -18,8 +18,10 @@ object GoldenPrefs {
     fun export(fgaText: String): Map<String, Any?> {
         val root = Json.parseToJsonElement(fgaText).jsonObject
         val prefs = HostPreferences(JsonObject(mapOf("battleConfig" to root)))
-        return dump(prefs.selectedBattleConfig, IBattleConfig::class)
+        return dump(prefs.selectedBattleConfig)
     }
+
+    fun dump(config: IBattleConfig): Map<String, Any?> = dump(config, IBattleConfig::class)
 
     private fun dump(target: Any, type: KClass<*>): Map<String, Any?> {
         val out = sortedMapOf<String, Any?>()

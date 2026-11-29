@@ -283,46 +283,6 @@ fn declared_key_types_equal_the_android_schema() -> Result<(), String> {
     Ok(())
 }
 
-#[test]
-fn where_the_host_reader_reads_a_string_number_differently_rust_follows_android()
--> Result<(), String> {
-    let by_name: BTreeMap<String, Case> =
-        cases()?.into_iter().map(|c| (c.name.clone(), c)).collect();
-    let read_party_and_raid = |name: &str| -> Result<(i64, i64), String> {
-        let case = by_name
-            .get(name)
-            .ok_or_else(|| format!("missing case {name}"))?;
-        let config = BattleConfig::from_store(
-            "host",
-            &BattleConfigFile::decode(&case.input).map_err(|e| e.to_string())?,
-        );
-        Ok((
-            i64::from(config.party),
-            i64::from(config.raid_turn_delay_seconds),
-        ))
-    };
-    let host_value = |name: &str, key: &str, default: i64| -> Result<i64, String> {
-        let case = by_name
-            .get(name)
-            .ok_or_else(|| format!("missing case {name}"))?;
-        Ok(case.expected["host"]["config"]
-            .get(key)
-            .and_then(Value::as_i64)
-            .unwrap_or(default))
-    };
-
-    assert_eq!(read_party_and_raid("string_as_int_malformed")?, (-1, 3));
-    assert_eq!(host_value("string_as_int_malformed", "party", -1)?, 5);
-
-    assert_eq!(read_party_and_raid("string_as_int_edges")?, (-1, 3));
-    assert_eq!(host_value("string_as_int_edges", "party", -1)?, 3);
-    assert_eq!(
-        host_value("string_as_int_edges", "raidTurnDelaySeconds", 3)?,
-        2_147_483_647
-    );
-    Ok(())
-}
-
 fn entry_names<T: Copy>(entries: &[T], name: fn(T) -> &'static str) -> Vec<String> {
     entries
         .iter()
