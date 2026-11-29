@@ -10,6 +10,9 @@ pub enum VisionError {
     MaskSizeMismatch,
     MaskedNotSupported,
     EmptyTemplate,
+    StrideTooSmall,
+    UnsupportedChannels,
+    UpscaleNotSupported,
 }
 
 impl fmt::Display for VisionError {
@@ -27,6 +30,11 @@ impl fmt::Display for VisionError {
                 f.write_str("masked template: operation not supported")
             }
             VisionError::EmptyTemplate => f.write_str("template is empty"),
+            VisionError::StrideTooSmall => f.write_str("row stride is smaller than a row"),
+            VisionError::UnsupportedChannels => f.write_str("channel count must be 1 to 4"),
+            VisionError::UpscaleNotSupported => {
+                f.write_str("INTER_AREA upscaling is not supported")
+            }
         }
     }
 }

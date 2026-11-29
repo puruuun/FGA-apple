@@ -1,0 +1,420 @@
+{
+  "cases": [
+    {
+      "matches": [
+        {
+          "best": {"score": 0.9344183802604675, "x": 20, "y": 40},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 22, "width": 27, "x": 21, "y": 41},
+          "region": {"height": 38, "width": 43, "x": 13, "y": 33},
+          "template": "stun_buster.png"
+        },
+        {
+          "best": {"score": 0.9237973093986511, "x": 56, "y": 45},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 37, "width": 30, "x": 56, "y": 45},
+          "region": {"height": 53, "width": 46, "x": 48, "y": 37},
+          "template": "friend.png"
+        },
+        {
+          "best": {"score": 0.9798652529716492, "x": 118, "y": 58},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 29, "width": 31, "x": 118, "y": 59},
+          "region": {"height": 39, "width": 47, "x": 110, "y": 51},
+          "template": "storyskip.png"
+        }
+      ],
+      "name": "area2_2560x1440",
+      "randomAlpha": false,
+      "ratio": 0.5,
+      "screen": "2560x1440",
+      "source": {"height": 180, "width": 320},
+      "target": {"height": 90, "width": 160}
+    },
+    {
+      "matches": [],
+      "name": "area2_3360x1440",
+      "randomAlpha": false,
+      "ratio": 0.5,
+      "screen": "3360x1440",
+      "source": {"height": 180, "width": 420},
+      "target": {"height": 90, "width": 210}
+    },
+    {
+      "matches": [
+        {
+          "best": {"score": 0.9760585427284241, "x": 14, "y": 58},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 29, "width": 31, "x": 13, "y": 58},
+          "region": {"height": 40, "width": 47, "x": 5, "y": 50},
+          "template": "storyskip.png"
+        },
+        {
+          "best": {"score": 0.8913196921348572, "x": 57, "y": 5},
+          "further": [],
+          "masked": true,
+          "pasted": {"height": 38, "width": 38, "x": 57, "y": 5},
+          "region": {"height": 51, "width": 54, "x": 49, "y": 0},
+          "template": "card_swap.png"
+        },
+        {
+          "best": {"score": 0.9450757503509521, "x": 120, "y": 11},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 31, "width": 30, "x": 120, "y": 11},
+          "region": {"height": 47, "width": 46, "x": 112, "y": 3},
+          "template": "support_extra.png"
+        }
+      ],
+      "name": "area1_5_1920x1080",
+      "randomAlpha": false,
+      "ratio": 0.6666666666666666,
+      "screen": "1920x1080",
+      "source": {"height": 135, "width": 240},
+      "target": {"height": 90, "width": 160}
+    },
+    {
+      "matches": [],
+      "name": "area1_5_2400x1080",
+      "randomAlpha": false,
+      "ratio": 0.6666666666666666,
+      "screen": "2400x1080",
+      "source": {"height": 135, "width": 300},
+      "target": {"height": 90, "width": 200}
+    },
+    {
+      "matches": [],
+      "name": "area1_5_2340x1080",
+      "randomAlpha": true,
+      "ratio": 0.6666666666666666,
+      "screen": "2340x1080",
+      "source": {"height": 132, "width": 286},
+      "target": {"height": 88, "width": 191}
+    },
+    {
+      "matches": [
+        {
+          "best": {"score": 0.9926095008850098, "x": 3, "y": 35},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 26, "width": 31, "x": 3, "y": 35},
+          "region": {"height": 42, "width": 42, "x": 0, "y": 27},
+          "template": "quest_item_tea.png"
+        },
+        {
+          "best": {"score": 0.93649822473526, "x": 50, "y": 29},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 26, "width": 31, "x": 50, "y": 29},
+          "region": {"height": 42, "width": 47, "x": 42, "y": 21},
+          "template": "support_refresh.png"
+        },
+        {
+          "best": {"score": 0.9617576003074646, "x": 96, "y": 34},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 23, "width": 22, "x": 96, "y": 34},
+          "region": {"height": 39, "width": 38, "x": 88, "y": 26},
+          "template": "follow.png"
+        }
+      ],
+      "name": "area1_6375_2556x1179",
+      "randomAlpha": false,
+      "ratio": 0.6106870229007634,
+      "screen": "2556x1179",
+      "source": {"height": 131, "width": 213},
+      "target": {"height": 80, "width": 130}
+    },
+    {
+      "matches": [
+        {
+          "best": {"score": 0.9652259349822998, "x": 2, "y": 10},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 26, "width": 31, "x": 2, "y": 10},
+          "region": {"height": 42, "width": 41, "x": 0, "y": 2},
+          "template": "support_refresh.png"
+        },
+        {
+          "best": {"score": 0.9508166909217834, "x": 75, "y": 8},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 23, "width": 22, "x": 75, "y": 8},
+          "region": {"height": 39, "width": 38, "x": 67, "y": 0},
+          "template": "follow.png"
+        },
+        {
+          "best": {"score": 0.9673073291778564, "x": 133, "y": 18},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 30, "width": 24, "x": 133, "y": 18},
+          "region": {"height": 46, "width": 40, "x": 125, "y": 10},
+          "template": "immobilized.png"
+        }
+      ],
+      "name": "area1_675_2622x1206",
+      "randomAlpha": false,
+      "ratio": 0.5970149253731343,
+      "screen": "2622x1206",
+      "source": {"height": 134, "width": 291},
+      "target": {"height": 80, "width": 174}
+    },
+    {
+      "matches": [],
+      "name": "area1_79_2796x1290",
+      "randomAlpha": false,
+      "ratio": 0.5581395348837209,
+      "screen": "2796x1290",
+      "source": {"height": 129, "width": 200},
+      "target": {"height": 72, "width": 112}
+    },
+    {
+      "matches": [],
+      "name": "area2_13_2048x1536",
+      "randomAlpha": false,
+      "ratio": 0.46875,
+      "screen": "2048x1536",
+      "source": {"height": 96, "width": 128},
+      "target": {"height": 45, "width": 60}
+    },
+    {
+      "matches": [],
+      "name": "area2_84_2732x2048",
+      "randomAlpha": false,
+      "ratio": 0.3515625,
+      "screen": "2732x2048",
+      "source": {"height": 128, "width": 171},
+      "target": {"height": 45, "width": 60}
+    },
+    {
+      "matches": [],
+      "name": "area2_22_3840x1600",
+      "randomAlpha": false,
+      "ratio": 0.45,
+      "screen": "3840x1600",
+      "source": {"height": 100, "width": 240},
+      "target": {"height": 45, "width": 108}
+    },
+    {
+      "matches": [
+        {
+          "best": {"score": 0.9872434735298157, "x": 1, "y": 23},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 29, "width": 31, "x": 1, "y": 23},
+          "region": {"height": 39, "width": 40, "x": 0, "y": 15},
+          "template": "storyskip.png"
+        },
+        {
+          "best": {"score": 0.9428524971008301, "x": 47, "y": 7},
+          "further": [],
+          "masked": true,
+          "pasted": {"height": 38, "width": 38, "x": 47, "y": 7},
+          "region": {"height": 53, "width": 53, "x": 39, "y": 0},
+          "template": "card_swap.png"
+        }
+      ],
+      "name": "area3",
+      "randomAlpha": false,
+      "ratio": 0.3333333333333333,
+      "screen": "3840x2160",
+      "source": {"height": 162, "width": 276},
+      "target": {"height": 54, "width": 92}
+    },
+    {
+      "matches": [],
+      "name": "area4",
+      "randomAlpha": false,
+      "ratio": 0.25,
+      "screen": "5760x2880",
+      "source": {"height": 164, "width": 332},
+      "target": {"height": 41, "width": 83}
+    },
+    {
+      "matches": [
+        {
+          "best": {"score": 0.9999947547912598, "x": 8, "y": 26},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 31, "width": 30, "x": 8, "y": 26},
+          "region": {"height": 47, "width": 46, "x": 0, "y": 18},
+          "template": "support_extra.png"
+        },
+        {
+          "best": {"score": 0.9999793767929077, "x": 73, "y": 25},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 26, "width": 31, "x": 73, "y": 25},
+          "region": {"height": 42, "width": 47, "x": 65, "y": 17},
+          "template": "quest_item_tea.png"
+        },
+        {
+          "best": {"score": 0.9999856948852539, "x": 106, "y": 38},
+          "further": [],
+          "masked": false,
+          "pasted": {"height": 26, "width": 31, "x": 106, "y": 38},
+          "region": {"height": 42, "width": 47, "x": 98, "y": 30},
+          "template": "support_refresh.png"
+        }
+      ],
+      "name": "identity",
+      "randomAlpha": false,
+      "ratio": 1.0,
+      "screen": "1560x720",
+      "source": {"height": 90, "width": 160},
+      "target": {"height": 90, "width": 160}
+    }
+  ],
+  "extremes": [
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 1, "x": 0, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 1, "x": 0, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 0, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 2, "x": 0, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 2, "x": 0, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 0, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 56, "x": 0, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 56, "x": 0, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 0, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 0, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 0, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 0, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 1, "x": 54, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 1, "x": 54, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 54, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 2, "x": 54, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 2, "x": 54, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 54, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 54, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 54, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 54, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 54, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 54, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 54, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 1, "x": 55, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 1, "x": 55, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 55, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 55, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 55, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 55, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 55, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 55, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 55, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 55, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 55, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 55, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 1, "x": 56, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 1, "x": 56, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 56, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 56, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 56, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 56, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 56, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 56, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 56, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 56, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 56, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 56, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 1, "x": 150, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 1, "x": 150, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 150, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 150, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 150, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 150, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 150, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 150, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 150, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 150, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 150, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 150, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 1, "x": 198, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 1, "x": 198, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 198, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 198, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 198, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 198, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 198, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 198, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 198, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 198, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 198, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 198, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 1, "x": 199, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 1, "x": 199, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 199, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 199, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 2, "x": 199, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 199, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 199, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 56, "x": 199, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 199, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 199, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": false, "width": 300, "x": 199, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 199, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 1, "x": 200, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 1, "x": 200, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 200, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 2, "x": 200, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 2, "x": 200, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 200, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 56, "x": 200, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 56, "x": 200, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 200, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 300, "x": 200, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 300, "x": 200, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 200, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 1, "x": 201, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 1, "x": 201, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 201, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 2, "x": 201, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 2, "x": 201, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 201, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 56, "x": 201, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 56, "x": 201, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 201, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 300, "x": 201, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 300, "x": 201, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 201, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 1, "x": 254, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 1, "x": 254, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 254, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 2, "x": 254, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 2, "x": 254, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 254, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 56, "x": 254, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 56, "x": 254, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 254, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 300, "x": 254, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 300, "x": 254, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 254, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 1, "x": 255, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 1, "x": 255, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 1, "x": 255, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 2, "x": 255, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 2, "x": 255, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 2, "x": 255, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 56, "x": 255, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 56, "x": 255, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 56, "x": 255, "y": 0},
+    {"height": 1, "isBlack": false, "isWhite": true, "width": 300, "x": 255, "y": 0},
+    {"height": 1, "isBlack": true, "isWhite": false, "width": 300, "x": 255, "y": 1},
+    {"height": 2, "isBlack": false, "isWhite": false, "width": 300, "x": 255, "y": 0}
+  ],
+  "grayTable": {"fnv1a64": "682177b55e012edd", "side": 4096},
+  "levels": "opencv/levels.png",
+  "thresholds": [
+    {"firstWhite": 0, "value": -0.5},
+    {"firstWhite": 1, "value": 0.0},
+    {"firstWhite": 52, "value": 0.2},
+    {"firstWhite": 128, "value": 0.5},
+    {"firstWhite": 154, "value": 0.6},
+    {"firstWhite": 171, "value": 0.67},
+    {"firstWhite": 179, "value": 0.7},
+    {"firstWhite": 253, "value": 0.99},
+    {"firstWhite": 256, "value": 1.0},
+    {"firstWhite": 256, "value": 1.5}
+  ]
+}

@@ -78,3 +78,12 @@ tasks.register<JavaExec>("goldenScores") {
     mainClass.set("io.github.fga_apple.host.golden.GoldenScoresKt")
     workingDir = rootDir
 }
+
+tasks.register<JavaExec>("goldenPixels") {
+    group = "verification"
+    description = "Writes the synthetic colour inputs and the OpenCV results of the pixel operations"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("io.github.fga_apple.host.golden.GoldenPixelsKt")
+    workingDir = rootDir
+    jvmArgs("-Xmx1g")
+}
