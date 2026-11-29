@@ -1,10 +1,10 @@
 use crate::automata_error::{AutomataError, AutomataResult};
 
 pub trait OcrService<P> {
-    fn detect_text(&mut self, pattern: &P) -> AutomataResult<String>;
+    fn detect_text(&self, pattern: &P) -> AutomataResult<String>;
 
     fn detect_text_line(
-        &mut self,
+        &self,
         pattern: &P,
         options: &TextLineOcrOptions,
     ) -> AutomataResult<OcrText>;

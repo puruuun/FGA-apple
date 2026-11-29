@@ -1,0 +1,6 @@
+0 click 665,313 x1
+120000000 paused
+2000000000 resumed
+2000000000 click 665,313 x1
+= clicked ok
+= end

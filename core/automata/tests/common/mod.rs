@@ -1,6 +1,6 @@
 #![allow(dead_code, clippy::panic, clippy::unwrap_used, clippy::expect_used)]
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
@@ -11,8 +11,8 @@ use automata::{
     AutomataError, AutomataResult, Clock, ColorManager, CompareBy, ExitManager, GameAreaManager,
     GestureService, HighlightColor, ImageMatcher, Location, Match, OcrService, OcrText, Pattern,
     PlatformImpl, PlatformPrefs, RealClicker, RealHighlighter, RealImageMatcher, RealScale,
-    RealSwiper, RealTransformer, RealWaiter, Region, ScreenshotManager, ScreenshotService,
-    ScriptControl, Size, Sleep, StandardAutomataApi, Swiper, TextLineOcrOptions,
+    RealSwiper, RealTransformer, RealWaiter, Region, Screenshot, ScreenshotManager,
+    ScreenshotService, ScriptControl, Size, Sleep, StandardAutomataApi, Swiper, TextLineOcrOptions,
 };
 
 pub const FRAME_WIDTH: i32 = 1344;
@@ -222,6 +222,8 @@ pub struct Config {
     pub wait_multiplier: f64,
     pub swipe_multiplier: f64,
     pub ocr_text: String,
+    pub failing_screenshot: Option<usize>,
+    pub spurious_wakes: u32,
 }
 
 impl Default for Config {
@@ -240,33 +242,42 @@ impl Default for Config {
             wait_multiplier: 1.0,
             swipe_multiplier: 1.0,
             ocr_text: "text".to_owned(),
+            failing_screenshot: None,
+            spurious_wakes: 0,
         }
     }
 }
 
 pub struct FakeHost<'c> {
     config: Config,
-    now: u64,
-    trace: Vec<String>,
-    next_frame: usize,
-    current: FakePattern,
+    now: Cell<u64>,
+    trace: RefCell<Vec<String>>,
+    next_frame: Cell<usize>,
+    spurious_wakes: Cell<u32>,
     color: &'c ColorManager,
 }
 
 impl<'c> FakeHost<'c> {
     pub fn new(config: Config, color: &'c ColorManager) -> Self {
+        let spurious_wakes = Cell::new(config.spurious_wakes);
         Self {
             config,
-            now: 0,
-            trace: Vec::new(),
-            next_frame: 0,
-            current: FakePattern::template("none", 1, 1),
+            now: Cell::new(0),
+            trace: RefCell::new(Vec::new()),
+            next_frame: Cell::new(0),
+            spurious_wakes,
             color,
         }
     }
 
-    fn record(&mut self, event: String) {
-        self.trace.push(format!("{} {event}", self.now));
+    fn record(&self, event: String) {
+        self.trace
+            .borrow_mut()
+            .push(format!("{} {event}", self.now.get()));
+    }
+
+    fn advance(&self, nanos: u64) {
+        self.now.set(self.now.get() + nanos);
     }
 
     fn exit_at(&self) -> Option<u64> {
@@ -275,6 +286,14 @@ impl<'c> FakeHost<'c> {
 
     fn pause(&self) -> Option<(u64, u64)> {
         self.config.pause_ms.map(|(from, to)| (from * MS, to * MS))
+    }
+
+    pub fn push(&self, line: String) {
+        self.trace.borrow_mut().push(line);
+    }
+
+    pub fn take_trace(&self) -> Vec<String> {
+        std::mem::take(&mut *self.trace.borrow_mut())
     }
 }
 
@@ -291,79 +310,89 @@ pub fn found(m: &Match) -> String {
 }
 
 impl ScreenshotService<FakePattern> for FakeHost<'_> {
-    fn take_screenshot(&mut self) -> AutomataResult<&FakePattern> {
-        let index = self.next_frame.min(self.config.frames.len() - 1);
-        self.next_frame += 1;
+    fn take_screenshot(&self) -> AutomataResult<Screenshot<'_, FakePattern>> {
+        let index = self.next_frame.get().min(self.config.frames.len() - 1);
+        self.next_frame.set(self.next_frame.get() + 1);
         let color = self.color.is_color();
+        if self.config.failing_screenshot == Some(index) {
+            self.record(format!("screenshot {index} color={color} failed"));
+            self.advance(self.config.screenshot_cost_ms * MS);
+            return Err(AutomataError::Platform("screenshot failed".to_owned()));
+        }
         self.record(format!("screenshot {index} color={color}"));
-        self.now += self.config.screenshot_cost_ms * MS;
-        self.current = self.config.frames[index].clone();
-        Ok(&self.current)
+        self.advance(self.config.screenshot_cost_ms * MS);
+        Ok(Screenshot::Owned(self.config.frames[index].clone()))
     }
 }
 
 impl GestureService for FakeHost<'_> {
-    fn swipe(&mut self, start: Location, end: Location) -> AutomataResult<()> {
+    fn swipe(&self, start: Location, end: Location) -> AutomataResult<()> {
         self.record(format!("swipe {} {}", location(start), location(end)));
-        self.now += self.config.swipe_cost_ms * MS;
+        self.advance(self.config.swipe_cost_ms * MS);
         Ok(())
     }
 
-    fn scroll(&mut self, start: Location, end: Location) -> AutomataResult<()> {
+    fn scroll(&self, start: Location, end: Location) -> AutomataResult<()> {
         self.record(format!("scroll {} {}", location(start), location(end)));
-        self.now += self.config.scroll_cost_ms * MS;
+        self.advance(self.config.scroll_cost_ms * MS);
         Ok(())
     }
 
-    fn click(&mut self, at: Location, times: i32) -> AutomataResult<()> {
+    fn click(&self, at: Location, times: i32) -> AutomataResult<()> {
         self.record(format!("click {} x{times}", location(at)));
-        self.now += self.config.click_cost_ms * MS;
+        self.advance(self.config.click_cost_ms * MS);
         Ok(())
     }
 }
 
 impl Clock for FakeHost<'_> {
     fn now(&self) -> Duration {
-        Duration::from_nanos(self.now)
+        Duration::from_nanos(self.now.get())
     }
 
-    fn sleep(&mut self, duration: Duration) -> AutomataResult<Sleep> {
+    fn sleep(&self, duration: Duration) -> AutomataResult<Sleep> {
         let nanos = u64::try_from(duration.as_nanos()).unwrap_or(u64::MAX);
         if let Some(exit_at) = self.exit_at()
-            && exit_at < self.now + nanos
+            && exit_at < self.now.get() + nanos
         {
             self.record(format!("sleep {nanos} interrupted"));
-            self.now = exit_at;
+            self.now.set(exit_at);
             return Ok(Sleep::ExitRequested);
         }
         self.record(format!("sleep {nanos}"));
-        self.now += nanos;
+        self.advance(nanos);
         Ok(Sleep::Elapsed)
     }
 }
 
 impl ScriptControl for FakeHost<'_> {
     fn is_exit_requested(&self) -> bool {
-        self.exit_at().is_some_and(|exit_at| self.now >= exit_at)
+        self.exit_at()
+            .is_some_and(|exit_at| self.now.get() >= exit_at)
     }
 
     fn is_paused(&self) -> bool {
+        let now = self.now.get();
         self.pause()
-            .is_some_and(|(from, to)| self.now >= from && self.now < to)
+            .is_some_and(|(from, to)| now >= from && now < to)
     }
 
-    fn wait_while_paused(&mut self) -> AutomataResult<()> {
+    fn wait_while_paused(&self) -> AutomataResult<()> {
         let Some((_, to)) = self.pause() else {
             return Ok(());
         };
+        if self.spurious_wakes.get() > 0 {
+            self.spurious_wakes.set(self.spurious_wakes.get() - 1);
+            return Ok(());
+        }
         self.record("paused".to_owned());
         match self.exit_at() {
             Some(exit_at) if exit_at < to => {
-                self.now = self.now.max(exit_at);
+                self.now.set(self.now.get().max(exit_at));
                 self.record("exit while paused".to_owned());
             }
             _ => {
-                self.now = to;
+                self.now.set(to);
                 self.record("resumed".to_owned());
             }
         }
@@ -407,7 +436,7 @@ impl PlatformImpl<FakePattern> for FakeHost<'_> {
     }
 
     fn highlight(
-        &mut self,
+        &self,
         region_on_screen: Region,
         duration: Duration,
         color: HighlightColor,
@@ -422,17 +451,17 @@ impl PlatformImpl<FakePattern> for FakeHost<'_> {
 }
 
 impl OcrService<FakePattern> for FakeHost<'_> {
-    fn detect_text(&mut self, pattern: &FakePattern) -> AutomataResult<String> {
+    fn detect_text(&self, pattern: &FakePattern) -> AutomataResult<String> {
         self.record(format!(
             "ocr tag={} {}x{}",
             pattern.tag, pattern.width, pattern.height
         ));
-        self.now += self.config.ocr_cost_ms * MS;
+        self.advance(self.config.ocr_cost_ms * MS);
         Ok(self.config.ocr_text.clone())
     }
 
     fn detect_text_line(
-        &mut self,
+        &self,
         _pattern: &FakePattern,
         _options: &TextLineOcrOptions,
     ) -> AutomataResult<OcrText> {
@@ -460,16 +489,12 @@ pub struct Ctx<'r, 'a> {
     pub api: &'r StandardAutomataApi<'a, FakePattern>,
     pub matcher: &'r dyn ImageMatcher<FakePattern>,
     pub swiper: &'r dyn Swiper,
-    host: &'a RefCell<FakeHost<'a>>,
+    host: &'a FakeHost<'a>,
 }
 
 impl Ctx<'_, '_> {
     pub fn out(&self, label: &str, value: impl std::fmt::Display) -> AutomataResult<()> {
-        self.host
-            .try_borrow_mut()
-            .map_err(|_| AutomataError::Busy("host"))?
-            .trace
-            .push(format!("= {label} {value}"));
+        self.host.push(format!("= {label} {value}"));
         Ok(())
     }
 }
@@ -495,7 +520,7 @@ pub fn pattern(p: &FakePattern) -> String {
 
 pub fn run(config: Config, body: impl FnOnce(&Ctx) -> AutomataResult<()>) -> Vec<String> {
     let color = ColorManager::new();
-    let host = RefCell::new(FakeHost::new(config, &color));
+    let host = FakeHost::new(config, &color);
     let game_area = FixedGameArea;
     let scale = RealScale::new(&game_area);
     let transform = RealTransformer::new(&game_area, &scale);
@@ -535,7 +560,7 @@ pub fn run(config: Config, body: impl FnOnce(&Ctx) -> AutomataResult<()>) -> Vec
         Err(AutomataError::ScriptAbort(_)) => "= abort".to_owned(),
         Err(e) => format!("= error {e}"),
     };
-    let mut trace = std::mem::take(&mut host.borrow_mut().trace);
+    let mut trace = host.take_trace();
     trace.push(ending);
     trace
 }

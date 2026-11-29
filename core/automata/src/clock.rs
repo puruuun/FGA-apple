@@ -11,5 +11,5 @@ pub enum Sleep {
 pub trait Clock {
     fn now(&self) -> Duration;
 
-    fn sleep(&mut self, duration: Duration) -> AutomataResult<Sleep>;
+    fn sleep(&self, duration: Duration) -> AutomataResult<Sleep>;
 }
