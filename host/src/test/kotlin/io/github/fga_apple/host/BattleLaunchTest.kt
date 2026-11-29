@@ -23,6 +23,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -44,7 +45,7 @@ class BattleLaunchTest {
 
         val total get() = configLoads + frameFetches + recorderDirs.size + graphs.size
 
-        fun ports(dataDir: File) = BattlePorts(
+        fun facing(dataDir: File) = BoardFacing(
             hostConfig = {
                 configLoads++
                 HostConfig(dataDir = dataDir)
@@ -59,14 +60,17 @@ class BattleLaunchTest {
             buildGraph = { prefs, config, recorder ->
                 graphs += Triple(prefs, config, recorder)
                 RefusingGraph(events)
-            },
-            guard = { server, allow ->
+            }
+        )
+
+        fun ports(dataDir: File): BattlePorts {
+            val f = facing(dataDir)
+            return BattlePorts(f.hostConfig, f.openRecorder, f.buildGraph) { server, allow ->
                 guardArgs += server
                 RefillGuard.decide(server, allow)
             }
-        )
+        }
     }
-
     private class RefusingGraph(private val events: MutableList<String>) : HostGraph {
         override fun battle(): AutoBattle {
             events += "battle"
@@ -87,9 +91,16 @@ class BattleLaunchTest {
     private val tmp: File = Files.createTempDirectory("battle-launch").toFile()
     private val events = mutableListOf<String>()
     private val touched = Touched(events)
+    private val liveFacing = boardFacing
+
+    @BeforeTest
+    fun fakeTheBoardFacingParts() {
+        boardFacing = touched.facing(tmp)
+    }
 
     @AfterTest
     fun cleanup() {
+        boardFacing = liveFacing
         tmp.deleteRecursively()
     }
 
@@ -224,7 +235,22 @@ class BattleLaunchTest {
     }
 
     @Test
-    fun theCommandLineEntryRefusesGoldWithTheRealPorts() {
+    fun theCommandLineEntryRefusesGoldWithTheRealGuardAndTouchesNothing() {
         main(arrayOf("battle", configFile(listOf("Gold"), "Gold").path, "--allow-refill"))
+        assertEquals(0, touched.total)
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun theCommandLineEntryReachesTheFakedGraphOnAnAcceptedConfig() {
+        assertFailsWith<BoardReached> { main(arrayOf("battle", configFile(emptyList()).path)) }
+        assertEquals(listOf("battle"), events)
+        assertEquals(1, touched.graphs.size)
+    }
+
+    @Test
+    fun battleWithDefaultPortsRefusesCopperAndGoldWithTheRealGuard() {
+        battle(listOf(configFile(listOf("Copper", "Gold")).path, "--allow-refill"))
+        assertEquals(0, touched.total)
     }
 }

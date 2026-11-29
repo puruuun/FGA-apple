@@ -21,8 +21,22 @@ class BattlePorts(
 ) {
     companion object {
         fun real(
-            hostConfig: () -> HostConfig = { HostConfig.load() },
-            openRecorder: (File, HostConfig, HostPreferences) -> Recorder = { dir, config, prefs ->
+            hostConfig: () -> HostConfig = boardFacing.hostConfig,
+            openRecorder: (File, HostConfig, HostPreferences) -> Recorder = boardFacing.openRecorder,
+            buildGraph: (HostPreferences, HostConfig, Recorder?) -> HostGraph = boardFacing.buildGraph
+        ) = BattlePorts(hostConfig, openRecorder, buildGraph, RefillGuard::decide)
+    }
+}
+
+class BoardFacing(
+    val hostConfig: () -> HostConfig,
+    val openRecorder: (File, HostConfig, HostPreferences) -> Recorder,
+    val buildGraph: (HostPreferences, HostConfig, Recorder?) -> HostGraph
+) {
+    companion object {
+        fun live() = BoardFacing(
+            hostConfig = { HostConfig.load() },
+            openRecorder = { dir, config, prefs ->
                 Recorder.open(
                     dir,
                     HttpFrameSource(config.frameUrl),
@@ -32,16 +46,18 @@ class BattlePorts(
                     )
                 )
             },
-            buildGraph: (HostPreferences, HostConfig, Recorder?) -> HostGraph = { prefs, config, recorder ->
+            buildGraph = { prefs, config, recorder ->
                 if (recorder == null) {
                     DaggerHostComponent.builder().preferences(prefs).config(config).build()
                 } else {
                     DaggerRecordingHostComponent.builder().preferences(prefs).config(config).recorder(recorder).build()
                 }
             }
-        ) = BattlePorts(hostConfig, openRecorder, buildGraph, RefillGuard::decide)
+        )
     }
 }
+
+internal var boardFacing: BoardFacing = BoardFacing.live()
 
 class BattleStart(
     val prefs: HostPreferences,
