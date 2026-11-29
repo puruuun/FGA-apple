@@ -83,9 +83,9 @@ private fun battle(args: List<String>) {
     println("  실행 횟수 제한: ${if (server.shouldLimitRuns) "${server.limitRuns}회" else "없음"}")
     println("  AP 회복: ${server.resources.ifEmpty { "사용 안 함" }}, AP 자연 회복 대기 ${server.waitForAPRegen}")
 
-    if (server.resources.isNotEmpty() && "--allow-refill" !in args) {
-        return println("설정에 AP 회복 아이템 사용이 켜져 있습니다. 의도한 것이면 --allow-refill 을 붙이세요.")
-    }
+    val refill = RefillGuard.decide(server, "--allow-refill" in args)
+    refill.lines.forEach(::println)
+    if (refill is RefillDecision.Refuse) return
 
     val hostConfig = HostConfig.load().copy(dryRun = dryRun)
     val stopFile = File(hostConfig.dataDir, "stop")
