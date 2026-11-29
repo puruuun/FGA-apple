@@ -1,6 +1,9 @@
 package io.github.fga_apple.host.golden
 
 import io.github.fga_apple.host.imaging.OpenCv
+import org.opencv.core.Core
+import org.opencv.core.Mat
+import org.opencv.imgcodecs.Imgcodecs
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -19,6 +22,17 @@ class GoldenPixelsTest {
         init {
             OpenCv.load()
         }
+    }
+
+    private fun sameContent(a: File, b: File): Boolean {
+        if (a.extension != "png") return a.readBytes().contentEquals(b.readBytes())
+        val left = Imgcodecs.imread(a.path, Imgcodecs.IMREAD_UNCHANGED)
+        val right = Imgcodecs.imread(b.path, Imgcodecs.IMREAD_UNCHANGED)
+        if (left.size() != right.size() || left.type() != right.type()) return false
+        val diff = Mat()
+        Core.absdiff(left, right, diff)
+        val flat = diff.reshape(1)
+        return Core.countNonZero(flat) == 0
     }
 
     @Test
@@ -110,10 +124,12 @@ class GoldenPixelsTest {
                 val committedFiles = committed.walkTopDown().filter { it.isFile && it.name != "README.md" }
                     .map { it.relativeTo(committed).path }.sorted().toList()
                 assertEquals(freshFiles, committedFiles, path)
+                val differing = mutableListOf<String>()
                 for (name in freshFiles) {
-                    assertContentEquals(File(fresh, name).readBytes(), File(committed, name).readBytes(), "$path/$name")
+                    if (!sameContent(File(fresh, name), File(committed, name))) differing += name
                     total += File(committed, name).length()
                 }
+                assertEquals(emptyList(), differing, path)
             }
             assertTrue(total < 3_000_000, "$total bytes")
         } finally {
