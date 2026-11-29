@@ -21,3 +21,14 @@ The scenarios added later (`wait_exit_already_requested`, `wait_pause_already_re
 ## Line format
 
 `<virtual time in ns> <event>` for what the fake host saw (`screenshot <frame index> color=<isColor>`, `click x,y x<times>`, `swipe`, `scroll`, `sleep <ns>`, `highlight x,y,w,h <colour> <ns>`, `ocr`, `paused`, `resumed`), and `= <label> <value>` for what a scenario returned. The last line is `= end`, `= abort` (a `ScriptAbortException`) or `= error`.
+
+## Rule for hosts: no calls back into the library
+
+The original takes the screenshot first and reads the game area after it, both in `ScreenshotManager.getScaledScreenshot` and in `RealImageMatcher.findAll`'s crop. `game_area_reads.txt` records every `gameArea` read in a run of the real classes, and the Rust port reads in the same order and the same number of times. The order is visible to a host: `FgoGameAreaManager.gameArea` calls the host's `offset()` each time, and a host whose window offset can change (an orientation change on the phone, say) would get a different crop if the read came first. So the port keeps the original's order.
+
+A host must therefore not call back into the library from its own services. Two cases end in `AutomataError::Busy`, and `core/automata/tests/reentry.rs` pins both:
+
+- a `GameAreaManager::game_area` that takes a screenshot through the `ResizedScreenshotProvider` whose frame is being cropped (`Busy("resize target")`). In the original the same call would overwrite the frame being cropped;
+- a `game_area` that calls `ScreenshotManager::get_screenshot` while `findAll` crops the previous screenshot (`Busy("previous screenshot")`). In the original that call would release the image being cropped.
+
+A host that returns owned frames from `ScreenshotService` and computes the game area from its own state is not affected.

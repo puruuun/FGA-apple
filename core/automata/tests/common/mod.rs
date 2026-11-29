@@ -224,6 +224,7 @@ pub struct Config {
     pub ocr_text: String,
     pub failing_screenshot: Option<usize>,
     pub spurious_wakes: u32,
+    pub record_game_area: bool,
 }
 
 impl Default for Config {
@@ -244,6 +245,7 @@ impl Default for Config {
             ocr_text: "text".to_owned(),
             failing_screenshot: None,
             spurious_wakes: 0,
+            record_game_area: false,
         }
     }
 }
@@ -485,6 +487,25 @@ impl GameAreaManager for FixedGameArea {
     }
 }
 
+pub struct RecordingArea<'h, 'c> {
+    host: &'h FakeHost<'c>,
+}
+
+impl GameAreaManager for RecordingArea<'_, '_> {
+    fn script_dimension(&self) -> CompareBy {
+        CompareBy::Height(1440)
+    }
+
+    fn compare_dimension(&self) -> CompareBy {
+        CompareBy::Height(720)
+    }
+
+    fn game_area(&self) -> Region {
+        self.host.record("game area".to_owned());
+        Region::new(40, 0, 1600, 900).unwrap()
+    }
+}
+
 pub struct Ctx<'r, 'a> {
     pub api: &'r StandardAutomataApi<'a, FakePattern>,
     pub matcher: &'r dyn ImageMatcher<FakePattern>,
@@ -520,12 +541,15 @@ pub fn pattern(p: &FakePattern) -> String {
 
 pub fn run(config: Config, body: impl FnOnce(&Ctx) -> AutomataResult<()>) -> Vec<String> {
     let color = ColorManager::new();
+    let record_game_area = config.record_game_area;
     let host = FakeHost::new(config, &color);
-    let game_area = FixedGameArea;
-    let scale = RealScale::new(&game_area);
-    let transform = RealTransformer::new(&game_area, &scale);
+    let fixed = FixedGameArea;
+    let recording = RecordingArea { host: &host };
+    let game_area: &dyn GameAreaManager = if record_game_area { &recording } else { &fixed };
+    let scale = RealScale::new(game_area);
+    let transform = RealTransformer::new(game_area, &scale);
     let exit_manager = ExitManager::new(&host, &host);
-    let screenshot_manager = ScreenshotManager::new(&game_area, &host, &scale);
+    let screenshot_manager = ScreenshotManager::new(game_area, &host, &scale);
     let highlight = RealHighlighter::new(&exit_manager, &host, &transform);
     let wait = RealWaiter::new(&host, &exit_manager);
     let click = RealClicker::new(&host, &exit_manager, &transform);
