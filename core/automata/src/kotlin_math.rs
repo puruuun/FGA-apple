@@ -41,6 +41,26 @@ pub fn round_to_int(value: f64) -> Result<i32, GeometryError> {
     Ok(rounded as i32)
 }
 
+pub fn kotlin_double_to_string(value: f64) -> String {
+    if value.is_nan() {
+        return "NaN".to_owned();
+    }
+    if value.is_infinite() {
+        return if value > 0.0 { "Infinity" } else { "-Infinity" }.to_owned();
+    }
+    let magnitude = value.abs();
+    if magnitude == 0.0 || (1e-3..1e7).contains(&magnitude) {
+        return format!("{value:?}");
+    }
+    let scientific = format!("{value:e}");
+    let (mantissa, exponent) = scientific.split_once('e').unwrap_or((&scientific, "0"));
+    if mantissa.contains('.') {
+        format!("{mantissa}E{exponent}")
+    } else {
+        format!("{mantissa}.0E{exponent}")
+    }
+}
+
 pub fn coerce_in(value: i32, min: i32, max: i32) -> Result<i32, GeometryError> {
     if min > max {
         return Err(GeometryError::EmptyRange);

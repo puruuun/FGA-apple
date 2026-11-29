@@ -957,7 +957,13 @@ fn evaluate_and_compare(
     }
 }
 
-fn check_file(path: &Path, counts: &mut Counts, failures: &mut Vec<String>) -> Result<(), String> {
+fn check_file(
+    path: &Path,
+    counts: &mut Counts,
+    failures: &mut Vec<String>,
+    can_long_swipe: bool,
+    overrides: &serde_json::Map<String, Json>,
+) -> Result<(), String> {
     let name = path
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -985,20 +991,31 @@ fn check_file(path: &Path, counts: &mut Counts, failures: &mut Vec<String>) -> R
     let script_to_image = scale.script_to_image();
 
     let transforms: Transforms = Arc::new(
-        ScriptAreaTransforms::new(&scale, &manager, server, true)
+        ScriptAreaTransforms::new(&scale, &manager, server, can_long_swipe)
             .map_err(|e| format!("{name}: transforms: {e}"))?,
     );
 
     let blank =
         build_env(&transforms, Box::new(NothingOnScreen)).map_err(|e| format!("{name}: {e}"))?;
+    if blank.locations.can_long_swipe() != can_long_swipe {
+        failures.push(format!(
+            "{name}: Locations.can_long_swipe expected {can_long_swipe}"
+        ));
+    }
 
     let values = json_field(&doc, "values", &name)?
         .as_object()
         .ok_or_else(|| format!("{name}: values is not an object"))?;
     let mut entries = 0usize;
-    for (key, expected) in values {
+    for key in overrides.keys() {
+        if !values.contains_key(key) {
+            failures.push(format!("{name}: override {key} is not a golden entry"));
+        }
+    }
+    for (key, golden) in values {
         entries += 1;
         let at = format!("{name}:{key}");
+        let expected = overrides.get(key).unwrap_or(golden);
         evaluate_and_compare(&blank, &at, key, expected, &transformer, counts, failures)?;
     }
     if entries != ENTRIES_PER_FILE {
@@ -1119,7 +1136,13 @@ fn location_tables_match_the_kotlin_golden_files() {
     let mut counts = Counts::default();
     let mut failures = Vec::new();
     for file in &files {
-        if let Err(message) = check_file(file, &mut counts, &mut failures) {
+        if let Err(message) = check_file(
+            file,
+            &mut counts,
+            &mut failures,
+            true,
+            &serde_json::Map::new(),
+        ) {
             failures.push(message);
         }
     }
@@ -1145,6 +1168,72 @@ fn location_tables_match_the_kotlin_golden_files() {
         FILES * (ENTRIES_PER_FILE + 2 * MASTER_PATHS.len()),
         "entries compared"
     );
+}
+
+#[test]
+fn location_tables_without_long_swipe_match_the_kotlin_original() {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../testdata/golden/gaps/long_swipe_off.json");
+    let text = fs::read_to_string(&path).expect("long_swipe_off.json");
+    let doc: Json = serde_json::from_str(&text).expect("long_swipe_off.json is JSON");
+    let paths: Vec<&str> = doc["paths"]
+        .as_array()
+        .expect("paths")
+        .iter()
+        .map(|p| p.as_str().expect("path is a string"))
+        .collect();
+    let overrides_by_file = doc["files"].as_object().expect("files");
+    assert_eq!(
+        paths,
+        [
+            "giftBoxSwipeEnd",
+            "giftBoxSwipeStart",
+            "support.listSwipeEnd",
+            "support.listSwipeStart"
+        ]
+    );
+
+    let files = golden_files().expect("golden files");
+    let mut counts = Counts::default();
+    let mut failures = Vec::new();
+    for file in &files {
+        let stem = file
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let Some(overrides) = overrides_by_file.get(&stem).and_then(Json::as_object) else {
+            failures.push(format!("{stem}: no overrides in long_swipe_off.json"));
+            continue;
+        };
+        let keys: Vec<&str> = overrides.keys().map(String::as_str).collect();
+        if keys != paths {
+            failures.push(format!("{stem}: overridden paths {keys:?}"));
+        }
+        let golden: Json =
+            serde_json::from_str(&fs::read_to_string(file).expect("golden file")).expect("JSON");
+        for (key, value) in overrides {
+            if golden["values"].get(key) == Some(value) {
+                failures.push(format!("{stem}: {key} does not differ from the true case"));
+            }
+        }
+        if let Err(message) = check_file(file, &mut counts, &mut failures, false, overrides) {
+            failures.push(message);
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} mismatches, first 20:\n{}",
+        failures.len(),
+        failures
+            .iter()
+            .take(20)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    assert_eq!(files.len(), FILES, "golden file count");
+    assert_eq!(counts.files, FILES, "files checked");
+    assert_eq!(overrides_by_file.len(), FILES, "override file count");
 }
 
 fn png_size(path: &Path) -> Result<(i32, i32), String> {

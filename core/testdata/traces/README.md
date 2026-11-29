@@ -12,6 +12,10 @@ Throwaway Kotlin under `host/` (removed before commit) built the real classes by
 - `RealWaiter` was replaced by a waiter that does what `RealWaiter` and `ExitManager.wait` do, except that the final `delay` advances the virtual clock by kotlinx's own rounding (`toDelayMillis`, called by reflection) instead of sleeping;
 - a stop at a scheduled time calls the real `ExitManager.exit()`; a stop inside a wait ends the wait at that time and aborts, as the cancelled `delay` does; a pause calls the real `pause()`, and a helper thread calls `resume()` or `exit()` at the scheduled time once the script thread blocks in `checkExitRequested`.
 
+The scenarios added later (`wait_exit_already_requested`, `wait_pause_already_requested`, `wait_vanish_exit_before_start`, `pause_spurious_wake`, `screenshot_fails_in_same_snap`, `screenshot_fails_in_exists_map`) were also run with the real `RealWaiter` and `ExitManager.wait` (and so a real `delay`) instead of the replacement waiter. Each trace was the same, except that `wait_pause_already_requested` has no `sleep` line there because the real delay does not move the virtual clock. A failing screenshot is the fake host throwing from `takeScreenshot`. Kotlin has no spurious wake-up from a pause, so `pause_spurious_wake` is the original's plain pause; the Rust fake returns once from `wait_while_paused` while still paused.
+
+`vision_pattern_ops.txt` is `isWhite`, `isBlack`, `threshold`, `resize` and `resize(target, size)` of `host/`'s `CvPattern`, which makes the same OpenCV calls as `DroidCvPattern`, on generated gray images. Thresholds whose `value * 255` does not fit an `int` are left out: OpenCV's `cvFloor` overflows there, which the x86 JVM turns into `INT_MIN` (all white), while ARM saturates it.
+
 `kotlin_duration.txt` is `Duration.times(Double)` and kotlinx `toDelayMillis`, `ocr_options.txt` is which `TextLineOcrOptions` the original accepts, and `entry_point.txt` and `resized_provider.txt` are the calls those two classes make.
 
 ## Line format

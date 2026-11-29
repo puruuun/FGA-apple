@@ -3,6 +3,7 @@ use std::io::Write;
 use vision::{CvPattern, GrayImage, VisionError};
 
 use crate::automata_error::{AutomataError, AutomataResult};
+use crate::kotlin_math::kotlin_double_to_string;
 use crate::r#match::Match;
 use crate::pattern::{ImageFeatureMatch, Matches, MeanColor, Pattern};
 use crate::region::Region;
@@ -31,6 +32,16 @@ impl VisionPattern {
 
     pub fn pattern(&self) -> &CvPattern {
         &self.pattern
+    }
+
+    fn resized(&self, size: Size) -> AutomataResult<CvPattern> {
+        let side =
+            |value: i32| usize::try_from(value).map_err(|_| AutomataError::InvalidArgument("size"));
+        Ok(CvPattern::new(
+            self.pattern
+                .image()
+                .resize(side(size.width())?, side(size.height())?)?,
+        ))
     }
 
     fn unmasked(&self) -> AutomataResult<()> {
@@ -62,12 +73,17 @@ impl Pattern for VisionPattern {
         tag.clone_into(&mut self.tag);
     }
 
-    fn resize(&self, _size: Size) -> AutomataResult<Self> {
-        Err(AutomataError::NotAvailable("resize"))
+    fn resize(&self, size: Size) -> AutomataResult<Self> {
+        self.unmasked()?;
+        Ok(Self::new(self.resized(size)?, &self.tag))
     }
 
-    fn resize_into(&self, _target: &mut Self, _size: Size) -> AutomataResult<()> {
-        Err(AutomataError::NotAvailable("resize"))
+    fn resize_into(&self, target: &mut Self, size: Size) -> AutomataResult<()> {
+        self.unmasked()?;
+        target.unmasked()?;
+        target.pattern = self.resized(size)?;
+        target.set_tag(&self.tag);
+        Ok(())
     }
 
     fn find_matches<'a>(
@@ -104,8 +120,12 @@ impl Pattern for VisionPattern {
         Err(AutomataError::NotAvailable("stackedWith"))
     }
 
-    fn threshold(&self, _value: f64) -> AutomataResult<Self> {
-        Err(AutomataError::NotAvailable("threshold"))
+    fn threshold(&self, value: f64) -> AutomataResult<Self> {
+        self.unmasked()?;
+        Ok(Self::new(
+            CvPattern::new(self.pattern.image().threshold(value)),
+            &format!("{}[threshold={}]", self.tag, kotlin_double_to_string(value)),
+        ))
     }
 
     fn feature_matches(
@@ -117,11 +137,12 @@ impl Pattern for VisionPattern {
     }
 
     fn is_white(&self) -> AutomataResult<bool> {
-        Err(AutomataError::NotAvailable("isWhite"))
+        Ok(self.pattern.image().is_white())
     }
 
     fn is_black(&self) -> AutomataResult<bool> {
-        Err(AutomataError::NotAvailable("isBlack"))
+        let image = self.pattern.image();
+        Ok(image.is_empty() || image.is_black())
     }
 
     fn flood_fill(
@@ -223,25 +244,32 @@ mod tests {
     }
 
     #[test]
+    fn masked_patterns_refuse_resize_and_threshold() {
+        let masked = VisionPattern::new(
+            CvPattern::with_mask(noise(1, 4, 4), noise(2, 4, 4)).unwrap(),
+            "masked",
+        );
+        let mut plain = pattern(noise(1, 4, 4), "plain");
+        let size = Size::new(2, 2).unwrap();
+        let refused = Err(AutomataError::Vision(VisionError::MaskedNotSupported));
+        assert_eq!(masked.resize(size), refused);
+        assert_eq!(masked.threshold(0.5), refused);
+        assert_eq!(
+            masked.resize_into(&mut plain, size),
+            Err(AutomataError::Vision(VisionError::MaskedNotSupported))
+        );
+        let mut masked_target = masked.clone();
+        assert_eq!(
+            plain.resize_into(&mut masked_target, size),
+            Err(AutomataError::Vision(VisionError::MaskedNotSupported))
+        );
+        assert_eq!(plain.tag(), "plain");
+        assert!(plain.resize(size).is_ok());
+    }
+
+    #[test]
     fn operations_vision_lacks_say_so() {
         let mut image = pattern(noise(1, 4, 4), "frame");
-        let size = Size::new(2, 2).unwrap();
-        assert_eq!(
-            image.resize(size),
-            Err(AutomataError::NotAvailable("resize"))
-        );
-        assert_eq!(
-            image.threshold(0.5),
-            Err(AutomataError::NotAvailable("threshold"))
-        );
-        assert_eq!(
-            image.is_white(),
-            Err(AutomataError::NotAvailable("isWhite"))
-        );
-        assert_eq!(
-            image.is_black(),
-            Err(AutomataError::NotAvailable("isBlack"))
-        );
         assert_eq!(
             image.fill_text(),
             Err(AutomataError::NotAvailable("fillText"))

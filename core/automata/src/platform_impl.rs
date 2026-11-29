@@ -15,7 +15,7 @@ pub trait PlatformImpl<P> {
     fn get_resizable_blank_pattern(&self) -> AutomataResult<P>;
 
     fn highlight(
-        &mut self,
+        &self,
         region: Region,
         duration: Duration,
         color: HighlightColor,
