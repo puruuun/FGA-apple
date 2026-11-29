@@ -52,8 +52,8 @@ private fun regions() {
     component.gestures().close()
 }
 
-private fun battle(args: List<String>) {
-    val start = launchBattle(args, BattlePorts.real()) ?: return
+internal fun battle(args: List<String>, ports: BattlePorts = BattlePorts.real()) {
+    val start = launchBattle(args, ports) ?: return
     val prefs = start.prefs
     val dryRun = start.dryRun
     val stopFile = start.stopFile

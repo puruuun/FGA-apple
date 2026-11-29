@@ -27,6 +27,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -181,5 +182,49 @@ class BattleLaunchTest {
         assertNull(result)
         assertEquals(0, touched.graphs.size)
         assertEquals(0, touched.recorderDirs.size)
+    }
+
+    @Test
+    fun theRealPortsGuardRefusesGoldAndProceedsOnCopper() {
+        val real = BattlePorts.real()
+        val gold = HostPreferences.load(configFile(listOf("Gold"), "Gold")).selectedServerConfigPref
+        assertIs<RefillDecision.Refuse>(real.guard(gold, true))
+        val copper = HostPreferences.load(configFile(listOf("Copper"))).selectedServerConfigPref
+        assertIs<RefillDecision.Proceed>(real.guard(copper, true))
+        assertIs<RefillDecision.Refuse>(real.guard(copper, false))
+    }
+
+    @Test
+    fun buildingTheRealPortsInvokesNoneOfTheirActions() {
+        var calls = 0
+        val real = BattlePorts.real(
+            hostConfig = { calls++; HostConfig(dataDir = tmp) },
+            openRecorder = { _, _, _ -> calls++; throw BoardReached() },
+            buildGraph = { _, _, _ -> calls++; throw BoardReached() }
+        )
+        assertEquals(0, calls)
+        real.hostConfig()
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun battleStopsOnARefusalWithoutTouchingAnything() {
+        for (flags in listOf(emptyList(), listOf("--dry-run"), listOf("--record=${File(tmp, "rec").path}"))) {
+            val args = listOf(configFile(listOf("Copper", "Gold")).path, "--allow-refill") + flags
+            battle(args, touched.ports(tmp))
+            assertEquals(0, touched.total, flags.toString())
+            assertTrue(events.isEmpty(), flags.toString())
+        }
+    }
+
+    @Test
+    fun battleReachesTheBoardOnAnAcceptedConfig() {
+        assertFailsWith<BoardReached> { battle(listOf(configFile(emptyList()).path), touched.ports(tmp)) }
+        assertEquals(listOf("battle"), events)
+    }
+
+    @Test
+    fun theCommandLineEntryRefusesGoldWithTheRealPorts() {
+        main(arrayOf("battle", configFile(listOf("Gold"), "Gold").path, "--allow-refill"))
     }
 }

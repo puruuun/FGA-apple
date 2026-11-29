@@ -17,12 +17,12 @@ class BattlePorts(
     val hostConfig: () -> HostConfig,
     val openRecorder: (dir: File, config: HostConfig, prefs: HostPreferences) -> Recorder,
     val buildGraph: (prefs: HostPreferences, config: HostConfig, recorder: Recorder?) -> HostGraph,
-    val guard: (IPerServerConfigPrefs, Boolean) -> RefillDecision = RefillGuard::decide
+    val guard: (IPerServerConfigPrefs, Boolean) -> RefillDecision
 ) {
     companion object {
-        fun real() = BattlePorts(
-            hostConfig = { HostConfig.load() },
-            openRecorder = { dir, config, prefs ->
+        fun real(
+            hostConfig: () -> HostConfig = { HostConfig.load() },
+            openRecorder: (File, HostConfig, HostPreferences) -> Recorder = { dir, config, prefs ->
                 Recorder.open(
                     dir,
                     HttpFrameSource(config.frameUrl),
@@ -32,14 +32,14 @@ class BattlePorts(
                     )
                 )
             },
-            buildGraph = { prefs, config, recorder ->
+            buildGraph: (HostPreferences, HostConfig, Recorder?) -> HostGraph = { prefs, config, recorder ->
                 if (recorder == null) {
                     DaggerHostComponent.builder().preferences(prefs).config(config).build()
                 } else {
                     DaggerRecordingHostComponent.builder().preferences(prefs).config(config).recorder(recorder).build()
                 }
             }
-        )
+        ) = BattlePorts(hostConfig, openRecorder, buildGraph, RefillGuard::decide)
     }
 }
 
