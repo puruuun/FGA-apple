@@ -1,0 +1,7 @@
+0 screenshot 0 color=false
+= exists true
+40000000 screenshot 0 color=false
+= pattern pattern cut 200x100
+80000000 click 478,250 x1
+= clicked ok
+= end

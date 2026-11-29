@@ -1,0 +1,9 @@
+take 1
+resize shot1 1683x901 to 1346x721 into blank
+got shot1 1x1
+take 2
+resize shot2 1683x901 to 842x451 into shot1
+got shot2 same=true
+take 3
+copy shot3
+full shot3 copy 1683x901

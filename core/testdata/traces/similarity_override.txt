@@ -1,0 +1,13 @@
+0 screenshot 0 color=false
+40000000 highlight 353,188,250,125 Success 300000000
+= default [600,400,100,80@0.85]
+40000000 screenshot 0 color=false
+80000000 highlight 353,188,250,125 Error 300000000
+= 0.9 []
+80000000 screenshot 0 color=false
+120000000 highlight 353,188,250,125 Success 300000000
+= 0.85 [600,400,100,80@0.85]
+120000000 screenshot 0 color=false
+160000000 highlight 353,188,250,125 Error 300000000
+= exists 0.86 false
+= end

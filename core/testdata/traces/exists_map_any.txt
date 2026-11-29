@@ -1,0 +1,8 @@
+0 screenshot 0 color=false
+40000000 highlight 353,188,250,125 Error 300000000
+40000000 highlight 665,500,188,188 Success 300000000
+= any true
+40000000 screenshot 0 color=false
+80000000 highlight 353,188,250,125 Error 300000000
+= all false
+= end

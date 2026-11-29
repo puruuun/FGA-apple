@@ -1,0 +1,13 @@
+0 screenshot 0 color=false
+40000000 highlight 353,188,250,125 Error 300000000
+40000000 sleep 290000000
+330000000 screenshot 1 color=false
+370000000 paused
+2000000000 resumed
+2000000000 highlight 353,188,250,125 Error 300000000
+2000000000 screenshot 2 color=false
+2040000000 highlight 353,188,250,125 Success 300000000
+= exists true
+2040000000 click 665,313 x1
+= clicked ok
+= end

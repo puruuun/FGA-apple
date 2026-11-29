@@ -1,0 +1,19 @@
+defaults TextLineOcrOptions(scale=1, threshold=0.5, fillOutline=false, padding=0, allowedCharacters=, invert=false, rawGrayscale=false, horizontalScale=1.0, language=eng)
+default ok
+jpn ok
+kor ok
+unknown language fail
+scale 0 fail
+scale 3 ok
+horizontal 0 fail
+horizontal nan fail
+horizontal inf fail
+threshold 0 ok
+threshold 1 ok
+threshold negative fail
+threshold over fail
+threshold nan fail
+padding negative fail
+raw and fill fail
+raw only ok
+fill only ok

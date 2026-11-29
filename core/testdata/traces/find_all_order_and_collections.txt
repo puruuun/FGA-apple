@@ -1,0 +1,26 @@
+0 screenshot 0 color=false
+40000000 highlight 353,188,250,125 Success 300000000
+= findAll [660,320,100,80@0.95, 600,410,100,80@0.9, 520,320,100,80@0.85]
+40000000 screenshot 0 color=false
+80000000 highlight 353,188,250,125 Success 300000000
+= find 660,320,100,80@0.95
+80000000 screenshot 0 color=false
+120000000 highlight 353,188,250,125 Error 300000000
+= find 0.995 none
+120000000 screenshot 0 color=false
+160000000 highlight 353,188,250,125 Error 300000000
+160000000 screenshot 0 color=false
+200000000 highlight 353,188,250,125 Success 300000000
+= findCollection 760,320,60,60@0.99
+200000000 screenshot 0 color=false
+240000000 highlight 353,188,250,125 Success 300000000
+= contains true
+240000000 screenshot 0 color=false
+280000000 highlight 353,188,250,125 Error 300000000
+280000000 screenshot 0 color=false
+320000000 highlight 353,188,250,125 Success 300000000
+= containsCollection true
+320000000 screenshot 0 color=false
+360000000 highlight 353,188,250,125 Error 300000000
+= containsCollection none false
+= end

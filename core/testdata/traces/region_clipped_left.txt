@@ -1,0 +1,4 @@
+0 screenshot 0 color=false
+40000000 highlight -22,63,250,125 Success 300000000
+= findAll [-60,120,100,80@0.9]
+= end

@@ -1,0 +1,15 @@
+0 screenshot 0 color=false
+40000000 highlight 353,188,250,125 Success 300000000
+= a true
+40000000 highlight 665,500,188,188 Success 300000000
+= b true
+40000000 screenshot 1 color=false
+80000000 highlight 353,188,250,125 Error 300000000
+= inner a false
+80000000 screenshot 1 color=false
+120000000 highlight 665,500,188,188 Error 300000000
+= b after inner false
+120000000 screenshot 1 color=false
+160000000 highlight 353,188,250,125 Error 300000000
+= outside false
+= end

@@ -1,0 +1,9 @@
+0 screenshot 0 color=false
+40000000 highlight 353,188,250,125 Info 300000000
+40000000 ocr tag=frame[threshold=0.5] 200x100
+= plain 123
+55000000 screenshot 0 color=false
+95000000 highlight 353,188,250,125 Info 300000000
+95000000 ocr tag= 200x100
+= outlined 123
+= end
