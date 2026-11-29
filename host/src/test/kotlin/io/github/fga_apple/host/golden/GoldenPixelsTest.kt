@@ -77,6 +77,35 @@ class GoldenPixelsTest {
     }
 
     @Test
+    fun fourToThreeCasesHaveTheScaleOfTheWidthTarget() {
+        for ((name, screenWidth) in listOf("2048x1536" to 2048, "2732x2048" to 2732)) {
+            val case = GoldenPixels.CASES.single { it.name.endsWith(name) }
+            val (width, height) = GoldenPixels.targetSize(case)
+            val expected = screenWidth / 1280.0
+            assertEquals(expected, case.width.toDouble() / width, 0.01, name)
+            assertEquals(expected, case.height.toDouble() / height, 0.01, name)
+        }
+    }
+
+    @Test
+    fun realSizeCasesCoverEveryScreenAndTheAppTargets() {
+        val temp = Files.createTempDirectory("realsize").toFile()
+        try {
+            val file = File(temp, "real_size.json")
+            GoldenRealSize.write(file)
+            val text = file.readText()
+            for (name in listOf("screen_2622x1206", "screen_2048x1536", "screen_2732x2048", "near_integer_4001x2251")) {
+                assertTrue(name in text, name)
+            }
+            assertTrue("\"width\": 1565" in text && "\"height\": 720" in text)
+            assertTrue("\"height\": 960, \"width\": 1280" in text)
+            assertTrue("\"emptyImage\": {\"isBlack\": true, \"isWhite\": false}" in text)
+        } finally {
+            temp.deleteRecursively()
+        }
+    }
+
+    @Test
     fun aCaseBuildsTheSameBytesTwice() {
         val index = 6
         val case = GoldenPixels.CASES[index]

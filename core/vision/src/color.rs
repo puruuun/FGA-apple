@@ -128,7 +128,7 @@ impl GrayImage {
     }
 
     pub fn is_black(&self) -> bool {
-        self.pixels().iter().max().is_some_and(|&max| max <= 55)
+        self.pixels().iter().max().is_none_or(|&max| max <= 55)
     }
 }
 
@@ -324,6 +324,6 @@ mod tests {
         assert!(low(55).is_black());
         assert!(!low(56).is_black());
         let empty = GrayImage::empty();
-        assert!(!empty.is_white() && !empty.is_black());
+        assert!(!empty.is_white() && empty.is_black());
     }
 }

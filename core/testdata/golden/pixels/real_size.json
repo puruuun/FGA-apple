@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "bgrFnv1a64": "6bf86f8a6ed1dc06",
+      "grayFnv1a64": "a032a32e371d9f08",
+      "kind": "screen",
+      "name": "screen_2622x1206",
+      "seed": 1346988053871016,
+      "source": {"height": 1206, "width": 2622},
+      "target": {"height": 720, "width": 1565}
+    },
+    {
+      "bgrFnv1a64": "c3d23d2917bee9df",
+      "grayFnv1a64": "4d61bea4b05824ed",
+      "kind": "screen",
+      "name": "screen_2796x1290",
+      "seed": 1346988053878935,
+      "source": {"height": 1290, "width": 2796},
+      "target": {"height": 720, "width": 1561}
+    },
+    {
+      "bgrFnv1a64": "e7007009a79a315a",
+      "grayFnv1a64": "7a4455620bf90e38",
+      "kind": "screen",
+      "name": "screen_2556x1179",
+      "seed": 1346988053886854,
+      "source": {"height": 1179, "width": 2556},
+      "target": {"height": 720, "width": 1561}
+    },
+    {
+      "bgrFnv1a64": "b882d3d32ee85f1f",
+      "grayFnv1a64": "5ca57bfeadf675af",
+      "kind": "screen",
+      "name": "screen_2340x1080",
+      "seed": 1346988053894773,
+      "source": {"height": 1080, "width": 2340},
+      "target": {"height": 720, "width": 1560}
+    },
+    {
+      "bgrFnv1a64": "806a062935fbffea",
+      "grayFnv1a64": "6da07da8a511ccac",
+      "kind": "screen",
+      "name": "screen_2400x1080",
+      "seed": 1346988053902692,
+      "source": {"height": 1080, "width": 2400},
+      "target": {"height": 720, "width": 1600}
+    },
+    {
+      "bgrFnv1a64": "7b9fd82961719806",
+      "grayFnv1a64": "a21addf8618ea387",
+      "kind": "screen",
+      "name": "screen_1920x1080",
+      "seed": 1346988053910611,
+      "source": {"height": 1080, "width": 1920},
+      "target": {"height": 720, "width": 1280}
+    },
+    {
+      "bgrFnv1a64": "3783576eb8cb82e1",
+      "grayFnv1a64": "a546e7f017f241b2",
+      "kind": "screen",
+      "name": "screen_2560x1440",
+      "seed": 1346988053918530,
+      "source": {"height": 1440, "width": 2560},
+      "target": {"height": 720, "width": 1280}
+    },
+    {
+      "bgrFnv1a64": "71e9895cc68d38b9",
+      "grayFnv1a64": "1867db2cc2dd8096",
+      "kind": "screen",
+      "name": "screen_3360x1440",
+      "seed": 1346988053926449,
+      "source": {"height": 1440, "width": 3360},
+      "target": {"height": 720, "width": 1680}
+    },
+    {
+      "bgrFnv1a64": "601da471956dc7e4",
+      "grayFnv1a64": "c222c8839c7e4267",
+      "kind": "screen",
+      "name": "screen_3840x1600",
+      "seed": 1346988053934368,
+      "source": {"height": 1600, "width": 3840},
+      "target": {"height": 720, "width": 1728}
+    },
+    {
+      "bgrFnv1a64": "0015bd68a0400ca7",
+      "grayFnv1a64": "686f6ec08b260b67",
+      "kind": "screen",
+      "name": "screen_2048x1536",
+      "seed": 1346988053942287,
+      "source": {"height": 1536, "width": 2048},
+      "target": {"height": 960, "width": 1280}
+    },
+    {
+      "bgrFnv1a64": "1728511d1df2cae7",
+      "grayFnv1a64": "5bcf83d08240763f",
+      "kind": "screen",
+      "name": "screen_2732x2048",
+      "seed": 1346988053950206,
+      "source": {"height": 2048, "width": 2732},
+      "target": {"height": 960, "width": 1280}
+    },
+    {
+      "bgrFnv1a64": "91fdeb0c2f64bdeb",
+      "grayFnv1a64": "f56b23a3f47dafb3",
+      "kind": "near_integer",
+      "name": "near_integer_4001x2251",
+      "seed": 1346988053958125,
+      "source": {"height": 2251, "width": 4001},
+      "target": {"height": 1125, "width": 2000}
+    },
+    {
+      "bgrFnv1a64": "febd2787a78ac060",
+      "grayFnv1a64": "54f999231ae6fd7b",
+      "kind": "near_integer",
+      "name": "near_integer_3001x1501",
+      "seed": 1346988053966044,
+      "source": {"height": 1501, "width": 3001},
+      "target": {"height": 750, "width": 1500}
+    }
+  ],
+  "emptyImage": {"isBlack": true, "isWhite": false}
+}

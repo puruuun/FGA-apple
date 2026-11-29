@@ -485,3 +485,107 @@ fn white_and_black_agree_with_opencv_on_every_crop() {
     }
     assert!(trues.0 > 0 && trues.1 > 0);
 }
+
+#[derive(Deserialize)]
+struct RealCase {
+    name: String,
+    kind: String,
+    seed: u64,
+    source: Size,
+    target: Size,
+    #[serde(rename = "grayFnv1a64")]
+    gray_hash: String,
+    #[serde(rename = "bgrFnv1a64")]
+    bgr_hash: String,
+}
+
+#[derive(Deserialize)]
+struct EmptyImage {
+    #[serde(rename = "isWhite")]
+    is_white: bool,
+    #[serde(rename = "isBlack")]
+    is_black: bool,
+}
+
+#[derive(Deserialize)]
+struct RealSize {
+    cases: Vec<RealCase>,
+    #[serde(rename = "emptyImage")]
+    empty_image: EmptyImage,
+}
+
+fn real_size() -> RealSize {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../testdata/golden/pixels/real_size.json");
+    serde_json::from_reader(BufReader::new(File::open(path).unwrap())).unwrap()
+}
+
+struct Xorshift(u64);
+
+impl Xorshift {
+    fn next_byte(&mut self) -> u8 {
+        self.0 ^= self.0 >> 12;
+        self.0 ^= self.0 << 25;
+        self.0 ^= self.0 >> 27;
+        let long = self.0.wrapping_mul(2685821657736338717);
+        ((long >> 33) % 256) as u8
+    }
+}
+
+fn noise_rgba(seed: u64, width: usize, height: usize) -> Vec<u8> {
+    let mut rng = Xorshift(seed);
+    let mut bytes = Vec::with_capacity(width * height * 4);
+    for _ in 0..width * height {
+        let rgb = [rng.next_byte(), rng.next_byte(), rng.next_byte()];
+        bytes.extend_from_slice(&rgb);
+        bytes.push(255);
+    }
+    bytes
+}
+
+#[test]
+fn real_size_resizes_equal_the_hashes_of_opencv_output() {
+    let document = real_size();
+    assert_eq!(
+        document.cases.iter().filter(|c| c.kind == "screen").count(),
+        11
+    );
+    assert!(document.cases.iter().any(|c| c.kind == "near_integer"));
+    for case in &document.cases {
+        let rgba = noise_rgba(case.seed, case.source.width, case.source.height);
+        let color = ColorImage::from_pixels(
+            PixelLayout::Rgba,
+            case.source.width,
+            case.source.height,
+            case.source.width * 4,
+            &rgba,
+        )
+        .unwrap();
+        let gray = color
+            .to_gray()
+            .resize(case.target.width, case.target.height)
+            .unwrap();
+        assert_eq!(
+            format!("{:016x}", fnv1a64(gray.pixels())),
+            case.gray_hash,
+            "{} gray",
+            case.name
+        );
+        let resized = color.resize(case.target.width, case.target.height).unwrap();
+        assert_eq!(
+            format!("{:016x}", fnv1a64(resized.bgr())),
+            case.bgr_hash,
+            "{} bgr",
+            case.name
+        );
+    }
+}
+
+#[test]
+fn an_empty_image_is_black_and_not_white_as_in_opencv() {
+    let document = real_size();
+    let empty = GrayImage::new(0, 0, Vec::new()).unwrap();
+    assert_eq!(empty.is_white(), document.empty_image.is_white);
+    assert_eq!(empty.is_black(), document.empty_image.is_black);
+    assert!(document.empty_image.is_black && !document.empty_image.is_white);
+}
