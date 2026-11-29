@@ -13,6 +13,7 @@ Rules every agent follows in this repository. The design is in [docs/design/0001
 - **A comment is not evidence.** When you test or verify, decide from what the code does when it runs. A comment, a name or a commit message saying something works does not make it pass.
 - **A test must be able to fail.** Each new test fails when the code it guards is disabled: check that, then restore the code. Do not change an expected value, a threshold or a test to get a pass. Report numbers as they are.
 - **A cached result is not a run.** When you report that tests pass, they ran in this session: force them to run (`gradlew :host:test --rerun`, `cargo test` after a real change) and report the counts.
+- **Tests never reach hardware.** No test, and no test under a mutation, may open a serial port, connect to a board or a frame source, or send input to a device: the development machine has the real board attached to a phone signed in to the owner's account. Inject fakes at every board or network boundary.
 - **Fakes stay honest.** A fake or a mock returns only what the real thing can return in that situation.
 - **All servers.** Do not add logic that works for one game server only. Template images fall back to `En` when a server has none.
 - **When blocked, stop and report.** A denied tool, a missing tool, a failing requirement: report the exact message. Do not work around it and do not install software.
