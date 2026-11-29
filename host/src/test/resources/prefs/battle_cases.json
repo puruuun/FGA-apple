@@ -1,0 +1,923 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"turn_limit_retreat_turns\": \" 5\"}",
+      "name": "x_retreat_turns_space"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"turn_limit_retreat_turns\": \"3.7\"}",
+      "name": "x_retreat_turns_decimal"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"turn_limit_retreat_turns\": \"99999999999\"}",
+      "name": "x_retreat_turns_range"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected String for 'turn_limit_retreat_turns', got Int"}
+      },
+      "input": "{\"turn_limit_retreat_turns\": 12}",
+      "name": "x_retreat_turns_number"
+    },
+    {
+      "expected": {
+        "config": {"turnLimitRetreatTurns": 9}
+      },
+      "input": "{\"turn_limit_retreat_turns\": \"+9\"}",
+      "name": "x_retreat_turns_plus"
+    },
+    {
+      "expected": {
+        "config": {"turnLimitRetreatTurns": -4}
+      },
+      "input": "{\"turn_limit_retreat_turns\": \"-4\"}",
+      "name": "x_retreat_turns_negative"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"raid_delay_seconds\": \" 5\"}",
+      "name": "x_raid_delay_space"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"raid_delay_seconds\": \"3.7\"}",
+      "name": "x_raid_delay_decimal"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"raid_delay_seconds\": \"2147483648\"}",
+      "name": "x_raid_delay_range"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected String for 'raid_delay_seconds', got Int"}
+      },
+      "input": "{\"raid_delay_seconds\": 5}",
+      "name": "x_raid_delay_number"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"autoskill_party\": \" 5\"}",
+      "name": "x_party_space"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"autoskill_party\": \"3.7\"}",
+      "name": "x_party_decimal"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"autoskill_party\": \"-2147483649\"}",
+      "name": "x_party_range"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected String for 'autoskill_party', got Int"}
+      },
+      "input": "{\"autoskill_party\": 5}",
+      "name": "x_party_number"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"autoskill_party\": \"\"}",
+      "name": "x_party_empty"
+    },
+    {
+      "expected": {
+        "config": {"party": 6}
+      },
+      "input": "{\"autoskill_party\": \"6\"}",
+      "name": "x_party_valid"
+    },
+    {
+      "expected": {
+        "config": {"name": "named"}
+      },
+      "input": "{\"zzz_unknown\": 5, \"zzz_text\": \"a\", \"zzz_list\": [\"a\", 1], \"autoskill_name\": \"named\"}",
+      "name": "x_unknown_key_ignored"
+    },
+    {
+      "expected": {
+        "config": {"skillCommand": "a,b"}
+      },
+      "input": "{\"zzz_unknown\": {\"a\": 1}, \"autoskill_cmd\": \"a,b\"}",
+      "name": "x_unknown_key_mistyped_like_known"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"autoskill_party\": null, \"autoskill_name\": null, \"command_start_servant\": null}",
+      "name": "x_null_known"
+    },
+    {
+      "expected": {
+        "config": {"name": "n"}
+      },
+      "input": "{\"autoskill_party\": {\"a\": 1}, \"autoskill_name\": \"n\"}",
+      "name": "x_object_known"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected Boolean for 'auto_choose_target', got String"}
+      },
+      "input": "{\"auto_choose_target\": \"true\"}",
+      "name": "x_bool_as_text"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected String for 'autoskill_name', got Int"}
+      },
+      "input": "{\"autoskill_name\": 5}",
+      "name": "x_name_as_number"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected Int for 'command_start_servant', got Double"}
+      },
+      "input": "{\"command_start_servant\": 2.5}",
+      "name": "x_int_as_float"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected Int for 'shuffle_cards_wave', got String"}
+      },
+      "input": "{\"shuffle_cards_wave\": \"2\"}",
+      "name": "x_int_as_text"
+    },
+    {
+      "expected": {
+        "config": {
+          "support": {
+            "friendNames": ["a", "b"],
+            "preferredCEs": ["p", "q"],
+            "preferredNoblePhantasms": ["1", "2"],
+            "preferredServants": ["y", "z"]
+          }
+        }
+      },
+      "input": "{\"support_friend_names_list\": [\"b\", \"a\", \"b\"], \"support_pref_servant_list\": [\"z\", \"y\"], \"support_pref_ce_list\": [\"q\", \"p\", \"q\"], \"support_pref_np_list\": [\"2\", \"1\"]}",
+      "name": "x_set_duplicates_and_order"
+    },
+    {
+      "expected": {
+        "config": {
+          "materials": ["Claw", "Seed"]
+        }
+      },
+      "input": "{\"battle_config_mat\": [\"Claw\", \"Nope\", \"Seed\", \"Claw\"]}",
+      "name": "x_materials_unknown"
+    },
+    {
+      "expected": {
+        "config": {
+          "server": {"betterFgo": false, "simple": "En"}
+        }
+      },
+      "input": "{\"battle_config_server\": \"En\"}",
+      "name": "x_server_variants"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"battle_config_server\": \"Xx\"}",
+      "name": "x_server_unknown"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"spam_x\": \"not json\"}",
+      "name": "x_spam_bad_json"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"spam_x\": \"{\\\"a\\\": 1}\"}",
+      "name": "x_spam_wrong_shape"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"spam_x\": \"[{\\\"np\\\":{\\\"spam\\\":\\\"Nope\\\"}}]\"}",
+      "name": "x_spam_bad_enum"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"spam_x\": \"[{\\\"skills\\\":[{\\\"waves\\\":[\\\"a\\\"]}]}]\"}",
+      "name": "x_spam_bad_wave"
+    },
+    {
+      "expected": {
+        "config": {
+          "spam": [
+            {
+              "np": {
+                "spam": "None",
+                "waves": [1, 2, 3]
+              },
+              "skills": [
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                }
+              ]
+            },
+            {
+              "np": {
+                "spam": "None",
+                "waves": [1, 2, 3]
+              },
+              "skills": [
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                }
+              ]
+            },
+            {
+              "np": {
+                "spam": "None",
+                "waves": [1, 2, 3]
+              },
+              "skills": [
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                }
+              ]
+            },
+            {
+              "np": {
+                "spam": "None",
+                "waves": [1, 2, 3]
+              },
+              "skills": [
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                }
+              ]
+            },
+            {
+              "np": {
+                "spam": "None",
+                "waves": [1, 2, 3]
+              },
+              "skills": [
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                }
+              ]
+            },
+            {
+              "np": {
+                "spam": "None",
+                "waves": [1, 2, 3]
+              },
+              "skills": [
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                }
+              ]
+            },
+            {
+              "np": {
+                "spam": "None",
+                "waves": [1, 2, 3]
+              },
+              "skills": [
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                }
+              ]
+            },
+            {
+              "np": {
+                "spam": "None",
+                "waves": [1, 2, 3]
+              },
+              "skills": [
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                },
+                {
+                  "spam": "None",
+                  "target": "None",
+                  "waves": [1, 2, 3]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "input": "{\"spam_x\": \"[{},{},{},{},{},{},{},{}]\"}",
+      "name": "x_spam_too_long"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"servant_priority\": \"garbage\", \"card_priority_servant_list\": \"garbage\"}",
+      "name": "x_servant_priority_bad"
+    },
+    {
+      "expected": {
+        "config": {
+          "cardPriority": {"error": "io.github.fate_grand_automata.scripts.entrypoints.AutoBattle$BattleExitException"}
+        }
+      },
+      "input": "{\"card_priority\": \"xx\"}",
+      "name": "x_card_priority_bad"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"command_start_mode\": \"Nope\", \"shuffle_cards\": \"Nope\", \"support_mode\": \"Nope\"}",
+      "name": "x_enum_bad"
+    },
+    {
+      "expected": {
+        "config": {}
+      },
+      "input": "{\"command_start_mode\": \"cardcount\"}",
+      "name": "x_enum_lower"
+    },
+    {
+      "expected": {
+        "config": {
+          "braveChains": ["WithNP", "None", "Avoid"]
+        }
+      },
+      "input": "{\"auto_skill_brave_chains\": \"WithNP,Zzz,Avoid\"}",
+      "name": "x_brave_chains_bad"
+    },
+    {
+      "expected": {
+        "config": {
+          "rearrangeCards": [true, false, false, true]
+        }
+      },
+      "input": "{\"auto_skill_rearrange_cards\": \"T,F,x,T\"}",
+      "name": "x_rearrange"
+    },
+    {
+      "expected": {
+        "config": {
+          "support": {"minimumNpLevel": 1}
+        }
+      },
+      "input": "{\"support_np_level_check\": true, \"support_np_min_level\": 1}",
+      "name": "x_np_level"
+    },
+    {
+      "expected": {
+        "config": {
+          "support": {"minimumNpLevel": 3, "npLevelCheck": true}
+        }
+      },
+      "input": "{\"support_np_level_check\": true, \"support_np_min_level\": 3}",
+      "name": "x_np_level_ok"
+    },
+    {
+      "expected": {
+        "config": {
+          "bondMaxIgnoredCharacters": [2, 4, 5]
+        }
+      },
+      "input": "{\"bond_result_stop_characters\": \"1,x,9,3,3\"}",
+      "name": "x_stop_chars"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected array of strings for 'battle_config_mat'"}
+      },
+      "input": "{\"battle_config_mat\": [1, 2]}",
+      "name": "x_list_of_numbers_for_set"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected array of strings for 'battle_config_mat'"}
+      },
+      "input": "{\"battle_config_mat\": [[\"a\"]]}",
+      "name": "x_set_as_object_elements"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected array of strings for 'battle_config_mat'"}
+      },
+      "input": "{\"battle_config_mat\": [\"Claw\", null]}",
+      "name": "x_set_with_null"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected String for 'autoskill_name', got ArrayList"}
+      },
+      "input": "{\"autoskill_name\": [\"a\"]}",
+      "name": "x_set_for_string_key"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected StringSet for 'battle_config_mat', got String"}
+      },
+      "input": "{\"battle_config_mat\": \"Claw\"}",
+      "name": "x_string_for_set_key"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected Int in range for 'command_start_servant', got Long 3000000000"}
+      },
+      "input": "{\"command_start_servant\": 3000000000}",
+      "name": "x_long_for_int"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected String for 'autoskill_name', got Int"}
+      },
+      "input": "{\"autoskill_name\": 5, \"command_start_servant\": \"2\", \"auto_choose_target\": \"x\"}",
+      "name": "x_many_keys_mistyped_first_wins"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected String for 'secondary_card_priority', got Int"}
+      },
+      "input": "{\"secondary_card_priority\": 5}",
+      "name": "x_secondary_prefix_mistyped"
+    },
+    {
+      "expected": {
+        "config": {"folder": "f", "notes": "n"}
+      },
+      "input": "{\"battle_config_folder\": \"f\", \"autoskill_notes\": \"n\"}",
+      "name": "x_folder_notes"
+    },
+    {
+      "expected": {
+        "decodeError": {"class": "java.lang.IllegalArgumentException", "message": "Expected String for 'battle_config_folder', got Int"}
+      },
+      "input": "{\"battle_config_folder\": 3}",
+      "name": "x_folder_number"
+    }
+  ],
+  "empty": {
+    "addRaidTurnDelay": false,
+    "autoChooseTarget": false,
+    "bondMaxIgnoredCharacters": [],
+    "braveChains": [],
+    "cardPriority": [
+      [
+        {"affinity": "Weak", "type": "Buster"},
+        {"affinity": "Weak", "type": "Arts"},
+        {"affinity": "Weak", "type": "Quick"},
+        {"affinity": "Normal", "type": "Buster"},
+        {"affinity": "Normal", "type": "Arts"},
+        {"affinity": "Normal", "type": "Quick"},
+        {"affinity": "Resist", "type": "Buster"},
+        {"affinity": "Resist", "type": "Arts"},
+        {"affinity": "Resist", "type": "Quick"}
+      ]
+    ],
+    "cardPrioritySplit": "Wave",
+    "cardPriorityStyle": "Affinity",
+    "cardPriorityStyles": [],
+    "cardSwapDetection": false,
+    "commandStartArts": 0,
+    "commandStartBuster": 0,
+    "commandStartCardCount": 2,
+    "commandStartCombineMode": "And",
+    "commandStartMaxTurns": 0,
+    "commandStartMode": "Basic",
+    "commandStartQuick": 0,
+    "commandStartServant": 1,
+    "folder": "",
+    "materials": [],
+    "name": "--",
+    "notes": "",
+    "party": -1,
+    "raidTurnDelaySeconds": 3,
+    "rearrangeCards": [],
+    "secondaryExecution": {
+      "braveChains": [],
+      "cardPriority": [
+        [
+          {"affinity": "Weak", "type": "Buster"},
+          {"affinity": "Weak", "type": "Arts"},
+          {"affinity": "Weak", "type": "Quick"},
+          {"affinity": "Normal", "type": "Buster"},
+          {"affinity": "Normal", "type": "Arts"},
+          {"affinity": "Normal", "type": "Quick"},
+          {"affinity": "Resist", "type": "Buster"},
+          {"affinity": "Resist", "type": "Arts"},
+          {"affinity": "Resist", "type": "Quick"}
+        ]
+      ],
+      "cardPrioritySplit": "Wave",
+      "cardPriorityStyle": "Affinity",
+      "cardPriorityStyles": [],
+      "rearrangeCards": [],
+      "servantCardPriority": [
+        [
+          {"fieldPosition": 1, "type": "Buster"},
+          {"fieldPosition": 1, "type": "Arts"},
+          {"fieldPosition": 1, "type": "Quick"},
+          {"fieldPosition": 2, "type": "Buster"},
+          {"fieldPosition": 2, "type": "Arts"},
+          {"fieldPosition": 2, "type": "Quick"},
+          {"fieldPosition": 3, "type": "Buster"},
+          {"fieldPosition": 3, "type": "Arts"},
+          {"fieldPosition": 3, "type": "Quick"}
+        ]
+      ],
+      "servantPriority": [
+        [
+          {"position": 1},
+          {"position": 2},
+          {"position": 3},
+          {"position": 4},
+          {"position": 5},
+          {"position": 6}
+        ]
+      ],
+      "skillCommand": "",
+      "useServantPriorities": [],
+      "useServantPriority": false
+    },
+    "secondaryStartArts": 0,
+    "secondaryStartBuster": 0,
+    "secondaryStartCardCount": 2,
+    "secondaryStartCombineMode": "And",
+    "secondaryStartEnabled": false,
+    "secondaryStartQuick": 0,
+    "secondaryStartServant": 2,
+    "servantCardPriority": [
+      [
+        {"fieldPosition": 1, "type": "Buster"},
+        {"fieldPosition": 1, "type": "Arts"},
+        {"fieldPosition": 1, "type": "Quick"},
+        {"fieldPosition": 2, "type": "Buster"},
+        {"fieldPosition": 2, "type": "Arts"},
+        {"fieldPosition": 2, "type": "Quick"},
+        {"fieldPosition": 3, "type": "Buster"},
+        {"fieldPosition": 3, "type": "Arts"},
+        {"fieldPosition": 3, "type": "Quick"}
+      ]
+    ],
+    "servantPriority": [
+      [
+        {"position": 1},
+        {"position": 2},
+        {"position": 3},
+        {"position": 4},
+        {"position": 5},
+        {"position": 6}
+      ]
+    ],
+    "server": null,
+    "shuffleCards": "None",
+    "shuffleCardsWave": 3,
+    "skillCommand": "",
+    "spam": [
+      {
+        "np": {
+          "spam": "None",
+          "waves": [1, 2, 3]
+        },
+        "skills": [
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          }
+        ]
+      },
+      {
+        "np": {
+          "spam": "None",
+          "waves": [1, 2, 3]
+        },
+        "skills": [
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          }
+        ]
+      },
+      {
+        "np": {
+          "spam": "None",
+          "waves": [1, 2, 3]
+        },
+        "skills": [
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          }
+        ]
+      },
+      {
+        "np": {
+          "spam": "None",
+          "waves": [1, 2, 3]
+        },
+        "skills": [
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          }
+        ]
+      },
+      {
+        "np": {
+          "spam": "None",
+          "waves": [1, 2, 3]
+        },
+        "skills": [
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          }
+        ]
+      },
+      {
+        "np": {
+          "spam": "None",
+          "waves": [1, 2, 3]
+        },
+        "skills": [
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          },
+          {
+            "spam": "None",
+            "target": "None",
+            "waves": [1, 2, 3]
+          }
+        ]
+      }
+    ],
+    "stopOnBondMax": false,
+    "support": {
+      "alsoCheckAll": false,
+      "appendSkillCheck": false,
+      "appendSkillsMax": [false, false, false, false, false],
+      "autoFriendRequest": false,
+      "bondCEEffect": "Ignore",
+      "fallbackTo": "Manual",
+      "friendNames": [],
+      "friendsOnly": false,
+      "grandScore16Check": false,
+      "grandServant": false,
+      "maxAscended": false,
+      "minimumNpLevel": 5,
+      "mlb": false,
+      "npLevelCheck": false,
+      "preferredCEs": [],
+      "preferredNoblePhantasms": [],
+      "preferredServants": [],
+      "requireBothNormalAndRewardMatch": false,
+      "score62Check": false,
+      "selectionMode": "Preferred",
+      "skill1Max": false,
+      "skill2Max": false,
+      "skill3Max": false,
+      "supportClass": "None"
+    },
+    "tertiaryExecution": {
+      "braveChains": [],
+      "cardPriority": [
+        [
+          {"affinity": "Weak", "type": "Buster"},
+          {"affinity": "Weak", "type": "Arts"},
+          {"affinity": "Weak", "type": "Quick"},
+          {"affinity": "Normal", "type": "Buster"},
+          {"affinity": "Normal", "type": "Arts"},
+          {"affinity": "Normal", "type": "Quick"},
+          {"affinity": "Resist", "type": "Buster"},
+          {"affinity": "Resist", "type": "Arts"},
+          {"affinity": "Resist", "type": "Quick"}
+        ]
+      ],
+      "cardPrioritySplit": "Wave",
+      "cardPriorityStyle": "Affinity",
+      "cardPriorityStyles": [],
+      "rearrangeCards": [],
+      "servantCardPriority": [
+        [
+          {"fieldPosition": 1, "type": "Buster"},
+          {"fieldPosition": 1, "type": "Arts"},
+          {"fieldPosition": 1, "type": "Quick"},
+          {"fieldPosition": 2, "type": "Buster"},
+          {"fieldPosition": 2, "type": "Arts"},
+          {"fieldPosition": 2, "type": "Quick"},
+          {"fieldPosition": 3, "type": "Buster"},
+          {"fieldPosition": 3, "type": "Arts"},
+          {"fieldPosition": 3, "type": "Quick"}
+        ]
+      ],
+      "servantPriority": [
+        [
+          {"position": 1},
+          {"position": 2},
+          {"position": 3},
+          {"position": 4},
+          {"position": 5},
+          {"position": 6}
+        ]
+      ],
+      "skillCommand": "",
+      "useServantPriorities": [],
+      "useServantPriority": false
+    },
+    "tertiaryStartArts": 0,
+    "tertiaryStartBuster": 0,
+    "tertiaryStartCardCount": 2,
+    "tertiaryStartCombineMode": "And",
+    "tertiaryStartEnabled": false,
+    "tertiaryStartQuick": 0,
+    "tertiaryStartServant": 3,
+    "trackBond": false,
+    "turnLimitRetreatEnabled": false,
+    "turnLimitRetreatStopAfterStreak": false,
+    "turnLimitRetreatStreakCount": 3,
+    "turnLimitRetreatTurns": 0,
+    "useServantPriorities": [],
+    "useServantPriority": false
+  }
+}

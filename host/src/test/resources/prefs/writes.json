@@ -1,0 +1,44 @@
+[
+  {
+    "after": {"copperApple": "3", "goldApple": "9", "selected_apple": "Copper"},
+    "name": "decrement_selected_copper",
+    "stored": {"copperApple": "5", "goldApple": "9", "selected_apple": "Copper"}
+  },
+  {
+    "after": {"copperApple": "5", "goldApple": "7", "selected_apple": "Gold"},
+    "name": "decrement_selected_gold",
+    "stored": {"copperApple": "5", "goldApple": "9", "selected_apple": "Gold"}
+  },
+  {
+    "after": {"rainbowApple": "3", "selected_apple": "SQ"},
+    "name": "decrement_selected_sq",
+    "stored": {"rainbowApple": "4", "selected_apple": "SQ"}
+  },
+  {
+    "after": {"blueApple": "5", "selected_apple": "Bronze"},
+    "name": "decrement_selected_bronze",
+    "stored": {"blueApple": "6", "selected_apple": "Bronze"}
+  },
+  {
+    "after": {"selected_apple": "Silver", "silverApple": "5"},
+    "name": "decrement_selected_silver",
+    "stored": {"selected_apple": "Silver", "silverApple": "8"}
+  },
+  {
+    "after": {"selected_apple": "Gold"},
+    "name": "select_gold",
+    "stored": {}
+  },
+  {
+    "after": {
+      "refill_resource_x": ["Copper", "Gold"]
+    },
+    "name": "update_resources",
+    "stored": {}
+  },
+  {
+    "after": {"limit_ces": "3", "limit_mats": "12", "limit_runs": "5"},
+    "name": "limits",
+    "stored": {"limit_runs": "9"}
+  }
+]

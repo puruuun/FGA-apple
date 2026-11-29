@@ -20,6 +20,7 @@ import io.github.fate_grand_automata.scripts.models.ServantSpamConfig
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.fate_grand_automata.scripts.prefs.IExecutionProfile
 import io.github.fate_grand_automata.scripts.prefs.ISupportPreferences
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 private val spamJson = Json {
@@ -65,12 +66,19 @@ class HostExecutionProfile(kv: KvStore, prefix: String = "") : IExecutionProfile
     )
 }
 
-class HostSupportPreferences(private val kv: KvStore) : ISupportPreferences {
-    override val friendNames get() = kv.getStringSet("support_friend_names_list").toList()
-    override val preferredServants get() = kv.getStringSet("support_pref_servant_list").toList()
+class HostSupportPreferences(kv: KvStore) : ISupportPreferences {
+    private val friendNamesPref = kv.stringSet("support_friend_names_list")
+    private val preferredServantsPref = kv.stringSet("support_pref_servant_list")
+    private val preferredCEsPref = kv.stringSet("support_pref_ce_list")
+    private val preferredNoblePhantasmsPref = kv.stringSet("support_pref_np_list")
+    private val appendSkillsMaxPrefs = (1..5).map { kv.bool("support_append_skill_max_$it") }
+    private val storedNpLevelCheck = kv.bool("support_np_level_check")
+
+    override val friendNames get() = friendNamesPref.get().toList()
+    override val preferredServants get() = preferredServantsPref.get().toList()
     override val mlb by kv.bool("support_pref_ce_mlb")
-    override val preferredCEs get() = kv.getStringSet("support_pref_ce_list").toList()
-    override val preferredNoblePhantasms get() = kv.getStringSet("support_pref_np_list").toList()
+    override val preferredCEs get() = preferredCEsPref.get().toList()
+    override val preferredNoblePhantasms get() = preferredNoblePhantasmsPref.get().toList()
     override val friendsOnly by kv.bool("support_friends_only")
     override val autoFriendRequest by kv.bool("support_auto_friend_request")
     override val selectionMode by kv.enum("support_mode", SupportSelectionModeEnum.Preferred)
@@ -82,11 +90,11 @@ class HostSupportPreferences(private val kv: KvStore) : ISupportPreferences {
     override val skill2Max by kv.bool("support_skill_max_2")
     override val skill3Max by kv.bool("support_skill_max_3")
     override val appendSkillCheck by kv.bool("support_append_skill_check")
-    override val appendSkillsMax get() = (1..5).map { kv.getBool("support_append_skill_max_$it", false) }
+    override val appendSkillsMax get() = appendSkillsMaxPrefs.map { it.get() }
     override val score62Check by kv.bool("support_score_62_check")
     override val grandScore16Check by kv.bool("support_grand_score_16_check")
     override val minimumNpLevel by kv.int("support_np_min_level", 5)
-    override val npLevelCheck get() = kv.getBool("support_np_level_check", false) && minimumNpLevel > 1
+    override val npLevelCheck get() = storedNpLevelCheck.get() && minimumNpLevel > 1
     override val grandServant by kv.bool("support_grand_servant")
     override val bondCEEffect by kv.enum("support_bond_ce_effect", BondCEEffectEnum.Ignore)
     override val requireBothNormalAndRewardMatch by kv.bool("support_require_both_normal_and_reward_match")
@@ -95,7 +103,13 @@ class HostSupportPreferences(private val kv: KvStore) : ISupportPreferences {
 class HostBattleConfig(override val id: String, private val kv: KvStore) :
     IBattleConfig, IExecutionProfile by HostExecutionProfile(kv) {
 
+    companion object {
+        val prefTypes: Map<String, PrefType> by lazy { HostBattleConfig("", KvStore.schemaOnly()).kv.types.toMap() }
+    }
+
     override var name by kv.string("autoskill_name", "--")
+    val folder by kv.string("battle_config_folder", "")
+    val notes by kv.string("autoskill_notes")
 
     override val commandStartMode by kv.enum("command_start_mode", CommandStartMode.Basic)
     override val commandStartServant by kv.int("command_start_servant", 1)
@@ -127,34 +141,45 @@ class HostBattleConfig(override val id: String, private val kv: KvStore) :
     private val defaultSpam = (1..6).map { ServantSpamConfig() }
     override var spam: List<ServantSpamConfig> by kv.serialized(
         "spam_x", defaultSpam,
-        { runCatching { spamJson.decodeFromString<List<ServantSpamConfig>>(it) }.getOrDefault(defaultSpam) },
+        {
+            try {
+                spamJson.decodeFromString<List<ServantSpamConfig>>(it)
+            } catch (e: SerializationException) {
+                defaultSpam
+            }
+        },
         { spamJson.encodeToString(it) }
     )
 
     override val trackBond by kv.bool("bond_result_track")
     override val stopOnBondMax by kv.bool("bond_result_stop_on_max")
+    private val bondStopCharacters = kv.string("bond_result_stop_characters", "1,2,3,4,5")
     override val bondMaxIgnoredCharacters: Set<Int>
-        get() = (1..5).toSet() - kv.getString("bond_result_stop_characters", "1,2,3,4,5")
+        get() = (1..5).toSet() - bondStopCharacters.get()
             .split(',').mapNotNull { it.toIntOrNull()?.takeIf { n -> n in 1..5 } }.toSet()
 
     override val shuffleCards by kv.enum("shuffle_cards", ShuffleCardsEnum.None)
     override val shuffleCardsWave by kv.int("shuffle_cards_wave", 3)
     override val cardSwapDetection by kv.bool("card_swap_detection")
 
-    override val party by kv.int("autoskill_party", -1)
+    override val party by kv.stringAsInt("autoskill_party", -1)
+    private val materialNames = kv.stringSet("battle_config_mat")
     override val materials: Set<MaterialEnum>
-        get() = kv.getStringSet("battle_config_mat")
+        get() = materialNames.get()
             .mapNotNull { runCatching { enumValueOf<MaterialEnum>(it) }.getOrNull() }.toSet()
 
     override val support: ISupportPreferences = HostSupportPreferences(kv)
     override val autoChooseTarget by kv.bool("auto_choose_target")
-    override val server: GameServer?
-        get() = runCatching { GameServers.deserialize(kv.getString("battle_config_server", "")) }.getOrNull()
+    override val server: GameServer? by kv.serialized<GameServer?>(
+        "battle_config_server", null,
+        { try { GameServers.deserialize(it) } catch (e: Exception) { null } },
+        { it?.serialize().orEmpty() }
+    )
 
     override val addRaidTurnDelay by kv.bool("add_raid_delay")
-    override val raidTurnDelaySeconds by kv.int("raid_delay_seconds", 3)
+    override val raidTurnDelaySeconds by kv.stringAsInt("raid_delay_seconds", 3)
     override val turnLimitRetreatEnabled by kv.bool("turn_limit_retreat_enabled")
-    override val turnLimitRetreatTurns by kv.int("turn_limit_retreat_turns", 0)
+    override val turnLimitRetreatTurns by kv.stringAsInt("turn_limit_retreat_turns", 0)
     override val turnLimitRetreatStopAfterStreak by kv.bool("turn_limit_retreat_stop_after_streak")
     override val turnLimitRetreatStreakCount by kv.int("turn_limit_retreat_streak_count", 3)
 

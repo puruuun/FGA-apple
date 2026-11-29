@@ -25,12 +25,18 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class HostPerServerConfig(override val server: GameServer, private val kv: KvStore) : IPerServerConfigPrefs {
+    companion object {
+        val prefTypes: Map<String, PrefType> by lazy {
+            HostPerServerConfig(GameServer.Kr, KvStore.schemaOnly()).kv.types.toMap()
+        }
+    }
+
     override var selectedAutoSkillKey by kv.string("autoskill_selected")
-    override var rainbowApple by kv.int("rainbowApple", 0)
-    override var goldApple by kv.int("goldApple", 0)
-    override var silverApple by kv.int("silverApple", 0)
-    override var blueApple by kv.int("blueApple", 0)
-    override var copperApple by kv.int("copperApple", 0)
+    override var rainbowApple by kv.stringAsInt("rainbowApple", 0)
+    override var goldApple by kv.stringAsInt("goldApple", 0)
+    override var silverApple by kv.stringAsInt("silverApple", 0)
+    override var blueApple by kv.stringAsInt("blueApple", 0)
+    override var copperApple by kv.stringAsInt("copperApple", 0)
     override var waitForAPRegen by kv.bool("wait_for_ap_regeneration")
     override var useStormPod by kv.bool("quest_use_storm_pod")
     override var useTeapot by kv.bool("quest_use_teapot")
@@ -54,23 +60,78 @@ class HostPerServerConfig(override val server: GameServer, private val kv: KvSto
             }
         }
 
+    private val refillResources = kv.stringSet("refill_resource_x")
+
     override val resources: List<RefillResourceEnum>
-        get() = kv.getStringSet("refill_resource_x")
-            .mapNotNull { runCatching { enumValueOf<RefillResourceEnum>(it) }.getOrNull() }
+        get() = refillResources.get()
+            .mapNotNull { try { enumValueOf<RefillResourceEnum>(it) } catch (e: Exception) { null } }
+            .toSet()
             .sortedBy { it.ordinal }
 
     override fun updateResources(resources: Set<RefillResourceEnum>) =
-        kv.putStringSet("refill_resource_x", resources.map { it.name }.toSet())
+        refillResources.set(resources.map { it.name }.toSet())
 
     override var shouldLimitRuns by kv.bool("should_limit_runs")
-    override var limitRuns by kv.int("limit_runs", 1)
+    override var limitRuns by kv.stringAsInt("limit_runs", 1)
     override var shouldLimitMats by kv.bool("should_limit_mats")
-    override var limitMats by kv.int("limit_mats", 1)
+    override var limitMats by kv.stringAsInt("limit_mats", 1)
     override var shouldLimitCEs by kv.bool("should_limit_ces")
-    override var limitCEs by kv.int("limit_ces", 1)
+    override var limitCEs by kv.stringAsInt("limit_ces", 1)
 }
 
-class HostPreferences(root: JsonObject) : IPreferences {
+class HostGlobalPrefs(private val kv: KvStore) {
+    companion object {
+        val prefTypes: Map<String, PrefType> by lazy { HostGlobalPrefs(KvStore.schemaOnly()).kv.types.toMap() }
+    }
+
+    val scriptMode = kv.enum("script_mode", ScriptModeEnum.Battle)
+    val storySkip = kv.bool("story_skip")
+    val stopOnCEGet = kv.bool("stop_on_ce_get")
+    val stopOnFirstClearRewards = kv.bool("stop_on_first_clear_rewards")
+    val boostItemSelectionMode = kv.stringAsInt("selected_boost_item", -1)
+    val skillDelay = kv.int("skill_delay", 500)
+    val masterSkillMenuDelay = kv.int("master_skill_menu_delay", 1500)
+    val screenshotDrops = kv.bool("screenshot_drops")
+    val screenshotDropsUnmodified = kv.bool("screenshot_drops_unmodified")
+    val screenshotBond = kv.bool("screenshot_bond")
+    val missionPopupClear = kv.bool("mission_popup_clear")
+    val missionPopupClearSeconds = kv.int("mission_popup_clear_seconds", 10)
+    val supportReaderDiagnostics = kv.bool("support_reader_diagnostics")
+    val hidePlayButton = kv.bool("hide_play_button")
+    val hideSQInAPResources = kv.bool("hide_sq_in_ap_resources", true)
+    val bondTrackingFeatureEnabled = kv.bool("bond_tracking_feature_enabled", true)
+    val ignoreQuestItemUsage = kv.bool("ignore_teapot_storm_pod_usage", false)
+    val maxGoldEmberStackSize = kv.int("max_gold_ember_set_size", 1)
+    val maxGoldEmberTotalCount = kv.int("max_gold_ember_total_count", 100)
+    val stopAfterThisRun = kv.bool("stop_after_this_run")
+    val shouldLimitFP = kv.bool("should_fp_limit")
+    val limitFP = kv.int("fp_limit", 1)
+    val fpAutoSell = kv.bool("fpAutoSell", false)
+    val fpBannerPosition = kv.int("fpBannerPosition", 1)
+    val fpSellDryRun = kv.bool("fpSellDryRun", FpSellPolicy.DEFAULT_DRY_RUN)
+    val receiveEmbersWhenGiftBoxFull = kv.bool("receive_embers_when_gift_box_full")
+    val stageCounterSimilarity = kv.int("stage_counter_similarity", 85)
+    val stageCounterNew = kv.bool("stage_counter_new")
+    val waitBeforeTurn = kv.int("wait_before_turn", 500)
+    val waitBeforeCards = kv.int("wait_before_cards", 2000)
+    val mlbSimilarity = kv.int("mlb_similarity", 70)
+    val supportSwipesPerUpdate = kv.int("support_swipes_per_update_x", 10)
+    val supportMaxUpdates = kv.int("support_max_updates_x", 20)
+    val debugMode = kv.bool("debug_mode", false)
+    val minSimilarity = kv.int("min_similarity", 80)
+    val waitMultiplier = kv.int("wait_multiplier", 100)
+    val swipeMultiplier = kv.int("swipe_multiplier", 100)
+    val clickWaitTime = kv.int("click_wait_time", 300)
+    val clickDuration = kv.int("click_duration", 50)
+    val clickDelay = kv.int("click_delay", 10)
+    val swipeWaitTime = kv.int("swipe_wait_time", 700)
+    val swipeDuration = kv.int("swipe_duration", 300)
+    val shouldRedirectAscension = kv.bool("level_redirect_servant_ascension")
+    val shouldPerformAscension = kv.bool("level_perform_servant_ascension")
+    val shouldRedirectGrail = kv.bool("level_redirect_servant_grail")
+}
+
+class HostPreferences(private val root: JsonObject) : IPreferences {
     companion object {
         private const val BATTLE_CONFIG_ID = "host"
 
@@ -84,21 +145,24 @@ class HostPreferences(root: JsonObject) : IPreferences {
         fun empty() = HostPreferences(JsonObject(emptyMap()))
     }
 
-    private fun section(root: JsonObject, name: String) =
-        KvStore(root[name]?.jsonObject ?: JsonObject(emptyMap()))
+    private fun section(name: String) = root[name]?.jsonObject ?: JsonObject(emptyMap())
 
-    private val kv = section(root, "global")
-    val battleConfigRaw: JsonObject = root["battleConfig"]?.jsonObject ?: JsonObject(emptyMap())
-    private val battleConfig = HostBattleConfig(BATTLE_CONFIG_ID, section(root, "battleConfig"))
+    private val global = HostGlobalPrefs(PrefFile.store(section("global"), HostGlobalPrefs.prefTypes))
+    val battleConfigRaw: JsonObject = section("battleConfig")
+    private val battleConfig = HostBattleConfig(
+        BATTLE_CONFIG_ID, PrefFile.store(battleConfigRaw, HostBattleConfig.prefTypes)
+    )
 
     override var gameServer: GameServer =
         root["server"]?.jsonPrimitive?.content?.let { GameServers.deserialize(it) } ?: GameServer.Kr
 
-    private val perServer = HostPerServerConfig(gameServer, section(root, "perServer")).also {
+    private val perServer = HostPerServerConfig(
+        gameServer, PrefFile.store(section("perServer"), HostPerServerConfig.prefTypes)
+    ).also {
         it.selectedAutoSkillKey = BATTLE_CONFIG_ID
     }
 
-    override var scriptMode by kv.enum("script_mode", ScriptModeEnum.Battle)
+    override var scriptMode by global.scriptMode
     override val battleConfigs: List<IBattleConfig> get() = listOf(battleConfig)
     override var showGameServers: List<GameServer> = listOf(gameServer)
     override var selectedServerConfigPref: IPerServerConfigPrefs
@@ -108,71 +172,71 @@ class HostPreferences(root: JsonObject) : IPreferences {
         get() = battleConfig
         set(_) {}
 
-    override val storySkip by kv.bool("story_skip")
-    override val stopOnCEGet by kv.bool("stop_on_ce_get")
-    override val stopOnFirstClearRewards by kv.bool("stop_on_first_clear_rewards")
-    override val boostItemSelectionMode by kv.int("selected_boost_item", -1)
+    override val storySkip by global.storySkip
+    override val stopOnCEGet by global.stopOnCEGet
+    override val stopOnFirstClearRewards by global.stopOnFirstClearRewards
+    override val boostItemSelectionMode by global.boostItemSelectionMode
 
     override val useRootForScreenshots = false
     override val recordScreen = false
-    override val skillDelay: Duration get() = kv.getInt("skill_delay", 500).milliseconds
+    override val skillDelay: Duration get() = global.skillDelay.get().milliseconds
     override val masterSkillMenuDelay: Duration
-        get() = kv.getInt("master_skill_menu_delay", 1500).coerceIn(300, 3000).milliseconds
-    override val screenshotDrops by kv.bool("screenshot_drops")
-    override val screenshotDropsUnmodified by kv.bool("screenshot_drops_unmodified")
-    override val screenshotBond by kv.bool("screenshot_bond")
-    override val missionPopupClear by kv.bool("mission_popup_clear")
+        get() = global.masterSkillMenuDelay.get().coerceIn(300, 3000).milliseconds
+    override val screenshotDrops by global.screenshotDrops
+    override val screenshotDropsUnmodified by global.screenshotDropsUnmodified
+    override val screenshotBond by global.screenshotBond
+    override val missionPopupClear by global.missionPopupClear
     override val missionPopupClearDuration: Duration
-        get() = MissionPopupClear.clampSeconds(kv.getInt("mission_popup_clear_seconds", 10)).seconds
-    override val supportReaderDiagnostics by kv.bool("support_reader_diagnostics")
-    override var hidePlayButton by kv.bool("hide_play_button")
-    override val hideSQInAPResources by kv.bool("hide_sq_in_ap_resources", true)
-    override val bondTrackingFeatureEnabled by kv.bool("bond_tracking_feature_enabled", true)
-    override val ignoreQuestItemUsage by kv.bool("ignore_teapot_storm_pod_usage", false)
+        get() = MissionPopupClear.clampSeconds(global.missionPopupClearSeconds.get()).seconds
+    override val supportReaderDiagnostics by global.supportReaderDiagnostics
+    override var hidePlayButton by global.hidePlayButton
+    override val hideSQInAPResources by global.hideSQInAPResources
+    override val bondTrackingFeatureEnabled by global.bondTrackingFeatureEnabled
+    override val ignoreQuestItemUsage by global.ignoreQuestItemUsage
 
-    override var maxGoldEmberStackSize by kv.int("max_gold_ember_set_size", 1)
-    override var maxGoldEmberTotalCount by kv.int("max_gold_ember_total_count", 100)
-    override var stopAfterThisRun by kv.bool("stop_after_this_run")
+    override var maxGoldEmberStackSize by global.maxGoldEmberStackSize
+    override var maxGoldEmberTotalCount by global.maxGoldEmberTotalCount
+    override var stopAfterThisRun by global.stopAfterThisRun
 
-    override var shouldLimitFP by kv.bool("should_fp_limit")
-    override var limitFP by kv.int("fp_limit", 1)
-    override var fpAutoSell by kv.bool("fpAutoSell", false)
-    override var fpBannerPosition by kv.int("fpBannerPosition", 1)
-    override var fpSellDryRun by kv.bool("fpSellDryRun", FpSellPolicy.DEFAULT_DRY_RUN)
+    override var shouldLimitFP by global.shouldLimitFP
+    override var limitFP by global.limitFP
+    override var fpAutoSell by global.fpAutoSell
+    override var fpBannerPosition by global.fpBannerPosition
+    override var fpSellDryRun by global.fpSellDryRun
     override val fpSellStableBuild = false
 
-    override var receiveEmbersWhenGiftBoxFull by kv.bool("receive_embers_when_gift_box_full")
+    override var receiveEmbersWhenGiftBoxFull by global.receiveEmbersWhenGiftBoxFull
 
-    override val stageCounterSimilarity get() = kv.getInt("stage_counter_similarity", 85) / 100.0
-    override val stageCounterNew by kv.bool("stage_counter_new")
-    override val waitBeforeTurn: Duration get() = kv.getInt("wait_before_turn", 500).milliseconds
-    override val waitBeforeCards: Duration get() = kv.getInt("wait_before_cards", 2000).milliseconds
+    override val stageCounterSimilarity get() = global.stageCounterSimilarity.get() / 100.0
+    override val stageCounterNew by global.stageCounterNew
+    override val waitBeforeTurn: Duration get() = global.waitBeforeTurn.get().milliseconds
+    override val waitBeforeCards: Duration get() = global.waitBeforeCards.get().milliseconds
 
     override val support = object : ISupportPreferencesCommon {
-        override val mlbSimilarity get() = kv.getInt("mlb_similarity", 70) / 100.0
-        override val swipesPerUpdate get() = kv.getInt("support_swipes_per_update_x", 10)
-        override val maxUpdates get() = kv.getInt("support_max_updates_x", 20)
+        override val mlbSimilarity get() = global.mlbSimilarity.get() / 100.0
+        override val swipesPerUpdate get() = global.supportSwipesPerUpdate.get()
+        override val maxUpdates get() = global.supportMaxUpdates.get()
     }
 
     override val platformPrefs = object : PlatformPrefs {
-        override val debugMode get() = kv.getBool("debug_mode", false)
-        override val minSimilarity get() = kv.getInt("min_similarity", 80) / 100.0
-        override val waitMultiplier get() = kv.getInt("wait_multiplier", 100) / 100.0
-        override val swipeMultiplier get() = kv.getInt("swipe_multiplier", 100) / 100.0
+        override val debugMode get() = global.debugMode.get()
+        override val minSimilarity get() = global.minSimilarity.get() / 100.0
+        override val waitMultiplier get() = global.waitMultiplier.get() / 100.0
+        override val swipeMultiplier get() = global.swipeMultiplier.get() / 100.0
     }
 
     override val gestures = object : IGesturesPreferences {
-        override val clickWaitTime: Duration get() = kv.getInt("click_wait_time", 300).milliseconds
-        override val clickDuration: Duration get() = kv.getInt("click_duration", 50).milliseconds
-        override val clickDelay: Duration get() = kv.getInt("click_delay", 10).milliseconds
-        override val swipeWaitTime: Duration get() = kv.getInt("swipe_wait_time", 700).milliseconds
-        override val swipeDuration: Duration get() = kv.getInt("swipe_duration", 300).milliseconds
+        override val clickWaitTime: Duration get() = global.clickWaitTime.get().milliseconds
+        override val clickDuration: Duration get() = global.clickDuration.get().milliseconds
+        override val clickDelay: Duration get() = global.clickDelay.get().milliseconds
+        override val swipeWaitTime: Duration get() = global.swipeWaitTime.get().milliseconds
+        override val swipeDuration: Duration get() = global.swipeDuration.get().milliseconds
     }
 
     override val servant = object : IServantEnhancementPreferences {
-        override var shouldRedirectAscension by kv.bool("level_redirect_servant_ascension")
-        override val shouldPerformAscension by kv.bool("level_perform_servant_ascension")
-        override var shouldRedirectGrail by kv.bool("level_redirect_servant_grail")
+        override var shouldRedirectAscension by global.shouldRedirectAscension
+        override val shouldPerformAscension by global.shouldPerformAscension
+        override var shouldRedirectGrail by global.shouldRedirectGrail
     }
 
     override val skillLevel = object : ISkillLevelPreferences {
