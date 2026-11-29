@@ -6,6 +6,7 @@ Rules every agent follows in this repository. The design is in [docs/design/0001
 
 - **Branch and PR.** Work on your own branch in your own worktree and open a PR against `main`. Do not push to `main` and do not merge.
 - **Stay in your task's paths.** Never create, edit or delete anything under `fga/`, not even a temporary file: it is a read-only submodule of another project. To run the Kotlin original for expected values, put the throwaway code under `host/`, which depends on it, and remove it before you commit.
+- **Keep throwaway files apart.** Scratch scripts and data outside the repository go in a folder named after your branch, never at the top of a shared scratch directory: several agents run at once and overwrite each other's files.
 - **No device work.** Do not operate a phone, the game, Xcode signing or installation, or repository settings.
 - **Never commit** screenshots, screen recordings, exported battle configs (`.fga`), a signing team id, a private network address, or a secret. Screens of the game show account data.
 - **No comments.** Write code without comments. The one exception is a single line for a fact the code cannot show, such as a measured value or an external constraint, with where it comes from. Never write what the code does, and never write in a test why it passes.
