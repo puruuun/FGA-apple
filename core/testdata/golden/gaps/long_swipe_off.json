@@ -1,0 +1,1391 @@
+{
+  "files": {
+    "Cn_1920x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1050, "y": 431},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1050, "y": 788},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 495},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 26, "y": 893},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Cn_2048x1536": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1120, "y": 652},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1120, "y": 1032},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 720},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 28, "y": 1144},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Cn_2340x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1260, "y": 431},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1260, "y": 788},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 246, "y": 495},
+        "script": {"x": 328, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 269, "y": 893},
+        "script": {"x": 358, "y": 1190}
+      }
+    },
+    "Cn_2400x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1290, "y": 431},
+        "script": {"x": 1720, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1290, "y": 788},
+        "script": {"x": 1720, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 276, "y": 495},
+        "script": {"x": 368, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 299, "y": 893},
+        "script": {"x": 398, "y": 1190}
+      }
+    },
+    "Cn_2556x1179": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1376, "y": 471},
+        "script": {"x": 1681, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1376, "y": 860},
+        "script": {"x": 1681, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 269, "y": 540},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 294, "y": 974},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Cn_2560x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1400, "y": 575},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1400, "y": 1050},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 660},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 35, "y": 1190},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Cn_2622x1206": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1411, "y": 482},
+        "script": {"x": 1685, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1411, "y": 879},
+        "script": {"x": 1685, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 280, "y": 553},
+        "script": {"x": 334, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 305, "y": 997},
+        "script": {"x": 364, "y": 1190}
+      }
+    },
+    "Cn_2732x2048": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1494, "y": 870},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1494, "y": 1377},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 960},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 37, "y": 1526},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Cn_2796x1290": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1505, "y": 515},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1505, "y": 941},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 295, "y": 591},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 322, "y": 1066},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Cn_3360x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1800, "y": 575},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1800, "y": 1050},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 448, "y": 660},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 478, "y": 1190},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "Cn_3840x1600": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 2054, "y": 639},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 2054, "y": 1167},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 552, "y": 733},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 585, "y": 1322},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "En_1920x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1050, "y": 431},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1050, "y": 788},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 495},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 26, "y": 893},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "En_2048x1536": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1120, "y": 652},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1120, "y": 1032},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 720},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 28, "y": 1144},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "En_2340x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1260, "y": 431},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1260, "y": 788},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 246, "y": 495},
+        "script": {"x": 328, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 269, "y": 893},
+        "script": {"x": 358, "y": 1190}
+      }
+    },
+    "En_2400x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1290, "y": 431},
+        "script": {"x": 1720, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1290, "y": 788},
+        "script": {"x": 1720, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 276, "y": 495},
+        "script": {"x": 368, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 299, "y": 893},
+        "script": {"x": 398, "y": 1190}
+      }
+    },
+    "En_2556x1179": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1376, "y": 471},
+        "script": {"x": 1681, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1376, "y": 860},
+        "script": {"x": 1681, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 269, "y": 540},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 294, "y": 974},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "En_2560x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1400, "y": 575},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1400, "y": 1050},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 660},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 35, "y": 1190},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "En_2622x1206": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1411, "y": 482},
+        "script": {"x": 1685, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1411, "y": 879},
+        "script": {"x": 1685, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 280, "y": 553},
+        "script": {"x": 334, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 305, "y": 997},
+        "script": {"x": 364, "y": 1190}
+      }
+    },
+    "En_2732x2048": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1494, "y": 870},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1494, "y": 1377},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 960},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 37, "y": 1526},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "En_2796x1290": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1505, "y": 515},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1505, "y": 941},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 295, "y": 591},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 322, "y": 1066},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "En_3360x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1800, "y": 575},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1800, "y": 1050},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 448, "y": 660},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 478, "y": 1190},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "En_3840x1600": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 2054, "y": 639},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 2054, "y": 1167},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 552, "y": 733},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 585, "y": 1322},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "En_BFGO_1920x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1050, "y": 431},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1050, "y": 788},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 495},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 26, "y": 893},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "En_BFGO_2048x1536": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1120, "y": 652},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1120, "y": 1032},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 720},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 28, "y": 1144},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "En_BFGO_2340x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1260, "y": 431},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1260, "y": 788},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 246, "y": 495},
+        "script": {"x": 328, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 269, "y": 893},
+        "script": {"x": 358, "y": 1190}
+      }
+    },
+    "En_BFGO_2400x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1290, "y": 431},
+        "script": {"x": 1720, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1290, "y": 788},
+        "script": {"x": 1720, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 276, "y": 495},
+        "script": {"x": 368, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 299, "y": 893},
+        "script": {"x": 398, "y": 1190}
+      }
+    },
+    "En_BFGO_2556x1179": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1376, "y": 471},
+        "script": {"x": 1681, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1376, "y": 860},
+        "script": {"x": 1681, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 269, "y": 540},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 294, "y": 974},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "En_BFGO_2560x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1400, "y": 575},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1400, "y": 1050},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 660},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 35, "y": 1190},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "En_BFGO_2622x1206": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1411, "y": 482},
+        "script": {"x": 1685, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1411, "y": 879},
+        "script": {"x": 1685, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 280, "y": 553},
+        "script": {"x": 334, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 305, "y": 997},
+        "script": {"x": 364, "y": 1190}
+      }
+    },
+    "En_BFGO_2732x2048": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1494, "y": 870},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1494, "y": 1377},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 960},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 37, "y": 1526},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "En_BFGO_2796x1290": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1505, "y": 515},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1505, "y": 941},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 295, "y": 591},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 322, "y": 1066},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "En_BFGO_3360x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1800, "y": 575},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1800, "y": 1050},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 448, "y": 660},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 478, "y": 1190},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "En_BFGO_3840x1600": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 2054, "y": 639},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 2054, "y": 1167},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 552, "y": 733},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 585, "y": 1322},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "Jp_1920x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1050, "y": 431},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1050, "y": 788},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 495},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 26, "y": 893},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Jp_2048x1536": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1120, "y": 652},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1120, "y": 1032},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 720},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 28, "y": 1144},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Jp_2340x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1260, "y": 431},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1260, "y": 788},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 246, "y": 495},
+        "script": {"x": 328, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 269, "y": 893},
+        "script": {"x": 358, "y": 1190}
+      }
+    },
+    "Jp_2400x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1290, "y": 431},
+        "script": {"x": 1720, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1290, "y": 788},
+        "script": {"x": 1720, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 276, "y": 495},
+        "script": {"x": 368, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 299, "y": 893},
+        "script": {"x": 398, "y": 1190}
+      }
+    },
+    "Jp_2556x1179": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1376, "y": 471},
+        "script": {"x": 1681, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1376, "y": 860},
+        "script": {"x": 1681, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 269, "y": 540},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 294, "y": 974},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Jp_2560x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1400, "y": 575},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1400, "y": 1050},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 660},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 35, "y": 1190},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Jp_2622x1206": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1411, "y": 482},
+        "script": {"x": 1685, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1411, "y": 879},
+        "script": {"x": 1685, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 280, "y": 553},
+        "script": {"x": 334, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 305, "y": 997},
+        "script": {"x": 364, "y": 1190}
+      }
+    },
+    "Jp_2732x2048": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1494, "y": 870},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1494, "y": 1377},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 960},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 37, "y": 1526},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Jp_2796x1290": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1505, "y": 515},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1505, "y": 941},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 295, "y": 591},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 322, "y": 1066},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Jp_3360x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1800, "y": 575},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1800, "y": 1050},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 448, "y": 660},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 478, "y": 1190},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "Jp_3840x1600": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 2054, "y": 639},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 2054, "y": 1167},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 552, "y": 733},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 585, "y": 1322},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "Jp_BFGO_1920x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1050, "y": 431},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1050, "y": 788},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 495},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 26, "y": 893},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Jp_BFGO_2048x1536": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1120, "y": 652},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1120, "y": 1032},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 720},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 28, "y": 1144},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Jp_BFGO_2340x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1260, "y": 431},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1260, "y": 788},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 246, "y": 495},
+        "script": {"x": 328, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 269, "y": 893},
+        "script": {"x": 358, "y": 1190}
+      }
+    },
+    "Jp_BFGO_2400x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1290, "y": 431},
+        "script": {"x": 1720, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1290, "y": 788},
+        "script": {"x": 1720, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 276, "y": 495},
+        "script": {"x": 368, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 299, "y": 893},
+        "script": {"x": 398, "y": 1190}
+      }
+    },
+    "Jp_BFGO_2556x1179": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1376, "y": 471},
+        "script": {"x": 1681, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1376, "y": 860},
+        "script": {"x": 1681, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 269, "y": 540},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 294, "y": 974},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Jp_BFGO_2560x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1400, "y": 575},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1400, "y": 1050},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 660},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 35, "y": 1190},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Jp_BFGO_2622x1206": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1411, "y": 482},
+        "script": {"x": 1685, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1411, "y": 879},
+        "script": {"x": 1685, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 280, "y": 553},
+        "script": {"x": 334, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 305, "y": 997},
+        "script": {"x": 364, "y": 1190}
+      }
+    },
+    "Jp_BFGO_2732x2048": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1494, "y": 870},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1494, "y": 1377},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 960},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 37, "y": 1526},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Jp_BFGO_2796x1290": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1505, "y": 515},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1505, "y": 941},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 295, "y": 591},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 322, "y": 1066},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Jp_BFGO_3360x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1800, "y": 575},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1800, "y": 1050},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 448, "y": 660},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 478, "y": 1190},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "Jp_BFGO_3840x1600": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 2054, "y": 639},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 2054, "y": 1167},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 552, "y": 733},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 585, "y": 1322},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "Kr_1920x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1050, "y": 431},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1050, "y": 788},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 495},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 26, "y": 893},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Kr_2048x1536": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1120, "y": 652},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1120, "y": 1032},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 720},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 28, "y": 1144},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Kr_2340x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1260, "y": 431},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1260, "y": 788},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 246, "y": 495},
+        "script": {"x": 328, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 269, "y": 893},
+        "script": {"x": 358, "y": 1190}
+      }
+    },
+    "Kr_2400x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1290, "y": 431},
+        "script": {"x": 1720, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1290, "y": 788},
+        "script": {"x": 1720, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 276, "y": 495},
+        "script": {"x": 368, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 299, "y": 893},
+        "script": {"x": 398, "y": 1190}
+      }
+    },
+    "Kr_2556x1179": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1376, "y": 471},
+        "script": {"x": 1681, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1376, "y": 860},
+        "script": {"x": 1681, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 269, "y": 540},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 294, "y": 974},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Kr_2560x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1400, "y": 575},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1400, "y": 1050},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 660},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 35, "y": 1190},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Kr_2622x1206": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1411, "y": 482},
+        "script": {"x": 1685, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1411, "y": 879},
+        "script": {"x": 1685, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 280, "y": 553},
+        "script": {"x": 334, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 305, "y": 997},
+        "script": {"x": 364, "y": 1190}
+      }
+    },
+    "Kr_2732x2048": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1494, "y": 870},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1494, "y": 1377},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 960},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 37, "y": 1526},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Kr_2796x1290": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1505, "y": 515},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1505, "y": 941},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 295, "y": 591},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 322, "y": 1066},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Kr_3360x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1800, "y": 575},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1800, "y": 1050},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 448, "y": 660},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 478, "y": 1190},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "Kr_3840x1600": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 2054, "y": 639},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 2054, "y": 1167},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 552, "y": 733},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 585, "y": 1322},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "Tw_1920x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1050, "y": 431},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1050, "y": 788},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 495},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 26, "y": 893},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Tw_2048x1536": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1120, "y": 652},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1120, "y": 1032},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 4, "y": 720},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 28, "y": 1144},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Tw_2340x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1260, "y": 431},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1260, "y": 788},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 246, "y": 495},
+        "script": {"x": 328, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 269, "y": 893},
+        "script": {"x": 358, "y": 1190}
+      }
+    },
+    "Tw_2400x1080": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1290, "y": 431},
+        "script": {"x": 1720, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1290, "y": 788},
+        "script": {"x": 1720, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 276, "y": 495},
+        "script": {"x": 368, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 299, "y": 893},
+        "script": {"x": 398, "y": 1190}
+      }
+    },
+    "Tw_2556x1179": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1376, "y": 471},
+        "script": {"x": 1681, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1376, "y": 860},
+        "script": {"x": 1681, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 269, "y": 540},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 294, "y": 974},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Tw_2560x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1400, "y": 575},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1400, "y": 1050},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 660},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 35, "y": 1190},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Tw_2622x1206": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1411, "y": 482},
+        "script": {"x": 1685, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1411, "y": 879},
+        "script": {"x": 1685, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 280, "y": 553},
+        "script": {"x": 334, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 305, "y": 997},
+        "script": {"x": 364, "y": 1190}
+      }
+    },
+    "Tw_2732x2048": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1494, "y": 870},
+        "script": {"x": 1400, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1494, "y": 1377},
+        "script": {"x": 1400, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 5, "y": 960},
+        "script": {"x": 5, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 37, "y": 1526},
+        "script": {"x": 35, "y": 1190}
+      }
+    },
+    "Tw_2796x1290": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1505, "y": 515},
+        "script": {"x": 1680, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1505, "y": 941},
+        "script": {"x": 1680, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 295, "y": 591},
+        "script": {"x": 329, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 322, "y": 1066},
+        "script": {"x": 359, "y": 1190}
+      }
+    },
+    "Tw_3360x1440": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 1800, "y": 575},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 1800, "y": 1050},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 448, "y": 660},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 478, "y": 1190},
+        "script": {"x": 478, "y": 1190}
+      }
+    },
+    "Tw_3840x1600": {
+      "giftBoxSwipeEnd": {
+        "screen": {"x": 2054, "y": 639},
+        "script": {"x": 1800, "y": 575}
+      },
+      "giftBoxSwipeStart": {
+        "screen": {"x": 2054, "y": 1167},
+        "script": {"x": 1800, "y": 1050}
+      },
+      "support.listSwipeEnd": {
+        "screen": {"x": 552, "y": 733},
+        "script": {"x": 448, "y": 660}
+      },
+      "support.listSwipeStart": {
+        "screen": {"x": 585, "y": 1322},
+        "script": {"x": 478, "y": 1190}
+      }
+    }
+  },
+  "paths": ["giftBoxSwipeEnd", "giftBoxSwipeStart", "support.listSwipeEnd", "support.listSwipeStart"]
+}
