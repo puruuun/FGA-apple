@@ -155,7 +155,7 @@ class GoldenPixelsTest {
                 assertEquals(freshFiles, committedFiles, path)
                 val differing = mutableListOf<String>()
                 for (name in freshFiles) {
-                    if (!sameContent(File(fresh, name), File(committed, name))) { differing += name; if (name.endsWith(".json")) { val a = File(fresh, name).readLines(); val b = File(committed, name).readLines(); differing += "sizes ${a.size} ${b.size}"; a.indices.filter { it >= b.size || a[it] != b[it] }.take(6).forEach { differing += "L$it fresh=${a[it]} committed=${b.getOrNull(it)}" } } }
+                    if (!sameContent(File(fresh, name), File(committed, name))) differing += name
                     total += File(committed, name).length()
                 }
                 assertEquals(emptyList(), differing, path)
