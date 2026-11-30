@@ -1,0 +1,15 @@
+screen 1280 720
+server Kr
+pref support_max_updates_x 0
+frame loaded 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+frame after 60
+paste 22 17 SupportScreen
+fill 22 17 5 166 200
+fill 22 17 55 18 200
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+show after after click 1
+step first

@@ -1,0 +1,44 @@
+case TFF
+load Friend
+load Guest
+load Follow
+contains 2234,332,120,1091 Friend true
+= true
+end
+case FTF
+load Friend
+load Guest
+load Follow
+contains 2234,332,120,1091 Friend false
+contains 2234,332,120,1091 Guest true
+= true
+end
+case FFT
+load Friend
+load Guest
+load Follow
+contains 2234,332,120,1091 Friend false
+contains 2234,332,120,1091 Guest false
+contains 2234,332,120,1091 Follow true
+= true
+end
+case FFF
+load Friend
+load Guest
+load Follow
+contains 2234,332,120,1091 Friend false
+contains 2234,332,120,1091 Guest false
+contains 2234,332,120,1091 Follow false
+= false
+end
+case LoadGuest
+load Friend
+load Guest
+= error IllegalStateException
+end
+case LoadFollow
+load Friend
+load Guest
+load Follow
+= error IllegalStateException
+end

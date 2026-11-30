@@ -23,11 +23,13 @@ impl SupportFriendChecker {
             None => fgo.locations.support.friend_region,
         };
 
-        for image in [Images::Friend, Images::Guest, Images::Follow] {
-            if fgo
-                .api
-                .contains(friend_region, &*fgo.images.get(image, None)?)?
-            {
+        let marks = [
+            fgo.images.get(Images::Friend, None)?,
+            fgo.images.get(Images::Guest, None)?,
+            fgo.images.get(Images::Follow, None)?,
+        ];
+        for mark in &marks {
+            if fgo.api.contains(friend_region, mark)? {
                 return Ok(true);
             }
         }

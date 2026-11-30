@@ -58,6 +58,10 @@ scenarios!(
     support_rows_near_flat,
     support_rows_order,
     support_grand_tuning,
+    support_bounds_threshold,
+    support_first_vanish_below,
+    support_first_vanish_above,
+    support_skill_threshold,
 );
 
 #[test]
@@ -68,6 +72,7 @@ fn rust_bounds_candidates_are_kotlins_positions_with_close_scores() {
         "support_rows_flat",
         "support_rows_near_flat",
         "support_rows_order",
+        "support_bounds_threshold",
     ] {
         let (recipe, _) = harness::scenario(name);
         let kotlin =
@@ -80,7 +85,7 @@ fn rust_bounds_candidates_are_kotlins_positions_with_close_scores() {
             for (k, r) in kl.iter().zip(rl) {
                 assert_eq!((k.x, k.y), (r.x, r.y), "{name} {kf}: {kl:?} {rl:?}");
                 assert!(
-                    (k.score - r.score).abs() <= harness::SCORE_TOLERANCE,
+                    (k.score - r.score).abs() <= harness::TIE_BAND,
                     "{name} {kf}: {kl:?} {rl:?}"
                 );
                 compared += 1;
@@ -88,4 +93,35 @@ fn rust_bounds_candidates_are_kotlins_positions_with_close_scores() {
         }
     }
     assert!(compared > 0);
+}
+
+#[test]
+fn a_scenario_that_never_ends_fails_through_the_virtual_time_cap() {
+    let (recipe, _) = harness::scenario("support_dialog_wait");
+    let endless: String = recipe
+        .lines()
+        .filter(|line| !line.starts_with("show "))
+        .map(|line| {
+            format!(
+                "{line}
+"
+            )
+        })
+        .collect();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let outcome = std::panic::catch_unwind(|| harness::run(&endless));
+        let message = match outcome {
+            Ok(trace) => format!("ended with {} lines", trace.len()),
+            Err(payload) => payload
+                .downcast_ref::<String>()
+                .cloned()
+                .unwrap_or_default(),
+        };
+        sender.send(message).unwrap();
+    });
+    let message = receiver
+        .recv_timeout(std::time::Duration::from_secs(20))
+        .expect("the endless scenario neither ended nor hit the cap within 20 s");
+    assert!(message.starts_with("virtual time passed"), "{message}");
 }
