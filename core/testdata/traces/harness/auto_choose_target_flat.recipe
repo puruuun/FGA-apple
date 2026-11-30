@@ -1,0 +1,17 @@
+screen 1280 720
+server Kr
+frame flat 128
+frame near_flat 128
+noise 0 0 243 110 127 128 7
+frame danger_on_flat 128
+paste 86 49 TargetDanger
+frame danger_on_near_flat 128
+noise 0 0 243 110 127 128 11
+paste 86 49 TargetDanger
+show near_flat at 240
+show danger_on_near_flat at 480
+show danger_on_flat after click 2
+step choose
+step choose
+step choose
+step choose

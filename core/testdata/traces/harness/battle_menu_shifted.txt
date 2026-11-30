@@ -1,0 +1,4 @@
+0 screenshot menu
+= locateMaster B 2052,620
+= stageCountRegion 1796,23,33,53
+= end

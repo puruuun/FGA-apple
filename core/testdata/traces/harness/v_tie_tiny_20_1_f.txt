@@ -1,0 +1,4 @@
+0 screenshot tie
+= locateMaster A 1818,620
+= stageCountRegion 1742,23,33,53
+= end

@@ -159,9 +159,11 @@ name = "scripts"
 version = "0.1.0"
 dependencies = [
  "automata",
+ "png",
  "serde",
  "serde_json",
  "thiserror",
+ "vision",
 ]
 
 [[package]]

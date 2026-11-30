@@ -11,9 +11,9 @@ use crate::models::order_change_member::{OrderChangeMember, Starting, Sub};
 use crate::models::servant_target::{ServantTarget, SpecialTarget};
 use crate::models::skill::Servant;
 
-pub struct BattleScreenLocations {
+pub struct BattleScreenLocations<'a> {
     transforms: Transforms,
-    pub master: MasterLocations,
+    pub master: MasterLocations<'a>,
     pub screen_check_region: Region,
     pub attack_click: Location,
     pub skill_ok_click: Location,
@@ -26,10 +26,10 @@ pub struct BattleScreenLocations {
     pub battle_safe_middle_of_screen_click: Location,
 }
 
-delegate_script_area_transforms!(BattleScreenLocations, transforms);
+delegate_script_area_transforms!(BattleScreenLocations<'_>, transforms);
 
-impl BattleScreenLocations {
-    pub fn new(transforms: Transforms, master: MasterLocations) -> LocationResult<Self> {
+impl<'a> BattleScreenLocations<'a> {
+    pub fn new(transforms: Transforms, master: MasterLocations<'a>) -> LocationResult<Self> {
         let t = &*transforms;
         let wide = t.is_wide();
 

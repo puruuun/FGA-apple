@@ -1,0 +1,6 @@
+screen 1280 720
+server Kr
+pref wait_multiplier 137
+frame danger_b 40
+paste 328 49 TargetDanger
+step choose

@@ -1,0 +1,36 @@
+0 screenshot blank
+40000000 screenshot blank
+80000000 screenshot blank
+120000000 screenshot blank
+160000000 screenshot blank
+200000000 screenshot blank
+= choose -
+240000000 screenshot danger_b
+280000000 screenshot danger_b
+320000000 screenshot danger_b
+360000000 screenshot danger_b
+400000000 click 285,40 x1
+520000000 sleep 500000000
+1020000000 click 1130,470 x1
+= choose 2
+1140000000 screenshot servant_a_danger_c
+1180000000 screenshot servant_a_danger_c
+1220000000 click 525,40 x1
+1340000000 sleep 500000000
+1840000000 click 1130,470 x1
+= choose 3
+1960000000 screenshot blank
+2000000000 screenshot blank
+2040000000 screenshot blank
+2080000000 screenshot blank
+2120000000 screenshot blank
+2160000000 screenshot blank
+= choose -
+2200000000 screenshot blank
+2240000000 screenshot blank
+2280000000 screenshot blank
+2320000000 screenshot blank
+2360000000 screenshot blank
+2400000000 screenshot blank
+= choose -
+= end

@@ -144,7 +144,7 @@ impl BattleMenuFinder for Never {
 }
 
 struct Env {
-    locations: Locations,
+    locations: Locations<'static>,
     ce_enhance: CEEnhanceLocations,
     fp_sell: FpSellLocations,
     quest_panel: QuestPanelLocations,

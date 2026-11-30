@@ -1,0 +1,928 @@
+#![allow(dead_code, clippy::panic, clippy::unwrap_used, clippy::expect_used)]
+
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::fs::{self, File};
+use std::io::BufReader;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::Arc;
+use std::time::Duration;
+
+use automata::{
+    AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
+    HighlightColor, Location, Match, OcrService, OcrText, Pattern, PlatformImpl, PlatformPrefs,
+    RealClicker, RealHighlighter, RealImageMatcher, RealScale, RealTransformer, RealWaiter, Region,
+    Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size, Sleep,
+    StandardAutomataApi, TextLineOcrOptions, Transformer, VisionPattern,
+};
+use scripts::enums::game_server_enum::GameServer;
+use scripts::fgo_automata_api::FgoAutomataApi;
+use scripts::fgo_game_area_manager::FgoGameAreaManager;
+use scripts::i_image_loader::IImageLoader;
+use scripts::i_script_messages::{IScriptMessages, ScriptLog, ScriptNotify};
+use scripts::image_loader::{ImageLoader, TemplateAssets};
+use scripts::images::Images;
+use scripts::locations::api_battle_menu_finder::ApiBattleMenuFinder;
+use scripts::locations::attack_screen_locations::AttackScreenLocations;
+use scripts::locations::battle_screen_locations::BattleScreenLocations;
+use scripts::locations::bond_locations::BondLocations;
+use scripts::locations::fp_locations::FPLocations;
+use scripts::locations::locations::Locations;
+use scripts::locations::lottery_locations::LotteryLocations;
+use scripts::locations::master_locations::{BattleMenuFinder, MasterLocations};
+use scripts::locations::quest_item_locations::QuestItemLocations;
+use scripts::locations::script_area_transforms::{ScriptAreaTransforms, Transforms};
+use scripts::locations::servant_level_locations::ServantLevelLocations;
+use scripts::locations::support_screen_locations::SupportScreenLocations;
+use scripts::models::battle::battle_state::BattleState;
+use scripts::models::command_card::Face;
+use scripts::models::skill::Master;
+use scripts::modules::auto_choose_target::AutoChooseTarget;
+use scripts::modules::card_swap_icon::CardSwapIcon;
+use scripts::prefs::battle_config_file::BattleConfigFile;
+use scripts::prefs::i_preferences::IPreferences;
+use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
+use scripts::prefs::preferences::{Preferences, PrefsCore};
+use vision::{CvPattern, GrayImage};
+
+pub const SCREEN_WIDTH: usize = 1280;
+pub const SCREEN_HEIGHT: usize = 720;
+const SCREENSHOT_NS: u64 = 40_000_000;
+const CLICK_NS: u64 = 120_000_000;
+pub const TIE_BAND: f64 = 1e-5;
+pub const SCORE_TOLERANCE: f64 = 0.01;
+const CANDIDATE_SIMILARITY: f64 = 0.5;
+const CANDIDATES: usize = 3;
+
+pub fn core_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+
+struct Rule {
+    frame: String,
+    after_clicks: Option<u32>,
+    at_ns: Option<u64>,
+}
+
+pub struct Recipe {
+    frames: Vec<(String, Vec<String>)>,
+    rules: Vec<Rule>,
+    pub steps: Vec<String>,
+    prefs: Vec<(String, i64)>,
+}
+
+impl Recipe {
+    pub fn parse(text: &str) -> Recipe {
+        let mut frames: Vec<(String, Vec<String>)> = Vec::new();
+        let mut rules = Vec::new();
+        let mut steps = Vec::new();
+        let mut prefs = Vec::new();
+        for raw in text.lines() {
+            let line = raw.trim();
+            if line.is_empty() {
+                continue;
+            }
+            let words: Vec<&str> = line.split(' ').collect();
+            match words[0] {
+                "screen" => {
+                    assert_eq!(words[1].parse::<usize>().unwrap(), SCREEN_WIDTH);
+                    assert_eq!(words[2].parse::<usize>().unwrap(), SCREEN_HEIGHT);
+                }
+                "server" => assert_eq!(words[1], "Kr"),
+                "pref" => prefs.push((words[1].to_string(), words[2].parse().unwrap())),
+                "frame" => frames.push((words[1].to_string(), vec![line.to_string()])),
+                "fill" | "noise" | "paste" => frames.last_mut().unwrap().1.push(line.to_string()),
+                "show" => rules.push(match words[2] {
+                    "after" => Rule {
+                        frame: words[1].to_string(),
+                        after_clicks: Some(words[4].parse().unwrap()),
+                        at_ns: None,
+                    },
+                    "at" => Rule {
+                        frame: words[1].to_string(),
+                        after_clicks: None,
+                        at_ns: Some(words[3].parse::<u64>().unwrap() * 1_000_000),
+                    },
+                    other => panic!("rule {other}"),
+                }),
+                "step" => steps.push(line.trim_start_matches("step ").to_string()),
+                other => panic!("recipe line {other}"),
+            }
+        }
+        Recipe {
+            frames,
+            rules,
+            steps,
+            prefs,
+        }
+    }
+
+    pub fn frame_names(&self) -> Vec<String> {
+        self.frames.iter().map(|(name, _)| name.clone()).collect()
+    }
+
+    fn preferences(&self) -> Preferences {
+        let json: serde_json::Map<String, serde_json::Value> = self
+            .prefs
+            .iter()
+            .map(|(k, v)| (k.clone(), serde_json::Value::from(*v)))
+            .collect();
+        let store = BattleConfigFile::decode_with(
+            &serde_json::Value::Object(json).to_string(),
+            PrefsCore::pref_types(),
+        )
+        .unwrap();
+        Preferences::new(
+            PrefsCore::from_store(&store),
+            GameServer::Kr,
+            PerServerConfigPrefs::default(),
+        )
+    }
+}
+
+struct Xorshift64(i64);
+
+impl Xorshift64 {
+    fn new(seed: i64) -> Self {
+        Xorshift64(if seed == 0 {
+            0x2545_F491_4F6C_DD1D
+        } else {
+            seed
+        })
+    }
+
+    fn next_long(&mut self) -> i64 {
+        let mut s = self.0;
+        s ^= ((s as u64) >> 12) as i64;
+        s ^= s << 25;
+        s ^= ((s as u64) >> 27) as i64;
+        self.0 = s;
+        s.wrapping_mul(2_685_821_657_736_338_717)
+    }
+
+    fn next_int(&mut self, bound: i64) -> i64 {
+        (((self.next_long() as u64) >> 33) as i64) % bound
+    }
+}
+
+fn read_gray(path: &Path) -> GrayImage {
+    let file = File::open(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut reader = png::Decoder::new(BufReader::new(file)).read_info().unwrap();
+    let mut data = vec![0; reader.output_buffer_size().unwrap()];
+    let info = reader.next_frame(&mut data).unwrap();
+    assert_eq!(
+        info.color_type,
+        png::ColorType::Grayscale,
+        "{}",
+        path.display()
+    );
+    assert_eq!(info.bit_depth, png::BitDepth::Eight, "{}", path.display());
+    data.truncate(info.buffer_size());
+    GrayImage::new(info.width as usize, info.height as usize, data).unwrap()
+}
+
+pub struct HarnessAssets {
+    root: PathBuf,
+}
+
+impl HarnessAssets {
+    pub fn at(root: PathBuf) -> Self {
+        Self { root }
+    }
+}
+
+impl TemplateAssets for HarnessAssets {
+    type Pattern = VisionPattern;
+
+    fn list(&self, dir: &str) -> Option<Vec<String>> {
+        let entries = fs::read_dir(self.root.join(dir)).ok()?;
+        Some(
+            entries
+                .filter_map(|e| e.ok()?.file_name().into_string().ok())
+                .filter(|name| !name.ends_with(".mask.png"))
+                .collect(),
+        )
+    }
+
+    fn open(
+        &self,
+        path: &str,
+        _is_color: bool,
+        tag: &str,
+        masked: bool,
+    ) -> AutomataResult<VisionPattern> {
+        let file = self.root.join(path);
+        if !file.is_file() {
+            return Err(AutomataError::Platform(format!("no template {path}")));
+        }
+        let image = read_gray(&file);
+        let pattern = if masked {
+            let mask_path = self
+                .root
+                .join(path.trim_end_matches(".png").to_string() + ".mask.png");
+            CvPattern::with_mask(image, read_gray(&mask_path))?
+        } else {
+            CvPattern::new(image)
+        };
+        Ok(VisionPattern::new(pattern, tag))
+    }
+}
+
+pub type Loader = ImageLoader<HarnessAssets>;
+
+pub struct Host {
+    pub recipe: Recipe,
+    pub color: Rc<ColorManager>,
+    pub images: Loader,
+    pub prefs: Preferences,
+    now: Cell<u64>,
+    clicks: Cell<u32>,
+    trace: RefCell<Vec<String>>,
+    frames: RefCell<HashMap<String, VisionPattern>>,
+    pub fail_screenshots: Cell<bool>,
+    pub exit_requested: Cell<bool>,
+    pub screenshots: Cell<u32>,
+}
+
+fn image_by_name(name: &str) -> Images {
+    *Images::ENTRIES
+        .iter()
+        .find(|image| format!("{image:?}") == name)
+        .unwrap_or_else(|| panic!("image {name}"))
+}
+
+impl Host {
+    pub fn new(recipe_text: &str) -> Rc<Host> {
+        let recipe = Recipe::parse(recipe_text);
+        let prefs = recipe.preferences();
+        let color = Rc::new(ColorManager::new());
+        let for_loader = Rc::clone(&color);
+        let images = ImageLoader::new(
+            HarnessAssets {
+                root: core_dir().join("testdata/synthetic/harness"),
+            },
+            || GameServer::Kr,
+            move || for_loader.is_color(),
+        );
+        Rc::new(Host {
+            recipe,
+            color,
+            images,
+            prefs,
+            now: Cell::new(0),
+            clicks: Cell::new(0),
+            trace: RefCell::new(Vec::new()),
+            frames: RefCell::new(HashMap::new()),
+            fail_screenshots: Cell::new(false),
+            exit_requested: Cell::new(false),
+            screenshots: Cell::new(0),
+        })
+    }
+
+    pub fn record(&self, event: &str) {
+        self.trace
+            .borrow_mut()
+            .push(format!("{} {event}", self.now.get()));
+    }
+
+    pub fn push(&self, line: String) {
+        self.trace.borrow_mut().push(line);
+    }
+
+    pub fn trace(&self) -> Vec<String> {
+        self.trace.borrow().clone()
+    }
+
+    fn current_frame(&self) -> String {
+        let mut frame = self.recipe.frames[0].0.clone();
+        for rule in &self.recipe.rules {
+            let fired = rule.after_clicks.is_some_and(|n| self.clicks.get() >= n)
+                || rule.at_ns.is_some_and(|t| self.now.get() >= t);
+            if fired {
+                frame.clone_from(&rule.frame);
+            }
+        }
+        frame
+    }
+
+    pub fn compose(&self, name: &str) -> AutomataResult<VisionPattern> {
+        if let Some(found) = self.frames.borrow().get(name) {
+            return Ok(found.clone());
+        }
+        let ops = &self
+            .recipe
+            .frames
+            .iter()
+            .find(|(n, _)| n == name)
+            .unwrap()
+            .1;
+        let header: Vec<&str> = ops[0].split(' ').collect();
+        let mut pixels = vec![header[2].parse::<u8>().unwrap(); SCREEN_WIDTH * SCREEN_HEIGHT];
+        for op in &ops[1..] {
+            let w: Vec<&str> = op.split(' ').collect();
+            let n = |i: usize| w[i].parse::<i64>().unwrap();
+            match w[0] {
+                "fill" => {
+                    for y in n(2)..n(2) + n(4) {
+                        for x in n(1)..n(1) + n(3) {
+                            pixels[y as usize * SCREEN_WIDTH + x as usize] = n(5) as u8;
+                        }
+                    }
+                }
+                "noise" => {
+                    let (lo, hi) = (n(5), n(6));
+                    let mut random = Xorshift64::new(n(7));
+                    for y in n(2)..n(2) + n(4) {
+                        for x in n(1)..n(1) + n(3) {
+                            pixels[y as usize * SCREEN_WIDTH + x as usize] =
+                                (lo + random.next_int(hi - lo + 1)) as u8;
+                        }
+                    }
+                }
+                "paste" => {
+                    let template = self.images.get(image_by_name(w[3]), None)?;
+                    let image = template.pattern().image();
+                    let mask = template.pattern().mask();
+                    for ty in 0..image.height() {
+                        for tx in 0..image.width() {
+                            let index = ty * image.width() + tx;
+                            if mask.is_none_or(|m| m.pixels()[index] != 0) {
+                                let x = n(1) as usize + tx;
+                                let y = n(2) as usize + ty;
+                                pixels[y * SCREEN_WIDTH + x] = image.pixels()[index];
+                            }
+                        }
+                    }
+                }
+                other => panic!("op {other}"),
+            }
+        }
+        let frame = VisionPattern::new(
+            CvPattern::new(GrayImage::new(SCREEN_WIDTH, SCREEN_HEIGHT, pixels)?),
+            &format!("harness-{name}"),
+        );
+        self.frames
+            .borrow_mut()
+            .insert(name.to_string(), frame.clone());
+        Ok(frame)
+    }
+}
+
+impl ScreenshotService<VisionPattern> for Host {
+    fn take_screenshot(&self) -> AutomataResult<Screenshot<'_, VisionPattern>> {
+        self.screenshots.set(self.screenshots.get() + 1);
+        if self.fail_screenshots.get() {
+            return Err(AutomataError::Platform("screenshot failed".to_string()));
+        }
+        let name = self.current_frame();
+        let frame = self.compose(&name)?;
+        self.record(&format!("screenshot {name}"));
+        self.now.set(self.now.get() + SCREENSHOT_NS);
+        Ok(Screenshot::Owned(frame))
+    }
+}
+
+impl GestureService for Host {
+    fn swipe(&self, _start: Location, _end: Location) -> AutomataResult<()> {
+        Err(AutomataError::Unsupported("swipe"))
+    }
+
+    fn scroll(&self, _start: Location, _end: Location) -> AutomataResult<()> {
+        Err(AutomataError::Unsupported("scroll"))
+    }
+
+    fn click(&self, at: Location, times: i32) -> AutomataResult<()> {
+        self.record(&format!("click {},{} x{times}", at.x, at.y));
+        self.now.set(self.now.get() + CLICK_NS);
+        self.clicks.set(self.clicks.get() + 1);
+        Ok(())
+    }
+}
+
+impl Clock for Host {
+    fn now(&self) -> Duration {
+        Duration::from_nanos(self.now.get())
+    }
+
+    fn sleep(&self, duration: Duration) -> AutomataResult<Sleep> {
+        let nanos = u64::try_from(duration.as_nanos()).unwrap();
+        self.record(&format!("sleep {nanos}"));
+        self.now.set(self.now.get() + nanos);
+        Ok(Sleep::Elapsed)
+    }
+}
+
+impl ScriptControl for Host {
+    fn is_exit_requested(&self) -> bool {
+        self.exit_requested.get()
+    }
+
+    fn is_paused(&self) -> bool {
+        false
+    }
+
+    fn wait_while_paused(&self) -> AutomataResult<()> {
+        Ok(())
+    }
+}
+
+impl PlatformImpl<VisionPattern> for Host {
+    fn window_region(&self) -> Region {
+        Region::new(0, 0, SCREEN_WIDTH as i32, SCREEN_HEIGHT as i32).unwrap()
+    }
+
+    fn can_long_swipe(&self) -> bool {
+        true
+    }
+
+    fn prefs(&self) -> &dyn PlatformPrefs {
+        self.prefs.platform_prefs()
+    }
+
+    fn get_resizable_blank_pattern(&self) -> AutomataResult<VisionPattern> {
+        VisionPattern::blank()
+    }
+
+    fn highlight(
+        &self,
+        _region: Region,
+        _duration: Duration,
+        _color: HighlightColor,
+    ) -> AutomataResult<()> {
+        Ok(())
+    }
+}
+
+impl OcrService<VisionPattern> for Host {
+    fn detect_text(&self, _pattern: &VisionPattern) -> AutomataResult<String> {
+        Err(AutomataError::Unsupported("ocr"))
+    }
+
+    fn detect_text_line(
+        &self,
+        _pattern: &VisionPattern,
+        _options: &TextLineOcrOptions,
+    ) -> AutomataResult<OcrText> {
+        Err(AutomataError::Unsupported("ocr"))
+    }
+}
+
+pub struct Messages<'a> {
+    host: &'a Host,
+}
+
+fn variant_name(debug: String) -> String {
+    debug
+        .split(['(', ' ', '{'])
+        .next()
+        .unwrap_or_default()
+        .to_string()
+}
+
+impl IScriptMessages for Messages<'_> {
+    fn notify(&self, action: ScriptNotify) {
+        self.host
+            .record(&format!("notify {}", variant_name(format!("{action:?}"))));
+    }
+
+    fn log(&self, item: ScriptLog) {
+        self.host
+            .record(&format!("log {}", variant_name(format!("{item:?}"))));
+    }
+}
+
+pub type Api<'a> = StandardAutomataApi<'a, VisionPattern>;
+
+pub struct Run<'r, 'a> {
+    pub host: &'r Host,
+    pub fgo: &'r FgoAutomataApi<'a, Api<'a>>,
+    pub transform: &'r dyn Transformer,
+    pub transforms: Transforms,
+    pub state: &'r mut BattleState<VisionPattern>,
+}
+
+pub fn with_harness<T>(host: &Rc<Host>, body: impl FnOnce(Run<'_, '_>) -> T) -> T {
+    let h: &Host = host;
+    let game_area = FgoGameAreaManager::new(
+        Size::new(SCREEN_WIDTH as i32, SCREEN_HEIGHT as i32).unwrap(),
+        Location::default,
+    )
+    .unwrap();
+    let scale = RealScale::new(&game_area);
+    let transform = RealTransformer::new(&game_area, &scale);
+    let exit_manager = ExitManager::new(h, h);
+    let screenshot_manager = ScreenshotManager::new(&game_area, h, &scale);
+    let highlight = RealHighlighter::new(&exit_manager, h, &transform);
+    let wait = RealWaiter::new(h, &exit_manager);
+    let click = RealClicker::new(h, &exit_manager, &transform);
+    let matcher = RealImageMatcher::new(
+        &exit_manager,
+        &screenshot_manager,
+        h,
+        &wait,
+        &highlight,
+        &transform,
+        h,
+    );
+    let api: Api<'_> = StandardAutomataApi::new(
+        &screenshot_manager,
+        &highlight,
+        &click,
+        &matcher,
+        &transform,
+        &h.color,
+        &wait,
+        h,
+    );
+    let messages = Messages { host: h };
+    let transforms: Transforms =
+        Arc::new(ScriptAreaTransforms::new(&scale, &game_area, GameServer::Kr, true).unwrap());
+    let master = MasterLocations::new(
+        transforms.clone(),
+        Box::new(ApiBattleMenuFinder::new(&api, &h.images, &messages)),
+    )
+    .unwrap();
+    let locations = Locations::new(
+        transforms.clone(),
+        FPLocations::new(transforms.clone()).unwrap(),
+        LotteryLocations::new(transforms.clone()).unwrap(),
+        SupportScreenLocations::new(transforms.clone()).unwrap(),
+        AttackScreenLocations::new(transforms.clone()),
+        BattleScreenLocations::new(transforms.clone(), master).unwrap(),
+        ServantLevelLocations::new(transforms.clone()).unwrap(),
+        QuestItemLocations::new(transforms.clone()).unwrap(),
+        BondLocations::new(transforms.clone()).unwrap(),
+    )
+    .unwrap();
+    let fgo = FgoAutomataApi::new(&api, &h.prefs, &h.images, &locations, &messages);
+    let clock: Rc<dyn Clock> = Rc::clone(host) as Rc<dyn Clock>;
+    let mut state = BattleState::new(clock);
+    body(Run {
+        host: h,
+        fgo: &fgo,
+        transform: &transform,
+        transforms: transforms.clone(),
+        state: &mut state,
+    })
+}
+
+fn face(name: &str) -> Face {
+    Face::LIST["ABCDE".find(name).unwrap()]
+}
+
+fn master(name: &str) -> Master {
+    match name {
+        "A" => Master::A,
+        "B" => Master::B,
+        _ => Master::C,
+    }
+}
+
+fn run_step(r: &mut Run<'_, '_>, step: &str) -> Result<String, String> {
+    let w: Vec<&str> = step.split(' ').collect();
+    let err = |e: &dyn std::fmt::Display| e.to_string();
+    let master_locations = &r.fgo.locations.battle.master;
+    Ok(match w[0] {
+        "choose" => {
+            AutoChooseTarget::new()
+                .choose(r.fgo, r.state)
+                .map_err(|e| err(&e))?;
+            r.state
+                .chosen_target()
+                .map_or("-".to_string(), |t| t.auto_skill_code().to_string())
+        }
+        "swapPresent" => CardSwapIcon::new()
+            .is_present(r.fgo, face(w[1]))
+            .map_err(|e| err(&e))?
+            .to_string(),
+        "swapScore" => format!(
+            "{:?}",
+            CardSwapIcon::new()
+                .score(r.fgo, face(w[1]))
+                .map_err(|e| err(&e))?
+        ),
+        "locateMaster" => {
+            let l = master_locations
+                .locate_master(master(w[1]))
+                .map_err(|e| err(&e))?;
+            format!("{},{}", l.x, l.y)
+        }
+        "stageCountRegion" => {
+            let r = master_locations.stage_count_region().map_err(|e| err(&e))?;
+            format!("{},{},{},{}", r.x(), r.y(), r.width(), r.height())
+        }
+        "masterSkillOpenClick" => {
+            let l = master_locations
+                .master_skill_open_click()
+                .map_err(|e| err(&e))?;
+            format!("{},{}", l.x, l.y)
+        }
+        other => panic!("step {other}"),
+    })
+}
+
+pub fn run(recipe_text: &str) -> Vec<String> {
+    let host = Host::new(recipe_text);
+    with_harness(&host, |mut r| {
+        let steps = r.host.recipe.steps.clone();
+        let mut ending = "= end".to_string();
+        for step in steps {
+            match run_step(&mut r, &step) {
+                Ok(value) => r.host.push(format!("= {step} {value}")),
+                Err(error) => {
+                    ending = format!("= error {error}");
+                    break;
+                }
+            }
+        }
+        r.host.push(ending);
+    });
+    host.trace()
+}
+
+pub fn frame_hashes(recipe_text: &str) -> Vec<String> {
+    let host = Host::new(recipe_text);
+    host.recipe
+        .frame_names()
+        .iter()
+        .map(|name| {
+            let frame = host.compose(name).unwrap();
+            let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+            for byte in frame.pattern().image().pixels() {
+                hash ^= u64::from(*byte);
+                hash = hash.wrapping_mul(0x0100_0000_01b3);
+            }
+            format!("{name} {hash:x}")
+        })
+        .collect()
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Candidate {
+    pub x: i32,
+    pub y: i32,
+    pub score: f64,
+}
+
+pub type Candidates = Vec<(String, Vec<Candidate>)>;
+
+pub fn parse_candidates(text: &str) -> Candidates {
+    text.lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| {
+            let mut words = line.split(' ');
+            let frame = words.next().unwrap().to_string();
+            let list = words
+                .map(|item| {
+                    let (at, score) = item.split_once('@').unwrap();
+                    let (x, y) = at.split_once(',').unwrap();
+                    Candidate {
+                        x: x.parse().unwrap(),
+                        y: y.parse().unwrap(),
+                        score: score.parse().unwrap(),
+                    }
+                })
+                .collect();
+            (frame, list)
+        })
+        .collect()
+}
+
+pub fn battle_menu_candidates(recipe_text: &str) -> Candidates {
+    let host = Host::new(recipe_text);
+    with_harness(&host, |r| {
+        let search = r
+            .fgo
+            .locations
+            .battle
+            .master
+            .battle_menu_search_region()
+            .unwrap();
+        let image = r.transform.to_image(search).unwrap();
+        let template = r.host.images.get(Images::BattleMenu, None).unwrap();
+        r.host
+            .recipe
+            .frame_names()
+            .into_iter()
+            .map(|name| {
+                let frame = r.host.compose(&name).unwrap();
+                let cropped = frame.crop(image).unwrap();
+                let list = cropped
+                    .find_matches(&template, CANDIDATE_SIMILARITY)
+                    .unwrap()
+                    .take(CANDIDATES)
+                    .map(|found| {
+                        let found = found.unwrap();
+                        Candidate {
+                            x: found.region.x(),
+                            y: found.region.y(),
+                            score: found.score,
+                        }
+                    })
+                    .collect();
+                (name, list)
+            })
+            .collect()
+    })
+}
+
+pub fn read_file(name: &str, extension: &str) -> Option<String> {
+    fs::read_to_string(core_dir().join(format!("testdata/traces/harness/{name}.{extension}")))
+        .ok()
+        .map(|text| text.replace("\r\n", "\n"))
+}
+
+pub fn scenario(name: &str) -> (String, Vec<String>) {
+    let recipe = read_file(name, "recipe").unwrap();
+    let expected = read_file(name, "txt")
+        .unwrap()
+        .lines()
+        .map(str::to_string)
+        .collect();
+    (recipe, expected)
+}
+
+pub fn expected_hashes(name: &str) -> Vec<String> {
+    read_file(name, "frames")
+        .unwrap()
+        .lines()
+        .map(str::to_string)
+        .collect()
+}
+
+#[derive(Debug, Default, PartialEq)]
+pub struct Comparison {
+    pub failures: Vec<String>,
+    pub ties: Vec<String>,
+}
+
+fn chosen_in_band(kotlin: &[Candidate], rust: &[Candidate]) -> Option<(Candidate, Candidate)> {
+    let (Some(k), Some(r)) = (kotlin.first(), rust.first()) else {
+        return None;
+    };
+    if (k.x, k.y) == (r.x, r.y) {
+        return None;
+    }
+    let in_band = |list: &[Candidate], top: &Candidate, x: i32, y: i32| {
+        list.iter()
+            .any(|c| (c.x, c.y) == (x, y) && (c.score - top.score).abs() <= TIE_BAND)
+    };
+    if in_band(kotlin, k, r.x, r.y) || in_band(rust, r, k.x, k.y) {
+        Some((k.clone(), r.clone()))
+    } else {
+        None
+    }
+}
+
+fn describe(list: &[Candidate]) -> String {
+    list.iter()
+        .take(2)
+        .map(|c| format!("{},{}@{:?}", c.x, c.y, c.score))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn result_line(line: &str) -> Option<(&str, &str)> {
+    line.strip_prefix("= ")?.rsplit_once(' ')
+}
+
+pub fn compare(
+    expected: &[String],
+    actual: &[String],
+    kotlin_candidates: &Candidates,
+    rust_candidates: &Candidates,
+    derive: &dyn Fn(&str, &Candidate) -> Option<String>,
+) -> Comparison {
+    let mut result = Comparison::default();
+    if expected.len() != actual.len() {
+        result
+            .failures
+            .push(format!("length {} != {}", expected.len(), actual.len()));
+    }
+    let mut frame: Option<String> = None;
+    for (index, (e, a)) in expected.iter().zip(actual).enumerate() {
+        if let Some(name) = e.split_once(" screenshot ").map(|(_, name)| name) {
+            frame = Some(name.to_string());
+        }
+        if e == a {
+            continue;
+        }
+        let score = |line: &str| {
+            line.strip_prefix("= swapScore ")
+                .and_then(|rest| rest.split_once(' '))
+                .map(|(face, value)| (face.to_string(), value.parse::<f64>().unwrap()))
+        };
+        if let (Some((fe, ve)), Some((fa, va))) = (score(e), score(a))
+            && fe == fa
+            && (ve - va).abs() <= SCORE_TOLERANCE
+        {
+            continue;
+        }
+        let lookup = |list: &Candidates| {
+            frame
+                .as_ref()
+                .and_then(|f| list.iter().find(|(n, _)| n == f))
+                .map(|(_, c)| c.clone())
+                .unwrap_or_default()
+        };
+        let kotlin = lookup(kotlin_candidates);
+        let rust = lookup(rust_candidates);
+        let tie = match (
+            result_line(e),
+            result_line(a),
+            chosen_in_band(&kotlin, &rust),
+        ) {
+            (Some((step_e, value_e)), Some((step_a, value_a)), Some((k, r))) => {
+                step_e == step_a
+                    && derive(step_e, &k).as_deref() == Some(value_e)
+                    && derive(step_a, &r).as_deref() == Some(value_a)
+            }
+            _ => false,
+        };
+        if tie {
+            result.ties.push(format!(
+                "tie line {}: kotlin {e:?} [{}] rust {a:?} [{}]",
+                index + 1,
+                describe(&kotlin),
+                describe(&rust)
+            ));
+            continue;
+        }
+        result
+            .failures
+            .push(format!("line {}: kotlin {e:?} rust {a:?}", index + 1));
+    }
+    result
+}
+
+struct FixedFinder(Match);
+
+impl BattleMenuFinder for FixedFinder {
+    fn find_battle_menu(&self, _search: Region) -> Option<Match> {
+        Some(self.0)
+    }
+}
+
+pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -> Option<String> {
+    let host = Host::new(recipe_text);
+    move |step: &str, candidate: &Candidate| {
+        with_harness(&host, |r| {
+            let search = r
+                .fgo
+                .locations
+                .battle
+                .master
+                .battle_menu_search_region()
+                .ok()?;
+            let template = r.host.images.get(Images::BattleMenu, None).ok()?;
+            let in_crop = Region::new(
+                candidate.x,
+                candidate.y,
+                template.width(),
+                template.height(),
+            )
+            .ok()?;
+            let found = r.transform.image_to_script(in_crop).ok()? + search.location();
+            let master = MasterLocations::new(
+                r.transforms.clone(),
+                Box::new(FixedFinder(Match::new(found, candidate.score))),
+            )
+            .ok()?;
+            let words: Vec<&str> = step.split(' ').collect();
+            match words[0] {
+                "locateMaster" => {
+                    let l = master.locate_master(master_of(words[1])).ok()?;
+                    Some(format!("{},{}", l.x, l.y))
+                }
+                "stageCountRegion" => {
+                    let region = master.stage_count_region().ok()?;
+                    Some(format!(
+                        "{},{},{},{}",
+                        region.x(),
+                        region.y(),
+                        region.width(),
+                        region.height()
+                    ))
+                }
+                "masterSkillOpenClick" => {
+                    let l = master.master_skill_open_click().ok()?;
+                    Some(format!("{},{}", l.x, l.y))
+                }
+                _ => None,
+            }
+        })
+    }
+}
+
+fn master_of(name: &str) -> Master {
+    master(name)
+}
+
+pub fn no_derivation(_step: &str, _candidate: &Candidate) -> Option<String> {
+    None
+}
+
+pub fn differences(expected: &[String], actual: &[String]) -> Vec<String> {
+    compare(expected, actual, &Vec::new(), &Vec::new(), &no_derivation).failures
+}

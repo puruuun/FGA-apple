@@ -9,27 +9,32 @@ use super::script_area_transforms::{
 use crate::models::skill::{CommandSpell, Master};
 use crate::script_log::ScriptLog;
 
-pub trait BattleMenuFinder: Send + Sync {
+pub trait BattleMenuFinder {
     fn find_battle_menu(&self, search: Region) -> Option<Match>;
 
     fn try_find_battle_menu(&self, search: Region) -> AutomataResult<Option<Match>> {
         Ok(self.find_battle_menu(search))
     }
+
+    fn default_offset_used(&self) {}
 }
 
-pub struct MasterLocations {
+pub struct MasterLocations<'a> {
     transforms: Transforms,
-    finder: Box<dyn BattleMenuFinder>,
+    finder: Box<dyn BattleMenuFinder + 'a>,
     master_offset_new_ui: OnceLock<Location>,
     logged: Mutex<Vec<ScriptLog>>,
     pub command_spell_click: Location,
     pub cancel_command_spell_region: Region,
 }
 
-delegate_script_area_transforms!(MasterLocations, transforms);
+delegate_script_area_transforms!(MasterLocations<'_>, transforms);
 
-impl MasterLocations {
-    pub fn new(transforms: Transforms, finder: Box<dyn BattleMenuFinder>) -> LocationResult<Self> {
+impl<'a> MasterLocations<'a> {
+    pub fn new(
+        transforms: Transforms,
+        finder: Box<dyn BattleMenuFinder + 'a>,
+    ) -> LocationResult<Self> {
         let t = &*transforms;
         let command_spell_click = t.x_from_right_location(if t.is_wide() {
             Location::new(-494, 150)
@@ -84,6 +89,7 @@ impl MasterLocations {
             None => {
                 let offset = self.x_from_right_location(Location::new(-298, 0));
                 self.log(ScriptLog::DefaultMasterOffset);
+                self.finder.default_offset_used();
                 offset
             }
         };

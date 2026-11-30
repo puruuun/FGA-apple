@@ -1,0 +1,6 @@
+screen 1280 720
+server Kr
+frame more_covered 0
+paste 1160 189 BattleMenu
+fill 1160 189 20 10 255
+step locateMaster A

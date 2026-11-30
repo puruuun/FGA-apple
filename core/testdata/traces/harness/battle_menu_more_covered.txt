@@ -1,0 +1,4 @@
+0 screenshot more_covered
+40000000 log DefaultMasterOffset
+= locateMaster A 1700,620
+= end
