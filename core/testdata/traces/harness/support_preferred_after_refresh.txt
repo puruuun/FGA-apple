@@ -1,0 +1,19 @@
+0 screenshot list1
+40000000 screenshot list1
+80000000 screenshot list1
+120000000 sleep 500000000
+620000000 screenshot list1
+660000000 screenshot list1
+700000000 screenshot list1
+740000000 notify SupportListUpdatingIn
+740000000 sleep 9380000000
+10120000000 click 933,130 x1
+10240000000 sleep 1000000000
+11240000000 click 740,555 x1
+11360000000 screenshot list2
+11400000000 screenshot list2
+11440000000 screenshot list2
+11480000000 screenshot list2
+11520000000 click 627,492 x1
+= selectSupport ok
+= end

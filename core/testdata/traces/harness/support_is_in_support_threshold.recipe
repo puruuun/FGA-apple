@@ -1,0 +1,14 @@
+screen 1280 720
+server Kr
+frame below 60
+paste 22 17 SupportScreen
+fill 22 17 5 166 200
+fill 22 17 55 18 200
+frame above 60
+paste 22 17 SupportScreen
+fill 22 17 5 166 200
+fill 22 17 55 10 200
+show above at 1000
+step isInSupport
+step idle 1000
+step isInSupport

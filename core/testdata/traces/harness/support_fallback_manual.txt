@@ -1,0 +1,13 @@
+0 screenshot list
+40000000 screenshot list
+80000000 screenshot list
+120000000 sleep 500000000
+620000000 screenshot list
+660000000 screenshot list
+700000000 click 1240,180 x1
+820000000 screenshot list
+860000000 screenshot list
+900000000 screenshot list
+940000000 sleep 500000000
+1440000000 screenshot list
+= error SupportSelectionManual

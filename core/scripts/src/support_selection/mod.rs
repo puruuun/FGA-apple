@@ -1,5 +1,9 @@
+pub mod ce_selection;
 pub mod first_support_selection;
+pub mod friend_selection;
 pub mod manual_support_selection;
+pub mod preferred_support_selection;
+pub mod servant_selection;
 pub mod support_bounds_finder;
 pub mod support_friend_checker;
 pub mod support_selection_grand_checker;

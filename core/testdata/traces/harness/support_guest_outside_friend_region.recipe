@@ -1,0 +1,8 @@
+screen 1280 720
+server Kr
+frame guest 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1055 206 Guest
+step someSupports
+step listLoaded

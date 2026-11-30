@@ -1,0 +1,20 @@
+screen 1280 720
+server Kr
+config support_pref_servant_list ["Alpha"]
+pref support_max_updates_x 0
+frame list1 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Beta/0.png
+paste 1249 171 SupportScrollBarMoved
+paste 1249 703 SupportScrollBarBottom
+frame list2 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Alpha/0.png
+frame party 90
+show list2 after click 2
+show party after click 3
+step selectSupport

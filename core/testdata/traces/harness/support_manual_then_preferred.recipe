@@ -1,0 +1,19 @@
+screen 1280 720
+server Kr
+config support_pref_servant_list ["Alpha"]
+pref support_max_updates_x 1
+config support_mode "Manual"
+config support_fallback "Preferred"
+frame not_found 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 570 425 SupportNotFound
+frame list 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Alpha/0.png
+frame party 90
+show list after click 3
+show party after click 4
+step selectSupport

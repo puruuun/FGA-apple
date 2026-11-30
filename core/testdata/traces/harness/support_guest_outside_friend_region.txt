@@ -1,0 +1,6 @@
+0 screenshot guest
+40000000 screenshot guest
+= someSupports false
+80000000 screenshot guest
+= listLoaded false
+= end

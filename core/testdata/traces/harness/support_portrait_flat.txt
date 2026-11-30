@@ -1,0 +1,18 @@
+0 screenshot flat
+= bounds 76,340,2356,428 76,770,2356,428
+40000000 screenshot flat
+80000000 screenshot flat
+= servantCheck 0 false
+120000000 screenshot flat
+160000000 screenshot flat
+= servantCheck 1 true
+= idle 3000 ok
+3200000000 screenshot near_flat
+= bounds 76,340,2356,428 76,770,2356,428
+3240000000 screenshot near_flat
+3280000000 screenshot near_flat
+= servantCheck 0 false
+3320000000 screenshot near_flat
+3360000000 screenshot near_flat
+= servantCheck 1 true
+= end
