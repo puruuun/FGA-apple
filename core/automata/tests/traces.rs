@@ -625,3 +625,28 @@ fn screenshot_fails_in_exists_map() {
     });
     check("screenshot_fails_in_exists_map", trace);
 }
+
+#[test]
+fn game_area_reads() {
+    let config = Config {
+        record_game_area: true,
+        ..frames(vec![with_a(), empty()])
+    };
+    let trace = run(config, |c| {
+        c.out("contains", r().contains(c.api, &a())?)?;
+        c.out("pattern", pattern(&r().get_pattern(c.api, "cut")?))?;
+        c.out("white", r().is_white(c.api)?)?;
+        Location::new(1000, 500).click(c.api, 1)?;
+        r().click(c.api, 1)?;
+        c.out("exists", r().exists(c.api, &a(), secs(1), None)?)?;
+        let a = a();
+        let items = [(&a, r())];
+        c.out("map", items.exists(c.api, ZERO, None, false)?)?;
+        c.api
+            .use_same_snap_in(|| c.out("snap", r().contains(c.api, &a)?))?;
+        c.swiper
+            .invoke(Location::new(100, 200), Location::new(900, 1200))?;
+        c.out("done", "ok")
+    });
+    check("game_area_reads", trace);
+}

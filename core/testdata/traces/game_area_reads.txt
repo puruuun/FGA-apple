@@ -1,0 +1,105 @@
+0 screenshot 0 color=false
+40000000 game area
+40000000 game area
+40000000 game area
+40000000 game area
+40000000 game area
+40000000 game area
+40000000 game area
+40000000 game area
+40000000 game area
+40000000 highlight 353,188,250,125 Success 300000000
+= contains true
+40000000 screenshot 1 color=false
+80000000 game area
+80000000 game area
+80000000 game area
+80000000 game area
+80000000 game area
+80000000 game area
+80000000 game area
+80000000 highlight 353,188,250,125 Info 300000000
+= pattern pattern cut 200x100
+80000000 screenshot 1 color=false
+120000000 game area
+120000000 game area
+120000000 game area
+120000000 game area
+120000000 game area
+120000000 game area
+120000000 game area
+120000000 highlight 353,188,250,125 Error 300000000
+= white false
+120000000 game area
+120000000 game area
+120000000 click 665,313 x1
+240000000 game area
+240000000 game area
+240000000 click 478,250 x1
+360000000 screenshot 1 color=false
+400000000 game area
+400000000 game area
+400000000 game area
+400000000 game area
+400000000 game area
+400000000 game area
+400000000 game area
+400000000 highlight 353,188,250,125 Error 300000000
+400000000 sleep 290000000
+690000000 screenshot 1 color=false
+730000000 game area
+730000000 game area
+730000000 game area
+730000000 game area
+730000000 game area
+730000000 game area
+730000000 game area
+730000000 highlight 353,188,250,125 Error 300000000
+730000000 sleep 290000000
+1020000000 screenshot 1 color=false
+1060000000 game area
+1060000000 game area
+1060000000 game area
+1060000000 game area
+1060000000 game area
+1060000000 game area
+1060000000 game area
+1060000000 highlight 353,188,250,125 Error 300000000
+1060000000 sleep 290000000
+1350000000 screenshot 1 color=false
+1390000000 game area
+1390000000 game area
+1390000000 game area
+1390000000 game area
+1390000000 game area
+1390000000 game area
+1390000000 game area
+1390000000 highlight 353,188,250,125 Error 300000000
+= exists false
+1390000000 screenshot 1 color=false
+1430000000 game area
+1430000000 game area
+1430000000 game area
+1430000000 game area
+1430000000 game area
+1430000000 game area
+1430000000 game area
+1430000000 highlight 353,188,250,125 Error 300000000
+= map false
+1430000000 screenshot 1 color=false
+1470000000 game area
+1470000000 game area
+1470000000 game area
+1470000000 game area
+1470000000 game area
+1470000000 game area
+1470000000 game area
+1470000000 highlight 353,188,250,125 Error 300000000
+= snap false
+1470000000 game area
+1470000000 game area
+1470000000 game area
+1470000000 game area
+1470000000 swipe 103,125 603,750
+= done ok
+= end
