@@ -10,12 +10,14 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use automata::Clock;
+use scripts::enums::game_server_enum::GameServers;
 use scripts::enums::support_class::SupportClass;
 use scripts::modules::connection_retry::ConnectionRetry;
 use scripts::modules::support_class_picker::SupportClassPicker;
 use scripts::modules::support_screen::SupportScreen;
 use scripts::modules::support_screen_refresher::SupportScreenRefresher;
 use scripts::modules::support_selection_loop::SupportSelectionLoop;
+use scripts::modules::unsupported_settings::SupportedConfig;
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::support_preferences_common::SupportPreferencesCommon;
@@ -138,7 +140,10 @@ fn test_support_selection(
     let clock: Rc<dyn Clock> = clock::clock();
     let found = {
         let screen_ref: &FakeSupportScreen = &screen;
-        let class_picker = SupportClassPicker::new(screen_ref, &config.support);
+        let class_picker = SupportClassPicker::new(
+            screen_ref,
+            SupportedConfig::check(&config, GameServers::DEFAULT).unwrap(),
+        );
         let refresher = SupportScreenRefresher::new(
             &fgo,
             screen_ref,

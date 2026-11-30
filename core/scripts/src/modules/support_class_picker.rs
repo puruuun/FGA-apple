@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use super::support_screen::SupportScreen;
+use super::unsupported_settings::SupportedConfig;
 use crate::enums::support_class::SupportClass;
 use crate::prefs::support_preferences::SupportPreferences;
 use crate::script_error::ScriptResult;
@@ -12,10 +13,10 @@ pub struct SupportClassPicker<'a> {
 }
 
 impl<'a> SupportClassPicker<'a> {
-    pub fn new(screen: &'a dyn SupportScreen, support_prefs: &'a SupportPreferences) -> Self {
+    pub fn new(screen: &'a dyn SupportScreen, supported: SupportedConfig<'a>) -> Self {
         Self {
             screen,
-            support_prefs,
+            support_prefs: &supported.config().support,
         }
     }
 

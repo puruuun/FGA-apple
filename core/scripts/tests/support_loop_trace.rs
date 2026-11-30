@@ -13,6 +13,7 @@ use automata::{
     AutomataApi, AutomataError, AutomataResult, Clock, Location, Match, Pattern, Region, Sleep,
     VisionPattern,
 };
+use scripts::enums::game_server_enum::GameServers;
 use scripts::enums::support_class::SupportClass;
 use scripts::fgo_automata_api::FgoAutomataApi;
 use scripts::i_script_messages::{IScriptMessages, ScriptLog, ScriptNotify};
@@ -21,6 +22,7 @@ use scripts::modules::support_class_picker::SupportClassPicker;
 use scripts::modules::support_screen::SupportScreen;
 use scripts::modules::support_screen_refresher::SupportScreenRefresher;
 use scripts::modules::support_selection_loop::SupportSelectionLoop;
+use scripts::modules::unsupported_settings::SupportedConfig;
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::support_preferences_common::SupportPreferencesCommon;
@@ -453,7 +455,10 @@ fn run(case: &Case) -> Vec<String> {
         swipes_per_update: case.swipes,
         max_updates: case.updates,
     };
-    let picker = SupportClassPicker::new(&screen, &config.support);
+    let picker = SupportClassPicker::new(
+        &screen,
+        SupportedConfig::check(&config, GameServers::DEFAULT).unwrap(),
+    );
     let clock: Rc<dyn Clock> = world.clock.clone();
     let refresher =
         SupportScreenRefresher::new(&fgo, &screen, ConnectionRetry::new(), picker, clock);
