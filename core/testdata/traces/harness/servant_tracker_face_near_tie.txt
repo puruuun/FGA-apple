@@ -1,0 +1,89 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 log ServantEnteredSlot
+40000000 screenshot battle
+80000000 click 162,405 x1
+200000000 click 310,55 x1
+320000000 sleep 250000000
+570000000 screenshot dialog_a
+610000000 click 1130,470 x1
+730000000 sleep 250000000
+980000000 screenshot battle
+1020000000 log ServantEnteredSlot
+1020000000 screenshot battle
+1060000000 click 480,405 x1
+1180000000 click 310,55 x1
+1300000000 sleep 250000000
+1550000000 screenshot dialog_b
+1590000000 click 1130,470 x1
+1710000000 sleep 250000000
+1960000000 screenshot battle
+= beginTurn A:A B:B
+= idle 10000 ok
+12000000000 screenshot cards
+12040000000 screenshot cards
+12080000000 screenshot cards
+12120000000 screenshot cards
+12160000000 screenshot cards
+12200000000 screenshot cards
+12240000000 screenshot cards
+12280000000 screenshot cards
+12320000000 screenshot cards
+12360000000 screenshot cards
+12400000000 log FaceCardReadings
+12400000000 log CardsBelongToServant
+= groupFaces A:ABCDE
+12400000000 screenshot cards
+12440000000 screenshot cards
+12480000000 screenshot cards
+12520000000 screenshot cards
+12560000000 screenshot cards
+12600000000 screenshot cards
+12640000000 screenshot cards
+12680000000 screenshot cards
+12720000000 screenshot cards
+12760000000 screenshot cards
+12800000000 log FaceCardReadings
+12800000000 log CardsBelongToServant
+12800000000 screenshot cards
+12840000000 screenshot cards
+12880000000 screenshot cards
+12920000000 screenshot cards
+12960000000 screenshot cards
+13000000000 screenshot cards
+13040000000 screenshot cards
+13080000000 screenshot cards
+13120000000 screenshot cards
+13160000000 screenshot cards
+13200000000 screenshot cards
+13240000000 screenshot cards
+13280000000 screenshot cards
+13320000000 screenshot cards
+13360000000 screenshot cards
+13400000000 screenshot cards
+13440000000 screenshot cards
+13480000000 screenshot cards
+13520000000 screenshot cards
+13560000000 screenshot cards
+13600000000 screenshot cards
+13640000000 screenshot cards
+13680000000 screenshot cards
+13720000000 screenshot cards
+13760000000 screenshot cards
+13800000000 screenshot cards
+13840000000 screenshot cards
+13880000000 screenshot cards
+13920000000 screenshot cards
+13960000000 screenshot cards
+14000000000 screenshot cards
+14040000000 screenshot cards
+14080000000 screenshot cards
+14120000000 screenshot cards
+14160000000 screenshot cards
+14200000000 screenshot cards
+14240000000 screenshot cards
+14280000000 screenshot cards
+14320000000 screenshot cards
+14360000000 screenshot cards
+= parse A:Buster:Normal:A:A:false:- B:Buster:Normal:A:A:false:- C:Buster:Normal:A:A:false:- D:Buster:Normal:A:A:false:- E:Buster:Normal:A:A:false:-
+= end

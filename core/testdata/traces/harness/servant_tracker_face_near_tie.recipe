@@ -1,0 +1,59 @@
+screen 1280 720
+server Kr
+config auto_skill_brave_chains "WithNP"
+frame battle 30
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 91
+noise 85 593 15 15 0 255 910
+noise 173 593 15 15 0 255 911
+noise 261 593 15 15 0 255 912
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 92
+noise 403 593 15 15 0 255 920
+noise 491 593 15 15 0 255 921
+noise 579 593 15 15 0 255 922
+frame dialog_a 30
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 91
+noise 85 593 15 15 0 255 910
+noise 173 593 15 15 0 255 911
+noise 261 593 15 15 0 255 912
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 92
+noise 403 593 15 15 0 255 920
+noise 491 593 15 15 0 255 921
+noise 579 593 15 15 0 255 922
+noise 298 205 55 30 0 255 95
+frame dialog_b 30
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 91
+noise 85 593 15 15 0 255 910
+noise 173 593 15 15 0 255 911
+noise 261 593 15 15 0 255 912
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 92
+noise 403 593 15 15 0 255 920
+noise 491 593 15 15 0 255 921
+noise 579 593 15 15 0 255 922
+noise 298 205 55 30 0 255 95
+fill 325 220 1 1 0
+frame cards 20
+noise 100 435 55 30 0 255 95
+paste 83 567 Buster
+noise 357 435 55 30 0 255 95
+paste 339 567 Buster
+noise 612 435 55 30 0 255 95
+paste 595 567 Buster
+noise 869 435 55 30 0 255 95
+paste 851 567 Buster
+noise 1127 435 55 30 0 255 95
+paste 1107 567 Buster
+show dialog_a after click 2
+show battle after click 3
+show dialog_b after click 5
+show battle after click 6
+show cards at 10000
+step beginTurn
+step idle 10000
+step groupFaces
+step parse

@@ -1,0 +1,21 @@
+screen 1280 720
+server Kr
+pref stage_counter_new true
+frame wave1 40
+noise 812 12 17 27 0 255 61
+frame wave2 40
+noise 812 12 17 27 0 255 62
+frame wave3 40
+noise 812 12 17 27 0 255 62
+fill 812 12 6 27 255
+show wave2 at 1000
+show wave3 at 2000
+step checkStage
+step checkStage
+step checkStageSnap
+step idle 1000
+step checkStage
+step checkStage
+step idle 1000
+step checkStage
+step checkStageSnap

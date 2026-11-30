@@ -1,0 +1,13 @@
+0 screenshot wave1
+40000000 log DefaultMasterOffset
+40000000 screenshot wave1
+= checkStage 0
+80000000 screenshot wave1
+= checkStage 0
+= idle 1000 ok
+1120000000 screenshot wave2
+1160000000 screenshot wave2
+= checkStage 1
+1200000000 screenshot wave2
+= checkStage 1
+= end

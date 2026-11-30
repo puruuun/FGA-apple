@@ -1,0 +1,21 @@
+screen 1280 720
+server Kr
+frame turn1 25
+paste 291 636 ServantExist
+noise 172 433 20 40 128 128 41
+paste 609 636 ServantExist
+noise 490 433 20 40 128 128 42
+paste 926 636 ServantExist
+noise 807 433 20 40 128 128 43
+frame turn2 25
+paste 291 636 ServantExist
+noise 172 433 20 40 128 128 51
+paste 609 636 ServantExist
+noise 490 433 20 40 128 128 52
+paste 926 636 ServantExist
+noise 807 433 20 40 128 128 53
+show turn2 at 1000
+step beginTurn
+step beginTurn
+step idle 1000
+step beginTurn

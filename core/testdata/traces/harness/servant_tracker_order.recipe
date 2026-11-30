@@ -1,0 +1,41 @@
+screen 1280 720
+server Kr
+frame turn1 25
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 111
+noise 85 593 15 15 0 255 1110
+noise 173 593 15 15 0 255 1111
+noise 261 593 15 15 0 255 1112
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 112
+noise 403 593 15 15 0 255 1120
+noise 491 593 15 15 0 255 1121
+noise 579 593 15 15 0 255 1122
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 113
+noise 720 593 15 15 0 255 1130
+noise 808 593 15 15 0 255 1131
+noise 896 593 15 15 0 255 1132
+fill 926 636 3 14 25
+frame swapped 25
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 114
+noise 85 593 15 15 0 255 1140
+noise 173 593 15 15 0 255 1141
+noise 261 593 15 15 0 255 1142
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 112
+noise 403 593 15 15 0 255 1120
+noise 491 593 15 15 0 255 1121
+noise 579 593 15 15 0 255 1122
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 113
+noise 720 593 15 15 0 255 1130
+noise 808 593 15 15 0 255 1131
+noise 896 593 15 15 0 255 1132
+fill 926 636 3 14 25
+show swapped at 1000
+step beginTurn
+step idle 1000
+step orderChanged A B
+step beginTurn

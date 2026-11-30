@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use automata::{
-    AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
+    AutomataApi, AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
     HighlightColor, Location, Match, OcrService, OcrText, Pattern, PlatformImpl, PlatformPrefs,
     RealClicker, RealHighlighter, RealImageMatcher, RealScale, RealTransformer, RealWaiter, Region,
     Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size, Sleep,
@@ -37,9 +37,16 @@ use scripts::locations::servant_level_locations::ServantLevelLocations;
 use scripts::locations::support_screen_locations::SupportScreenLocations;
 use scripts::models::battle::battle_state::BattleState;
 use scripts::models::command_card::Face;
+use scripts::models::field_slot::FieldSlot;
+use scripts::models::order_change_member::{Starting, Sub};
 use scripts::models::skill::Master;
+use scripts::models::team_slot::TeamSlot;
 use scripts::modules::auto_choose_target::AutoChooseTarget;
+use scripts::modules::card_parser::CardParser;
 use scripts::modules::card_swap_icon::CardSwapIcon;
+use scripts::modules::servant_tracker::ServantTracker;
+use scripts::modules::stage_tracker::StageTracker;
+use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::i_preferences::IPreferences;
 use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
@@ -69,7 +76,8 @@ pub struct Recipe {
     frames: Vec<(String, Vec<String>)>,
     rules: Vec<Rule>,
     pub steps: Vec<String>,
-    prefs: Vec<(String, i64)>,
+    prefs: Vec<(String, serde_json::Value)>,
+    config: Vec<(String, serde_json::Value)>,
 }
 
 impl Recipe {
@@ -78,6 +86,7 @@ impl Recipe {
         let mut rules = Vec::new();
         let mut steps = Vec::new();
         let mut prefs = Vec::new();
+        let mut config = Vec::new();
         for raw in text.lines() {
             let line = raw.trim();
             if line.is_empty() {
@@ -90,7 +99,17 @@ impl Recipe {
                     assert_eq!(words[2].parse::<usize>().unwrap(), SCREEN_HEIGHT);
                 }
                 "server" => assert_eq!(words[1], "Kr"),
-                "pref" => prefs.push((words[1].to_string(), words[2].parse().unwrap())),
+                "pref" => prefs.push((
+                    words[1].to_string(),
+                    serde_json::from_str(words[2]).unwrap(),
+                )),
+                "config" => config.push((
+                    words[1].to_string(),
+                    serde_json::from_str(
+                        line.split_once(' ').unwrap().1.split_once(' ').unwrap().1,
+                    )
+                    .unwrap(),
+                )),
                 "frame" => frames.push((words[1].to_string(), vec![line.to_string()])),
                 "fill" | "noise" | "paste" => frames.last_mut().unwrap().1.push(line.to_string()),
                 "show" => rules.push(match words[2] {
@@ -115,6 +134,7 @@ impl Recipe {
             rules,
             steps,
             prefs,
+            config,
         }
     }
 
@@ -122,11 +142,23 @@ impl Recipe {
         self.frames.iter().map(|(name, _)| name.clone()).collect()
     }
 
+    pub fn battle_config(&self) -> BattleConfig {
+        let json: serde_json::Map<String, serde_json::Value> = self
+            .config
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        BattleConfig::from_store(
+            "",
+            &BattleConfigFile::decode(&serde_json::Value::Object(json).to_string()).unwrap(),
+        )
+    }
+
     fn preferences(&self) -> Preferences {
         let json: serde_json::Map<String, serde_json::Value> = self
             .prefs
             .iter()
-            .map(|(k, v)| (k.clone(), serde_json::Value::from(*v)))
+            .map(|(k, v)| (k.clone(), v.clone()))
             .collect();
         let store = BattleConfigFile::decode_with(
             &serde_json::Value::Object(json).to_string(),
@@ -288,6 +320,10 @@ impl Host {
 
     pub fn push(&self, line: String) {
         self.trace.borrow_mut().push(line);
+    }
+
+    pub fn idle(&self, nanos: u64) {
+        self.now.set(self.now.get() + nanos);
     }
 
     pub fn trace(&self) -> Vec<String> {
@@ -579,7 +615,91 @@ fn master(name: &str) -> Master {
     }
 }
 
-fn run_step(r: &mut Run<'_, '_>, step: &str) -> Result<String, String> {
+pub const TRACKER_STEPS: [&str; 5] = [
+    "beginTurn",
+    "orderChanged",
+    "melusine",
+    "groupFaces",
+    "parse",
+];
+
+fn face_text(face: Face) -> String {
+    ["A", "B", "C", "D", "E"][Face::LIST.iter().position(|f| *f == face).unwrap()].to_string()
+}
+
+fn team_text(team: TeamSlot) -> &'static str {
+    match team {
+        TeamSlot::A => "A",
+        TeamSlot::B => "B",
+        TeamSlot::C => "C",
+        TeamSlot::D => "D",
+        TeamSlot::E => "E",
+        TeamSlot::F => "F",
+        TeamSlot::Unknown => "U",
+    }
+}
+
+fn field_text(field: FieldSlot) -> &'static str {
+    match field {
+        FieldSlot::A => "A",
+        FieldSlot::B => "B",
+        FieldSlot::C => "C",
+    }
+}
+
+fn field_of(name: &str) -> FieldSlot {
+    FieldSlot::LIST["ABC".find(name).unwrap()]
+}
+
+fn deployed_text(tracker: &ServantTracker<VisionPattern>) -> String {
+    let text: Vec<String> = tracker
+        .deployed()
+        .iter()
+        .map(|(field, team)| format!("{}:{}", field_text(field), team_text(*team)))
+        .collect();
+    if text.is_empty() {
+        "-".to_string()
+    } else {
+        text.join(" ")
+    }
+}
+
+fn type_text(t: scripts::enums::card_type_enum::CardTypeEnum) -> &'static str {
+    use scripts::enums::card_type_enum::CardTypeEnum::*;
+    match t {
+        Buster => "Buster",
+        Arts => "Arts",
+        Quick => "Quick",
+        Unknown => "Unknown",
+    }
+}
+
+fn affinity_text(a: scripts::enums::card_affinity_enum::CardAffinityEnum) -> &'static str {
+    use scripts::enums::card_affinity_enum::CardAffinityEnum::*;
+    match a {
+        Weak => "Weak",
+        Normal => "Normal",
+        Resist => "Resist",
+    }
+}
+
+pub struct Modules {
+    pub tracker: Option<ServantTracker<VisionPattern>>,
+    pub config: BattleConfig,
+}
+
+fn tracker<'m>(
+    r: &Run<'_, '_>,
+    modules: &'m mut Modules,
+) -> Result<&'m mut ServantTracker<VisionPattern>, String> {
+    if modules.tracker.is_none() {
+        modules.tracker =
+            Some(ServantTracker::new(r.fgo, &modules.config).map_err(|e| e.to_string())?);
+    }
+    Ok(modules.tracker.as_mut().unwrap())
+}
+
+fn run_step(r: &mut Run<'_, '_>, modules: &mut Modules, step: &str) -> Result<String, String> {
     let w: Vec<&str> = step.split(' ').collect();
     let err = |e: &dyn std::fmt::Display| e.to_string();
     let master_locations = &r.fgo.locations.battle.master;
@@ -618,6 +738,94 @@ fn run_step(r: &mut Run<'_, '_>, step: &str) -> Result<String, String> {
                 .map_err(|e| err(&e))?;
             format!("{},{}", l.x, l.y)
         }
+        "idle" => {
+            r.host.idle(w[1].parse::<u64>().unwrap() * 1_000_000);
+            "ok".to_string()
+        }
+        "beginTurn" => {
+            let t = tracker(r, modules)?;
+            t.begin_turn(r.fgo).map_err(|e| err(&e))?;
+            deployed_text(t)
+        }
+        "orderChanged" => {
+            let starting = match w[1] {
+                "A" => Starting::A,
+                "B" => Starting::B,
+                _ => Starting::C,
+            };
+            let sub = match w[2] {
+                "A" => Sub::A,
+                "B" => Sub::B,
+                _ => Sub::C,
+            };
+            let t = tracker(r, modules)?;
+            t.order_changed(r.fgo, starting, sub).map_err(|e| err(&e))?;
+            deployed_text(t)
+        }
+        "melusine" => {
+            let t = tracker(r, modules)?;
+            t.melusine_changed_ascension(r.fgo, field_of(w[1]))
+                .map_err(|e| err(&e))?;
+            deployed_text(t)
+        }
+        "groupFaces" => {
+            let t = tracker(r, modules)?;
+            let groups = t
+                .face_cards_grouped_by_servant(r.fgo)
+                .map_err(|e| err(&e))?;
+            let text: Vec<String> = groups
+                .iter()
+                .map(|(team, faces)| {
+                    format!(
+                        "{}:{}",
+                        team_text(*team),
+                        faces.iter().map(|f| face_text(*f)).collect::<String>()
+                    )
+                })
+                .collect();
+            if text.is_empty() {
+                "-".to_string()
+            } else {
+                text.join(" ")
+            }
+        }
+        "parse" => {
+            tracker(r, modules)?;
+            let t = modules.tracker.as_ref().unwrap();
+            let cards = CardParser::new(CardSwapIcon::new())
+                .parse(r.fgo, t, &modules.config)
+                .map_err(|e| err(&e))?;
+            cards
+                .iter()
+                .map(|c| {
+                    [
+                        face_text(c.card),
+                        type_text(c.r#type).to_string(),
+                        affinity_text(c.affinity).to_string(),
+                        team_text(c.servant).to_string(),
+                        c.field_slot.map_or("-", field_text).to_string(),
+                        c.is_stunned.to_string(),
+                        c.swapped_from.map_or("-", type_text).to_string(),
+                    ]
+                    .join(":")
+                })
+                .collect::<Vec<_>>()
+                .join(" ")
+        }
+        "checkStage" => {
+            StageTracker::new()
+                .check_current_stage(r.fgo, r.state)
+                .map_err(|e| err(&e))?;
+            r.state.stage().to_string()
+        }
+        "checkStageSnap" => {
+            let fgo = r.fgo;
+            let state = &mut *r.state;
+            fgo.api
+                .use_same_snap_in(|| StageTracker::new().check_current_stage(fgo, state))
+                .map_err(|e| err(&e))?;
+            r.state.stage().to_string()
+        }
         other => panic!("step {other}"),
     })
 }
@@ -626,9 +834,23 @@ pub fn run(recipe_text: &str) -> Vec<String> {
     let host = Host::new(recipe_text);
     with_harness(&host, |mut r| {
         let steps = r.host.recipe.steps.clone();
+        let mut modules = Modules {
+            tracker: None,
+            config: r.host.recipe.battle_config(),
+        };
         let mut ending = "= end".to_string();
+        if steps
+            .iter()
+            .any(|step| TRACKER_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
+            && let Err(error) = tracker(&r, &mut modules)
+        {
+            ending = format!("= error {error}");
+        }
         for step in steps {
-            match run_step(&mut r, &step) {
+            if ending != "= end" {
+                break;
+            }
+            match run_step(&mut r, &mut modules, &step) {
                 Ok(value) => r.host.push(format!("= {step} {value}")),
                 Err(error) => {
                     ending = format!("= error {error}");
@@ -890,12 +1112,12 @@ pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -
             )
             .ok()?;
             let words: Vec<&str> = step.split(' ').collect();
-            match words[0] {
-                "locateMaster" => {
-                    let l = master.locate_master(master_of(words[1])).ok()?;
+            match words.as_slice() {
+                ["locateMaster", skill] => {
+                    let l = master.locate_master(master_of(skill)?).ok()?;
                     Some(format!("{},{}", l.x, l.y))
                 }
-                "stageCountRegion" => {
+                ["stageCountRegion"] => {
                     let region = master.stage_count_region().ok()?;
                     Some(format!(
                         "{},{},{},{}",
@@ -905,7 +1127,7 @@ pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -
                         region.height()
                     ))
                 }
-                "masterSkillOpenClick" => {
+                ["masterSkillOpenClick"] => {
                     let l = master.master_skill_open_click().ok()?;
                     Some(format!("{},{}", l.x, l.y))
                 }
@@ -915,8 +1137,13 @@ pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -
     }
 }
 
-fn master_of(name: &str) -> Master {
-    master(name)
+fn master_of(name: &str) -> Option<Master> {
+    match name {
+        "A" => Some(Master::A),
+        "B" => Some(Master::B),
+        "C" => Some(Master::C),
+        _ => None,
+    }
 }
 
 pub fn no_derivation(_step: &str, _candidate: &Candidate) -> Option<String> {

@@ -100,11 +100,57 @@ scenarios!(
     battle_menu_below_similarity,
     battle_menu_not_found,
     battle_menu_near_flat,
+    servant_tracker_faces,
+    servant_tracker_change,
+    servant_tracker_flat,
+    servant_tracker_near_flat,
+    stage_tracker,
+    stage_tracker_new,
+    stage_tracker_flat,
+    stage_tracker_near_flat,
+    card_parser,
+    card_parser_flat,
+    servant_tracker_face_near_tie,
+    servant_tracker_support_change,
+    servant_tracker_order,
+    stage_tracker_new_dark,
 );
 
 #[test]
 fn v_tie_tiny_20_1_f() {
     check("v_tie_tiny_20_1_f");
+}
+
+#[test]
+fn v_tie_tiny_20_2_f_skills() {
+    assert_eq!(check("v_tie_tiny_20_2_f_skills").ties.len(), 4);
+}
+
+#[test]
+fn a_tied_step_with_an_unknown_argument_or_extra_token_is_not_excused() {
+    let tie = inputs("v_tie_tiny_20_2_f_skills");
+    let derive = harness::battle_menu_derivations(&tie.recipe);
+    for (from, to) in [
+        ("= locateMaster B ", "= locateMaster B junk "),
+        ("= locateMaster B ", "= locateMaster D "),
+        ("= masterSkillOpenClick ", "= masterSkillOpenClick junk "),
+        ("= stageCountRegion ", "= stageCountRegion junk "),
+    ] {
+        let edit = |lines: &[String]| -> Vec<String> {
+            lines
+                .iter()
+                .map(|line| line.replacen(from, to, 1))
+                .collect()
+        };
+        let comparison = harness::compare(
+            &edit(&tie.expected),
+            &edit(&tie.actual),
+            &tie.kotlin,
+            &tie.rust,
+            &derive,
+        );
+        assert!(!comparison.failures.is_empty(), "{to} was excused");
+    }
 }
 
 #[test]

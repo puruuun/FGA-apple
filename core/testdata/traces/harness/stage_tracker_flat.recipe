@@ -1,0 +1,12 @@
+screen 1280 720
+server Kr
+frame wave1 40
+noise 812 12 17 27 70 70 71
+frame wave2 40
+noise 812 12 17 27 70 70 72
+show wave2 at 1000
+step checkStage
+step checkStage
+step idle 1000
+step checkStage
+step checkStage
