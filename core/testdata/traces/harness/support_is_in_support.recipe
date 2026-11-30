@@ -1,0 +1,37 @@
+screen 1280 720
+server Kr
+frame screen 60
+paste 22 17 SupportScreen
+frame covered_4 60
+paste 22 17 SupportScreen
+fill 22 17 4 166 200
+frame covered_16 60
+paste 22 17 SupportScreen
+fill 22 17 16 166 200
+frame flat 128
+frame near_flat 128
+noise 0 0 100 200 127 128 7
+frame moved 60
+paste 42 27 SupportScreen
+show covered_4 at 1000
+show covered_16 at 2000
+show flat at 3000
+show near_flat at 4000
+show moved at 5000
+frame covered_6 60
+paste 22 17 SupportScreen
+fill 22 17 6 166 200
+show covered_6 at 6000
+step isInSupport
+step idle 1000
+step isInSupport
+step idle 1000
+step isInSupport
+step idle 1000
+step isInSupport
+step idle 1000
+step isInSupport
+step idle 1000
+step isInSupport
+step idle 1000
+step isInSupport

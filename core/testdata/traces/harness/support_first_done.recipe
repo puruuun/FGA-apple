@@ -1,0 +1,10 @@
+screen 1280 720
+server Kr
+frame loaded 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+frame party 90
+show party after click 1
+step select First

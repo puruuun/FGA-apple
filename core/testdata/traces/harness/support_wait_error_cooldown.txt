@@ -1,0 +1,13 @@
+= waitLoadCatching failed
+= idle 3000 ok
+3000000000 screenshot loaded
+3040000000 notify SupportListUpdatingIn
+3040000000 sleep 6960000000
+10000000000 click 933,130 x1
+10120000000 sleep 1000000000
+11120000000 click 740,555 x1
+11240000000 screenshot loaded
+11280000000 screenshot loaded
+11320000000 screenshot loaded
+= refresh ok
+= end

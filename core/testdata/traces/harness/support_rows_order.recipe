@@ -1,0 +1,15 @@
+screen 1280 720
+server Kr
+candidates bounds
+frame order 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+fill 1112 205 12 36 200
+paste 1112 420 SupportConfirmSetupButton
+paste 1132 290 Friend
+step bounds
+step friend
+step friendRow 0
+step friendRow 1
+step someSupports

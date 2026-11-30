@@ -1,0 +1,5 @@
+0 sleep 500000000
+500000000 click 640,250 x1
+620000000 screenshot covered_6
+= first Done
+= end

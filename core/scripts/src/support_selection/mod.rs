@@ -1,3 +1,9 @@
+pub mod first_support_selection;
 pub mod manual_support_selection;
+pub mod support_bounds_finder;
+pub mod support_friend_checker;
+pub mod support_selection_grand_checker;
 pub mod support_selection_provider;
 pub mod support_selection_result;
+pub mod support_selection_star_checker;
+pub mod support_skill_level_reader;

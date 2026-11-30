@@ -1,0 +1,42 @@
+screen 1280 720
+server Kr
+candidates bounds
+frame rows 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+paste 1112 635 SupportConfirmSetupButton
+fill 1112 635 20 36 200
+paste 1132 290 Friend
+paste 1136 505 Follow
+paste 854 338 SkillTen
+paste 899 338 SkillTen
+paste 944 338 SkillTen
+paste 854 553 SkillTen
+paste 899 553 SkillTen
+paste 944 553 SkillTen
+fill 899 553 3 15 200
+fill 944 553 4 15 200
+paste 188 639 LimitBroken
+fill 188 639 3 7 200
+paste 188 209 LimitBroken
+paste 188 424 LimitBroken
+fill 188 424 2 7 200
+paste 221 236 GrandCeLabel
+paste 221 451 GrandCeLabel
+fill 221 451 17 3 200
+step bounds
+step friend
+step friendRow 0
+step friendRow 1
+step skills 0 normal
+step skills 0 append
+step skills 1 normal
+step skills 1 append
+step star 364,340,40,170
+step star 364,770,40,170
+step star 364,1200,40,170
+step grand 429,460,60,60
+step grand 429,890,60,60
+step grand 429,1320,60,60

@@ -1,0 +1,24 @@
+0 screenshot not_found
+40000000 screenshot not_found
+80000000 screenshot not_found
+120000000 sleep 500000000
+620000000 screenshot not_found
+660000000 screenshot not_found
+700000000 click 933,130 x1
+820000000 sleep 1000000000
+1820000000 click 740,555 x1
+1940000000 screenshot not_found
+1980000000 screenshot not_found
+2020000000 screenshot not_found
+2060000000 screenshot not_found
+2100000000 screenshot not_found
+2140000000 click 933,130 x1
+2260000000 sleep 1000000000
+3260000000 click 740,555 x1
+3380000000 screenshot not_found
+3420000000 screenshot not_found
+3460000000 screenshot not_found
+3500000000 screenshot not_found
+3540000000 click 1240,180 x1
+= select First false
+= end

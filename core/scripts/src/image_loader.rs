@@ -2,11 +2,12 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use automata::AutomataResult;
+use automata::{AutomataError, AutomataResult};
 
 use crate::enums::game_server_enum::{GameServer, GameServers};
 use crate::i_image_loader::IImageLoader;
 use crate::images::Images;
+use crate::support_image_kind::SupportImageKind;
 
 pub trait TemplateAssets {
     type Pattern;
@@ -20,6 +21,10 @@ pub trait TemplateAssets {
         tag: &str,
         masked: bool,
     ) -> AutomataResult<Self::Pattern>;
+
+    fn support_files(&self, kind: SupportImageKind, name: &str) -> AutomataResult<Vec<String>>;
+
+    fn open_support(&self, path: &str, is_color: bool, tag: &str) -> AutomataResult<Self::Pattern>;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -35,6 +40,7 @@ pub struct ImageLoader<A: TemplateAssets> {
     is_color: Box<dyn Fn() -> bool>,
     current_game_server: Cell<GameServer>,
     region_cached_patterns: RefCell<HashMap<CacheKey, Rc<A::Pattern>>>,
+    support_cached_patterns: RefCell<HashMap<CacheKey, Vec<Rc<A::Pattern>>>>,
 }
 
 impl<A: TemplateAssets> ImageLoader<A> {
@@ -49,6 +55,7 @@ impl<A: TemplateAssets> ImageLoader<A> {
             is_color: Box::new(is_color),
             current_game_server: Cell::new(GameServers::DEFAULT),
             region_cached_patterns: RefCell::new(HashMap::new()),
+            support_cached_patterns: RefCell::new(HashMap::new()),
         }
     }
 
@@ -119,5 +126,44 @@ impl<A: TemplateAssets> IImageLoader for ImageLoader<A> {
 
     fn clear_image_cache(&self) {
         self.region_cached_patterns.borrow_mut().clear();
+
+        self.clear_support_cache();
+    }
+
+    fn clear_support_cache(&self) {
+        self.support_cached_patterns.borrow_mut().clear();
+    }
+
+    fn load_support_pattern(
+        &self,
+        kind: SupportImageKind,
+        name: &str,
+    ) -> AutomataResult<Vec<Rc<A::Pattern>>> {
+        let key = self.key(&format!("{kind}:{name}"), None);
+        if let Some(found) = self.support_cached_patterns.borrow().get(&key) {
+            return Ok(found.clone());
+        }
+        let files = self.assets.support_files(kind, name)?;
+        if files.is_empty() {
+            return Err(AutomataError::Platform(format!(
+                "Support image not found for kind: {kind}, name: {name}"
+            )));
+        }
+        let is_color = (self.is_color)();
+        let patterns = files
+            .iter()
+            .enumerate()
+            .map(|(i, path)| {
+                Ok(Rc::new(self.assets.open_support(
+                    path,
+                    is_color,
+                    &format!("{name}:{i}"),
+                )?))
+            })
+            .collect::<AutomataResult<Vec<_>>>()?;
+        self.support_cached_patterns
+            .borrow_mut()
+            .insert(key, patterns.clone());
+        Ok(patterns)
     }
 }

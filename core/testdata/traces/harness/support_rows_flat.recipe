@@ -1,0 +1,12 @@
+screen 1280 720
+server Kr
+candidates bounds
+frame flat 128
+step bounds
+step friend
+step star 364,340,40,170
+step grand 429,460,60,60
+step star 364,770,40,170
+step grand 429,890,60,60
+step star 364,1200,40,170
+step grand 429,1320,60,60

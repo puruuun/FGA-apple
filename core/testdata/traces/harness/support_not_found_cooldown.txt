@@ -1,0 +1,28 @@
+0 screenshot not_found
+40000000 screenshot not_found
+80000000 screenshot not_found
+120000000 sleep 500000000
+620000000 screenshot not_found
+660000000 screenshot not_found
+700000000 notify SupportListUpdatingIn
+700000000 sleep 9420000000
+10120000000 click 933,130 x1
+10240000000 sleep 1000000000
+11240000000 click 740,555 x1
+11360000000 screenshot not_found
+11400000000 screenshot not_found
+11440000000 screenshot not_found
+11480000000 screenshot not_found
+11520000000 screenshot not_found
+11560000000 notify SupportListUpdatingIn
+11560000000 sleep 9920000000
+21480000000 click 933,130 x1
+21600000000 sleep 1000000000
+22600000000 click 740,555 x1
+22720000000 screenshot not_found
+22760000000 screenshot not_found
+22800000000 screenshot not_found
+22840000000 screenshot not_found
+22880000000 click 1240,180 x1
+= select First false
+= end

@@ -1,0 +1,9 @@
+0 swipe 18,500 3,150
+= scrollDown ok
+400000000 click 1240,180 x1
+= scrollToTop ok
+520000000 click 565,128 x1
+= class Berserker ok
+640000000 click 92,128 x1
+= class All ok
+= end

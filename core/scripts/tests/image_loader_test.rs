@@ -1,6 +1,7 @@
 #![allow(clippy::panic, clippy::unwrap_used, clippy::expect_used)]
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -10,6 +11,7 @@ use scripts::enums::game_server_enum::{En, GameServer, Jp};
 use scripts::i_image_loader::IImageLoader;
 use scripts::image_loader::{ImageLoader, TemplateAssets};
 use scripts::images::Images;
+use scripts::support_image_kind::SupportImageKind;
 
 #[derive(Debug, Clone, PartialEq)]
 struct Opened {
@@ -22,6 +24,7 @@ struct Opened {
 struct AssetDir {
     root: PathBuf,
     opened: Rc<RefCell<Vec<Opened>>>,
+    support: Rc<RefCell<HashMap<String, Vec<String>>>>,
 }
 
 impl TemplateAssets for AssetDir {
@@ -50,6 +53,26 @@ impl TemplateAssets for AssetDir {
         self.opened.borrow_mut().push(opened.clone());
         Ok(opened)
     }
+
+    fn support_files(&self, kind: SupportImageKind, name: &str) -> AutomataResult<Vec<String>> {
+        let listed = self
+            .support
+            .borrow()
+            .get(&format!("{kind}:{name}"))
+            .cloned();
+        listed.ok_or_else(|| AutomataError::Platform(format!("no support file {kind} {name}")))
+    }
+
+    fn open_support(&self, path: &str, is_color: bool, tag: &str) -> AutomataResult<Opened> {
+        let opened = Opened {
+            path: path.to_string(),
+            is_color,
+            tag: tag.to_string(),
+            masked: false,
+        };
+        self.opened.borrow_mut().push(opened.clone());
+        Ok(opened)
+    }
 }
 
 fn assets_root() -> PathBuf {
@@ -61,6 +84,7 @@ struct Fixture {
     opened: Rc<RefCell<Vec<Opened>>>,
     server: Rc<Cell<GameServer>>,
     color: Rc<Cell<bool>>,
+    support: Rc<RefCell<HashMap<String, Vec<String>>>>,
 }
 
 fn fixture(server: GameServer) -> Fixture {
@@ -68,10 +92,12 @@ fn fixture(server: GameServer) -> Fixture {
     let server = Rc::new(Cell::new(server));
     let color = Rc::new(Cell::new(false));
     let (s, c) = (Rc::clone(&server), Rc::clone(&color));
+    let support = Rc::new(RefCell::new(HashMap::new()));
     let loader = ImageLoader::new(
         AssetDir {
             root: assets_root(),
             opened: Rc::clone(&opened),
+            support: Rc::clone(&support),
         },
         move || s.get(),
         move || c.get(),
@@ -81,6 +107,7 @@ fn fixture(server: GameServer) -> Fixture {
         opened,
         server,
         color,
+        support,
     }
 }
 
@@ -169,7 +196,111 @@ fn an_image_missing_everywhere_is_an_error() {
         fn open(&self, path: &str, _: bool, _: &str, _: bool) -> AutomataResult<()> {
             Err(AutomataError::Platform(format!("no asset {path}")))
         }
+        fn support_files(&self, _: SupportImageKind, _: &str) -> AutomataResult<Vec<String>> {
+            Ok(Vec::new())
+        }
+        fn open_support(&self, path: &str, _: bool, _: &str) -> AutomataResult<()> {
+            Err(AutomataError::Platform(format!("no asset {path}")))
+        }
     }
     let loader = ImageLoader::new(Empty, || GameServer::Kr, || false);
     assert!(loader.get(Images::BattleScreen, None).is_err());
+}
+
+fn with_support(f: &Fixture, key: &str, files: &[&str]) {
+    f.support.borrow_mut().insert(
+        key.to_string(),
+        files.iter().map(|n| n.to_string()).collect(),
+    );
+}
+
+#[test]
+fn support_patterns_are_tagged_by_name_and_index_in_storage_order() {
+    let f = fixture(GameServer::Kr);
+    with_support(
+        &f,
+        "Servant:Merlin",
+        &["servant/Merlin/b.png", "servant/Merlin/a.png"],
+    );
+    let patterns = f
+        .loader
+        .load_support_pattern(SupportImageKind::Servant, "Merlin")
+        .unwrap();
+    let seen: Vec<(String, String)> = patterns
+        .iter()
+        .map(|p| (p.path.clone(), p.tag.clone()))
+        .collect();
+    assert_eq!(
+        seen,
+        vec![
+            ("servant/Merlin/b.png".to_string(), "Merlin:0".to_string()),
+            ("servant/Merlin/a.png".to_string(), "Merlin:1".to_string()),
+        ]
+    );
+}
+
+#[test]
+fn support_patterns_are_cached_per_kind_and_name_and_cleared_with_the_image_cache() {
+    let f = fixture(GameServer::Kr);
+    with_support(&f, "Servant:Merlin", &["s.png"]);
+    with_support(&f, "CE:Merlin", &["c.png"]);
+    let first = f
+        .loader
+        .load_support_pattern(SupportImageKind::Servant, "Merlin")
+        .unwrap();
+    let again = f
+        .loader
+        .load_support_pattern(SupportImageKind::Servant, "Merlin")
+        .unwrap();
+    assert!(Rc::ptr_eq(&first[0], &again[0]));
+    let ce = f
+        .loader
+        .load_support_pattern(SupportImageKind::CE, "Merlin")
+        .unwrap();
+    assert_eq!(ce[0].path, "c.png");
+    assert_eq!(f.opened.borrow().len(), 2);
+    f.loader.clear_support_cache();
+    f.loader
+        .load_support_pattern(SupportImageKind::Servant, "Merlin")
+        .unwrap();
+    assert_eq!(f.opened.borrow().len(), 3);
+    f.loader.clear_image_cache();
+    f.loader
+        .load_support_pattern(SupportImageKind::Servant, "Merlin")
+        .unwrap();
+    assert_eq!(f.opened.borrow().len(), 4);
+    f.server.set(GameServer::Tw);
+    f.loader.get(Images::BattleScreen, None).unwrap();
+    f.loader
+        .load_support_pattern(SupportImageKind::Servant, "Merlin")
+        .unwrap();
+    assert_eq!(f.opened.borrow().len(), 6);
+    f.color.set(true);
+    let colored = f
+        .loader
+        .load_support_pattern(SupportImageKind::Servant, "Merlin")
+        .unwrap();
+    assert!(colored[0].is_color);
+}
+
+#[test]
+fn an_empty_or_missing_support_image_is_an_error() {
+    let f = fixture(GameServer::Kr);
+    with_support(&f, "Friend:Nobody", &[]);
+    let empty = f
+        .loader
+        .load_support_pattern(SupportImageKind::Friend, "Nobody")
+        .unwrap_err();
+    assert_eq!(
+        empty.to_string(),
+        AutomataError::Platform(
+            "Support image not found for kind: Friend, name: Nobody".to_string()
+        )
+        .to_string()
+    );
+    assert!(
+        f.loader
+            .load_support_pattern(SupportImageKind::CE, "Missing")
+            .is_err()
+    );
 }

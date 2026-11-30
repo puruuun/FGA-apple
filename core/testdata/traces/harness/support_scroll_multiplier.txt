@@ -1,0 +1,11 @@
+0 swipe 18,500 0,45
+= scrollDown ok
+400000000 screenshot loaded
+440000000 click 933,130 x1
+560000000 sleep 1500000000
+2060000000 click 740,555 x1
+2180000000 screenshot loaded
+2220000000 screenshot loaded
+2260000000 screenshot loaded
+= refresh ok
+= end

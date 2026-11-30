@@ -1,0 +1,11 @@
+screen 1280 720
+server Kr
+frame skills 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 854 338 SkillTen
+fill 854 338 3 15 200
+fill 854 338 8 4 200
+step bounds
+step skills 0 normal

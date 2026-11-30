@@ -1,0 +1,88 @@
+screen 1280 720
+server Kr
+frame loaded 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+frame guest_only 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1132 290 Guest
+frame not_found 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 570 425 SupportNotFound
+frame dialog 60
+paste 22 17 SupportScreen
+paste 1112 205 SupportConfirmSetupButton
+frame refresh_shown 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+paste 913 126 SupportRefresh
+frame flat 128
+frame near_flat 128
+noise 0 0 1280 720 127 128 11
+frame button_covered 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+fill 1112 205 14 36 200
+fill 1112 420 14 36 200
+show guest_only at 3000
+show not_found at 6000
+show dialog at 9000
+show refresh_shown at 12000
+show flat at 15000
+show near_flat at 18000
+show button_covered at 21000
+step refreshAvailable
+step dialog
+step noSupports
+step someSupports
+step listLoaded
+step idle 3000
+step refreshAvailable
+step dialog
+step noSupports
+step someSupports
+step listLoaded
+step idle 3000
+step refreshAvailable
+step dialog
+step noSupports
+step someSupports
+step listLoaded
+step idle 3000
+step refreshAvailable
+step dialog
+step noSupports
+step someSupports
+step listLoaded
+step idle 3000
+step refreshAvailable
+step dialog
+step noSupports
+step someSupports
+step listLoaded
+step idle 3000
+step refreshAvailable
+step dialog
+step noSupports
+step someSupports
+step listLoaded
+step idle 3000
+step refreshAvailable
+step dialog
+step noSupports
+step someSupports
+step listLoaded
+step idle 3000
+step refreshAvailable
+step dialog
+step noSupports
+step someSupports
+step listLoaded
