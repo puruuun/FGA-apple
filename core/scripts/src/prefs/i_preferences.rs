@@ -2,7 +2,9 @@ use std::time::Duration;
 
 use automata::PlatformPrefs;
 
+use super::i_added_feature_tuning::FeatureTuning;
 use super::per_server_config_prefs::PerServerConfigPrefs;
+use super::support_preferences_common::SupportPreferencesCommon;
 use crate::enums::game_server_enum::GameServer;
 
 pub trait IPreferences {
@@ -29,4 +31,8 @@ pub trait IPreferences {
     fn platform_prefs(&self) -> &dyn PlatformPrefs;
 
     fn update_completed_runs(&self, runs: i32);
+
+    fn support(&self) -> SupportPreferencesCommon;
+
+    fn support_tuning(&self) -> FeatureTuning;
 }

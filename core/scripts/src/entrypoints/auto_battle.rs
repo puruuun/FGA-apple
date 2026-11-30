@@ -17,12 +17,18 @@ pub enum ExitReason {
     },
     UnsupportedSetting(UnsupportedSetting),
     TurnLimitRetreatStreak(i32),
+    SupportSelectionManual,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnsupportedSetting {
     CardCountStart,
     TurnLimitRetreat,
+    SupportAppendSkills,
+    SupportScore62,
+    SupportGrandScore16,
+    SupportNpLevel,
+    SupportNoblePhantasms,
 }
 
 impl UnsupportedSetting {
@@ -30,6 +36,11 @@ impl UnsupportedSetting {
         match self {
             UnsupportedSetting::CardCountStart => "command_start_mode",
             UnsupportedSetting::TurnLimitRetreat => "turn_limit_retreat_turns",
+            UnsupportedSetting::SupportAppendSkills => "support_append_skill_check",
+            UnsupportedSetting::SupportScore62 => "support_score_62_check",
+            UnsupportedSetting::SupportGrandScore16 => "support_grand_score_16_check",
+            UnsupportedSetting::SupportNpLevel => "support_np_level_check",
+            UnsupportedSetting::SupportNoblePhantasms => "support_pref_np_list",
         }
     }
 }
@@ -45,6 +56,31 @@ impl fmt::Display for UnsupportedSetting {
             UnsupportedSetting::TurnLimitRetreat => write!(
                 f,
                 "the turn-limit retreat (turn_limit_retreat_enabled with {} above 0 on Kr or Jp) is not supported; set the turns to 0 to keep withdrawing on a party wipe",
+                self.key()
+            ),
+            UnsupportedSetting::SupportAppendSkills => write!(
+                f,
+                "the append skill condition ({} with a preferred servant and support_append_skill_max_1..5) is not supported; turn it off",
+                self.key()
+            ),
+            UnsupportedSetting::SupportScore62 => write!(
+                f,
+                "the support score +62 condition ({}) is not supported; turn it off",
+                self.key()
+            ),
+            UnsupportedSetting::SupportGrandScore16 => write!(
+                f,
+                "the Grand score +16 condition ({}) is not supported on any server; turn it off",
+                self.key()
+            ),
+            UnsupportedSetting::SupportNpLevel => write!(
+                f,
+                "the support NP level condition ({} with support_np_min_level above 1) is not supported; turn it off",
+                self.key()
+            ),
+            UnsupportedSetting::SupportNoblePhantasms => write!(
+                f,
+                "the support Noble Phantasm image condition ({}) is not supported; clear the list",
                 self.key()
             ),
         }
@@ -73,6 +109,9 @@ impl fmt::Display for ExitReason {
             ExitReason::UnsupportedSetting(setting) => setting.fmt(f),
             ExitReason::TurnLimitRetreatStreak(count) => {
                 write!(f, "stopped after {count} retreats in a row")
+            }
+            ExitReason::SupportSelectionManual => {
+                f.write_str("support selection set to manual: pick the support yourself")
             }
         }
     }

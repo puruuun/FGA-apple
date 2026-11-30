@@ -50,6 +50,7 @@ pub mod modules {
     pub mod caster;
     pub mod command_hand;
     pub mod command_start_gate;
+    pub mod connection_retry;
     pub mod face_card_check_policy;
     pub mod face_card_grouping;
     pub mod face_card_priority;
@@ -59,8 +60,13 @@ pub mod modules {
     pub mod skill_level_flow;
     pub mod skill_spam;
     pub mod stage_tracker;
+    pub mod support_class_picker;
+    pub mod support_screen;
+    pub mod support_screen_refresher;
+    pub mod support_selection_loop;
     pub mod turn_limit_retreat;
     pub mod unsupported_settings;
 }
 pub mod script_error;
 pub mod script_log;
+pub mod support_selection;

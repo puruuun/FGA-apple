@@ -76,6 +76,12 @@ fn every_case_reads_the_battle_keys_like_the_original() {
             ("minSimilarity", Value::from(platform.min_similarity())),
             ("waitMultiplier", Value::from(platform.wait_multiplier())),
             ("swipeMultiplier", Value::from(platform.swipe_multiplier())),
+            ("mlbSimilarity", Value::from(prefs.support().mlb_similarity)),
+            (
+                "swipesPerUpdate",
+                Value::from(prefs.support().swipes_per_update),
+            ),
+            ("maxUpdates", Value::from(prefs.support().max_updates)),
         ];
         for (key, value) in actual {
             let wanted = &expected[key];
