@@ -1,0 +1,14 @@
+screen 1280 720
+server Kr
+perServer refill_resource_x ["Copper"]
+perServer selected_apple "Copper"
+perServer copperApple "3"
+frame flat 40
+fill 300 100 150 150 128
+frame nearflat 40
+noise 300 100 150 150 127 128 5
+show nearflat at 2000
+step refill
+step idle 2000
+step refill
+step refills

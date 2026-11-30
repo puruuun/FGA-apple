@@ -1,0 +1,2 @@
+0 screenshot stamina
+= error APRanOut

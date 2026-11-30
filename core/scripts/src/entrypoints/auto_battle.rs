@@ -34,6 +34,7 @@ pub enum ExitReason {
     TurnLimitRetreatStreak(i32),
     SupportSelectionManual,
     SupportSelectionPreferredNotSet,
+    APRanOut,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,6 +46,14 @@ pub enum UnsupportedSetting {
     SupportGrandScore16,
     SupportNpLevel,
     SupportNoblePhantasms,
+    RefillResources,
+    RefillSelectedApple,
+    ScreenshotDrops,
+    ScreenshotBond,
+    BoostItem,
+    BondTracking,
+    Materials,
+    LimitMaterials,
 }
 
 impl UnsupportedSetting {
@@ -57,6 +66,14 @@ impl UnsupportedSetting {
             UnsupportedSetting::SupportGrandScore16 => "support_grand_score_16_check",
             UnsupportedSetting::SupportNpLevel => "support_np_level_check",
             UnsupportedSetting::SupportNoblePhantasms => "support_pref_np_list",
+            UnsupportedSetting::RefillResources => "refill_resource_x",
+            UnsupportedSetting::RefillSelectedApple => "selected_apple",
+            UnsupportedSetting::ScreenshotDrops => "screenshot_drops",
+            UnsupportedSetting::ScreenshotBond => "screenshot_bond",
+            UnsupportedSetting::BoostItem => "selected_boost_item",
+            UnsupportedSetting::BondTracking => "bond_tracking_feature_enabled",
+            UnsupportedSetting::Materials => "battle_config_mat",
+            UnsupportedSetting::LimitMaterials => "should_limit_mats",
         }
     }
 }
@@ -99,6 +116,46 @@ impl fmt::Display for UnsupportedSetting {
                 "the support Noble Phantasm image condition ({}) is not supported; clear the list",
                 self.key()
             ),
+            UnsupportedSetting::RefillResources => write!(
+                f,
+                "AP refill resources ({}) other than copper apples alone are not supported; select only copper apples or none",
+                self.key()
+            ),
+            UnsupportedSetting::RefillSelectedApple => write!(
+                f,
+                "the selected apple ({}) must be copper while copper apples are used for AP refills",
+                self.key()
+            ),
+            UnsupportedSetting::ScreenshotDrops => write!(
+                f,
+                "screenshots of the drops ({}) are not supported; turn it off",
+                self.key()
+            ),
+            UnsupportedSetting::ScreenshotBond => write!(
+                f,
+                "screenshots of the bond screen ({}) are not supported; turn it off",
+                self.key()
+            ),
+            UnsupportedSetting::BoostItem => write!(
+                f,
+                "boost items ({}) are not supported; set it to disabled",
+                self.key()
+            ),
+            UnsupportedSetting::BondTracking => write!(
+                f,
+                "bond tracking ({} with bond_result_track or bond_result_stop_on_max on Kr or Jp) is not supported; turn bond_result_track and bond_result_stop_on_max off",
+                self.key()
+            ),
+            UnsupportedSetting::Materials => write!(
+                f,
+                "material tracking ({}) is not supported; clear the material list",
+                self.key()
+            ),
+            UnsupportedSetting::LimitMaterials => write!(
+                f,
+                "the material limit ({}) is not supported; turn it off",
+                self.key()
+            ),
         }
     }
 }
@@ -132,6 +189,7 @@ impl fmt::Display for ExitReason {
             ExitReason::SupportSelectionPreferredNotSet => {
                 f.write_str("preferred support selection has no servant or craft essence set")
             }
+            ExitReason::APRanOut => f.write_str("AP ran out"),
         }
     }
 }

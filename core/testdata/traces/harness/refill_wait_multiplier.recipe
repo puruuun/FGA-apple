@@ -1,0 +1,13 @@
+screen 1280 720
+server Kr
+pref wait_multiplier 150
+perServer refill_resource_x ["Copper"]
+perServer selected_apple "Copper"
+perServer copperApple "1"
+perServer wait_for_ap_regeneration true
+frame stamina 40
+noise 280 80 190 190 20 220 11
+paste 328 128 Stamina
+step refill
+step refill
+step refills

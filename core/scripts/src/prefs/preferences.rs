@@ -16,6 +16,8 @@ use crate::enums::game_server_enum::GameServer;
 const MASTER_SKILL_MENU_DELAY_DEFAULT_MS: i32 = 1500;
 const MASTER_SKILL_MENU_DELAY_MIN_MS: i32 = 300;
 const MASTER_SKILL_MENU_DELAY_MAX_MS: i32 = 3000;
+const MISSION_POPUP_CLEAR_MIN_SECONDS: i32 = 1;
+const MISSION_POPUP_CLEAR_MAX_SECONDS: i32 = 60;
 
 static PREF_TYPES: LazyLock<BTreeMap<String, PrefType>> = LazyLock::new(|| {
     let mut maker = PrefMaker::schema_only();
@@ -51,6 +53,16 @@ pub struct PrefsCore {
     pub support_max_updates: i32,
     pub mlb_similarity: i32,
     pub added_tuning_support_similarity: i32,
+    pub story_skip: bool,
+    pub stop_on_ce_get: bool,
+    pub stop_on_first_clear_rewards: bool,
+    pub boost_item_selection_mode: i32,
+    pub screenshot_drops: bool,
+    pub screenshot_bond: bool,
+    pub mission_popup_clear: bool,
+    pub mission_popup_clear_seconds: i32,
+    pub bond_tracking_feature_enabled: bool,
+    pub ignore_quest_item_usage: bool,
 }
 
 impl PrefsCore {
@@ -81,6 +93,16 @@ impl PrefsCore {
         let support_max_updates = maker.int("support_max_updates_x", 20);
         let mlb_similarity = maker.int("mlb_similarity", 70);
         let added_tuning_support_similarity = maker.int("added_tuning_support_similarity", 0);
+        let story_skip = maker.bool("story_skip", false);
+        let stop_on_ce_get = maker.bool("stop_on_ce_get", false);
+        let stop_on_first_clear_rewards = maker.bool("stop_on_first_clear_rewards", false);
+        let boost_item_selection_mode = maker.string_as_int("selected_boost_item", -1);
+        let screenshot_drops = maker.bool("screenshot_drops", false);
+        let screenshot_bond = maker.bool("screenshot_bond", false);
+        let mission_popup_clear = maker.bool("mission_popup_clear", false);
+        let mission_popup_clear_seconds = maker.int("mission_popup_clear_seconds", 10);
+        let bond_tracking_feature_enabled = maker.bool("bond_tracking_feature_enabled", true);
+        let ignore_quest_item_usage = maker.bool("ignore_teapot_storm_pod_usage", false);
         PrefsCore {
             debug_mode,
             min_similarity,
@@ -97,6 +119,16 @@ impl PrefsCore {
             support_max_updates,
             mlb_similarity,
             added_tuning_support_similarity,
+            story_skip,
+            stop_on_ce_get,
+            stop_on_first_clear_rewards,
+            boost_item_selection_mode,
+            screenshot_drops,
+            screenshot_bond,
+            mission_popup_clear,
+            mission_popup_clear_seconds,
+            bond_tracking_feature_enabled,
+            ignore_quest_item_usage,
         }
     }
 }
@@ -242,6 +274,52 @@ impl IPreferences for Preferences {
             swipes_per_update: self.prefs.support_swipes_per_update,
             max_updates: self.prefs.support_max_updates,
         }
+    }
+
+    fn story_skip(&self) -> bool {
+        self.prefs.story_skip
+    }
+
+    fn stop_on_ce_get(&self) -> bool {
+        self.prefs.stop_on_ce_get
+    }
+
+    fn stop_on_first_clear_rewards(&self) -> bool {
+        self.prefs.stop_on_first_clear_rewards
+    }
+
+    fn boost_item_selection_mode(&self) -> i32 {
+        self.prefs.boost_item_selection_mode
+    }
+
+    fn screenshot_drops(&self) -> bool {
+        self.prefs.screenshot_drops
+    }
+
+    fn screenshot_bond(&self) -> bool {
+        self.prefs.screenshot_bond
+    }
+
+    fn mission_popup_clear(&self) -> bool {
+        self.prefs.mission_popup_clear
+    }
+
+    fn mission_popup_clear_duration(&self) -> Duration {
+        Duration::from_secs(
+            u64::try_from(self.prefs.mission_popup_clear_seconds.clamp(
+                MISSION_POPUP_CLEAR_MIN_SECONDS,
+                MISSION_POPUP_CLEAR_MAX_SECONDS,
+            ))
+            .unwrap_or(0),
+        )
+    }
+
+    fn bond_tracking_feature_enabled(&self) -> bool {
+        self.prefs.bond_tracking_feature_enabled
+    }
+
+    fn ignore_quest_item_usage(&self) -> bool {
+        self.prefs.ignore_quest_item_usage
     }
 
     fn support_tuning(&self) -> FeatureTuning {
