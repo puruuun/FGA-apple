@@ -34,12 +34,12 @@ class GoldenPixelsTest {
 
     private fun sameJson(a: JsonElement, b: JsonElement, key: String? = null): Boolean = when {
         a is JsonObject && b is JsonObject ->
-            a.keys == b.keys && a.keys.all { sameJson(a.getValue(it), b.getValue(it), it) }
+            a.size == b.size && a.entries.zip(b.entries).all { (x, y) -> x.key == y.key && sameJson(x.value, y.value, x.key) }
         a is JsonArray && b is JsonArray ->
             a.size == b.size && a.indices.all { sameJson(a[it], b[it], key) }
         a is JsonPrimitive && b is JsonPrimitive && key == "score" -> {
-            val x = a.doubleOrNull
-            val y = b.doubleOrNull
+            val x = a.takeIf { !it.isString }?.doubleOrNull
+            val y = b.takeIf { !it.isString }?.doubleOrNull
             x != null && y != null && kotlin.math.abs(x - y) <= SCORE_TOLERANCE
         }
         else -> a == b
