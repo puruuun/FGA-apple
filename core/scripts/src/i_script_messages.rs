@@ -7,6 +7,7 @@ use crate::models::team_slot::TeamSlot;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScriptNotify {
+    GrandScoreNotSupported,
     SupportListUpdatingIn(Duration),
     WaitForAPRegen {
         minutes: i32,
@@ -28,6 +29,9 @@ pub struct FaceCardReading {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScriptLog {
+    GrandScoreIgnored {
+        server: String,
+    },
     MaxSkills {
         need_maxed_skills: Vec<bool>,
         is_skill_maxed: Vec<bool>,

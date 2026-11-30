@@ -1,7 +1,7 @@
 #![allow(clippy::panic, clippy::unwrap_used, clippy::expect_used)]
 
 use scripts::entrypoints::auto_battle::{ExitReason, UnsupportedSetting};
-use scripts::enums::game_server_enum::GameServers;
+use scripts::enums::game_server_enum::{GameServer, GameServers, Jp};
 use scripts::modules::unsupported_settings::{
     SupportedConfig, refuse_unsupported, refuse_unsupported_support,
 };
@@ -16,20 +16,26 @@ fn refused(setting: UnsupportedSetting) -> Result<(), ExitReason> {
     Err(ExitReason::UnsupportedSetting(setting))
 }
 
-fn check(json: &str) -> Result<(), ExitReason> {
+fn check_on(json: &str, server: GameServer) -> Result<(), ExitReason> {
     let config = config_of(json);
-    let direct = refuse_unsupported_support(&config.support);
+    let direct = refuse_unsupported_support(&config.support, server);
+    assert_eq!(
+        refuse_unsupported(&config, server),
+        direct,
+        "{server} {json}"
+    );
+    assert_eq!(
+        SupportedConfig::check(&config, server).map(|_| ()),
+        direct,
+        "{server} {json}"
+    );
+    direct
+}
+
+fn check(json: &str) -> Result<(), ExitReason> {
+    let direct = check_on(json, GameServer::Kr);
     for server in GameServers::VALUES {
-        assert_eq!(
-            refuse_unsupported(&config, server),
-            direct,
-            "{server} {json}"
-        );
-        assert_eq!(
-            SupportedConfig::check(&config, server).map(|_| ()),
-            direct,
-            "{server} {json}"
-        );
+        assert_eq!(check_on(json, server), direct, "{server} {json}");
     }
     direct
 }
@@ -85,10 +91,29 @@ fn score_62_is_refused_when_on() {
 }
 
 #[test]
-fn grand_score_16_is_refused_on_every_server() {
+fn grand_score_16_is_refused_only_on_the_servers_that_show_grand_scores() {
+    let json = r#"{"support_grand_score_16_check": true}"#;
+    let mut refused_on = Vec::new();
+    for server in GameServers::VALUES {
+        let result = check_on(json, server);
+        if matches!(server, GameServer::Jp(_)) {
+            assert_eq!(
+                result,
+                refused(UnsupportedSetting::SupportGrandScore16),
+                "{server}"
+            );
+            refused_on.push(server);
+        } else {
+            assert_eq!(result, Ok(()), "{server}");
+        }
+    }
+    assert_eq!(refused_on.len(), 2);
     assert_eq!(
-        check(r#"{"support_grand_score_16_check": true}"#),
-        refused(UnsupportedSetting::SupportGrandScore16)
+        check_on(
+            r#"{"support_grand_score_16_check": true, "support_mode": "First"}"#,
+            GameServer::Jp(Jp::Original)
+        ),
+        Ok(())
     );
     let message =
         ExitReason::UnsupportedSetting(UnsupportedSetting::SupportGrandScore16).to_string();
@@ -96,7 +121,7 @@ fn grand_score_16_is_refused_on_every_server() {
         message.contains("support_grand_score_16_check"),
         "{message}"
     );
-    assert!(message.contains("any server"), "{message}");
+    assert!(message.contains("Jp"), "{message}");
 }
 
 #[test]
@@ -150,6 +175,12 @@ fn the_settings_are_accepted_when_preferred_selection_cannot_run() {
 
 #[test]
 fn each_refused_setting_names_its_key() {
+    let grand = check_on(
+        r#"{"support_grand_score_16_check": true}"#,
+        GameServer::Jp(Jp::Original),
+    )
+    .unwrap_err();
+    assert!(grand.to_string().contains("support_grand_score_16_check"));
     for (json, key) in [
         (
             format!(
@@ -160,10 +191,6 @@ fn each_refused_setting_names_its_key() {
         (
             r#"{"support_score_62_check": true}"#.to_string(),
             "support_score_62_check",
-        ),
-        (
-            r#"{"support_grand_score_16_check": true}"#.to_string(),
-            "support_grand_score_16_check",
         ),
         (
             r#"{"support_np_level_check": true}"#.to_string(),
