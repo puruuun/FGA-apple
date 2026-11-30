@@ -1,0 +1,12 @@
+0 screenshot below
+= refill ok
+= idle 2000 ok
+2040000000 screenshot above
+2080000000 click 1015,520 x1
+2200000000 click 375,490 x1
+2320000000 sleep 1000000000
+3320000000 click 825,560 x1
+3440000000 sleep 3000000000
+= refill ok
+= refills 1
+= end

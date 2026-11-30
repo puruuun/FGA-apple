@@ -8,6 +8,9 @@ use crate::models::team_slot::TeamSlot;
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScriptNotify {
     SupportListUpdatingIn(Duration),
+    WaitForAPRegen {
+        minutes: i32,
+    },
     FailedToDetermineCards {
         cards: Vec<Face>,
         unknown_card_types: bool,

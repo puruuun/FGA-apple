@@ -1,0 +1,7 @@
+0 screenshot flat
+= refill ok
+= idle 2000 ok
+2040000000 screenshot nearflat
+= refill ok
+= refills 0
+= end
