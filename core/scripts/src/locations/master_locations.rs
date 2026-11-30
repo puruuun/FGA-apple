@@ -1,8 +1,8 @@
 use std::sync::{Mutex, OnceLock};
 
-use automata::{Location, Match, Region};
+use automata::{AutomataResult, Location, Match, Region};
 
-use super::location_error::LocationResult;
+use super::location_error::{LocationError, LocationResult};
 use super::script_area_transforms::{
     IScriptAreaTransforms, Transforms, delegate_script_area_transforms,
 };
@@ -11,6 +11,10 @@ use crate::script_log::ScriptLog;
 
 pub trait BattleMenuFinder: Send + Sync {
     fn find_battle_menu(&self, search: Region) -> Option<Match>;
+
+    fn try_find_battle_menu(&self, search: Region) -> AutomataResult<Option<Match>> {
+        Ok(self.find_battle_menu(search))
+    }
 }
 
 pub struct MasterLocations {
@@ -72,7 +76,8 @@ impl MasterLocations {
         }
         let found = self
             .finder
-            .find_battle_menu(self.battle_menu_search_region()?)
+            .try_find_battle_menu(self.battle_menu_search_region()?)
+            .map_err(LocationError::Automata)?
             .map(|found| Location::new(found.region.center().x, 0));
         let offset = match found {
             Some(offset) => offset,

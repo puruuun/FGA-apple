@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use serde_json::{Map, Number, Value};
 
 use super::battle_config::BattleConfig;
@@ -30,8 +32,14 @@ pub struct BattleConfigFile;
 
 impl BattleConfigFile {
     pub fn decode(text: &str) -> Result<PrefStore, PrefsError> {
+        BattleConfigFile::decode_with(text, BattleConfig::pref_types())
+    }
+
+    pub fn decode_with(
+        text: &str,
+        schema: &BTreeMap<String, PrefType>,
+    ) -> Result<PrefStore, PrefsError> {
         let root = parse_object(text)?;
-        let schema = BattleConfig::pref_types();
         let mut decoded: Vec<(&str, Decoded)> = Vec::new();
 
         for (key, element) in &root {

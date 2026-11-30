@@ -1,7 +1,14 @@
 #![forbid(unsafe_code)]
 
+pub mod entrypoints {
+    pub mod auto_battle;
+}
 pub mod enums;
 pub mod fgo_game_area_manager;
+pub mod i_image_loader;
+pub mod i_script_messages;
+pub mod image_loader;
+pub mod images;
 pub mod kotlin;
 pub mod locations {
     pub mod attack_screen_locations;
@@ -30,6 +37,16 @@ pub mod locations {
 pub mod models;
 pub mod prefs;
 pub mod modules {
+    pub mod apply_brave_chains;
+    pub mod battle_execution;
+    pub mod command_start_gate;
+    pub mod face_card_check_policy;
+    pub mod face_card_grouping;
+    pub mod face_card_priority;
+    pub mod shuffle_checker;
     pub mod skill_level_flow;
+    pub mod turn_limit_retreat;
+    pub mod unsupported_settings;
 }
+pub mod script_error;
 pub mod script_log;

@@ -1,4 +1,1 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum ScriptLog {
-    DefaultMasterOffset,
-}
+pub use crate::i_script_messages::ScriptLog;
