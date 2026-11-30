@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use automata::{
-    AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
+    AutomataApi, AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
     HighlightColor, Location, Match, OcrService, OcrText, Pattern, PlatformImpl, PlatformPrefs,
     RealClicker, RealHighlighter, RealImageMatcher, RealScale, RealTransformer, RealWaiter, Region,
     Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size, Sleep,
@@ -37,9 +37,16 @@ use scripts::locations::servant_level_locations::ServantLevelLocations;
 use scripts::locations::support_screen_locations::SupportScreenLocations;
 use scripts::models::battle::battle_state::BattleState;
 use scripts::models::command_card::Face;
+use scripts::models::field_slot::FieldSlot;
+use scripts::models::order_change_member::{Starting, Sub};
 use scripts::models::skill::Master;
+use scripts::models::team_slot::TeamSlot;
 use scripts::modules::auto_choose_target::AutoChooseTarget;
+use scripts::modules::card_parser::CardParser;
 use scripts::modules::card_swap_icon::CardSwapIcon;
+use scripts::modules::servant_tracker::ServantTracker;
+use scripts::modules::stage_tracker::StageTracker;
+use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::i_preferences::IPreferences;
 use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
@@ -69,7 +76,8 @@ pub struct Recipe {
     frames: Vec<(String, Vec<String>)>,
     rules: Vec<Rule>,
     pub steps: Vec<String>,
-    prefs: Vec<(String, i64)>,
+    prefs: Vec<(String, serde_json::Value)>,
+    config: Vec<(String, serde_json::Value)>,
 }
 
 impl Recipe {
@@ -78,6 +86,7 @@ impl Recipe {
         let mut rules = Vec::new();
         let mut steps = Vec::new();
         let mut prefs = Vec::new();
+        let mut config = Vec::new();
         for raw in text.lines() {
             let line = raw.trim();
             if line.is_empty() {
@@ -90,7 +99,17 @@ impl Recipe {
                     assert_eq!(words[2].parse::<usize>().unwrap(), SCREEN_HEIGHT);
                 }
                 "server" => assert_eq!(words[1], "Kr"),
-                "pref" => prefs.push((words[1].to_string(), words[2].parse().unwrap())),
+                "pref" => prefs.push((
+                    words[1].to_string(),
+                    serde_json::from_str(words[2]).unwrap(),
+                )),
+                "config" => config.push((
+                    words[1].to_string(),
+                    serde_json::from_str(
+                        line.split_once(' ').unwrap().1.split_once(' ').unwrap().1,
+                    )
+                    .unwrap(),
+                )),
                 "frame" => frames.push((words[1].to_string(), vec![line.to_string()])),
                 "fill" | "noise" | "paste" => frames.last_mut().unwrap().1.push(line.to_string()),
                 "show" => rules.push(match words[2] {
@@ -115,6 +134,7 @@ impl Recipe {
             rules,
             steps,
             prefs,
+            config,
         }
     }
 
@@ -122,11 +142,23 @@ impl Recipe {
         self.frames.iter().map(|(name, _)| name.clone()).collect()
     }
 
+    pub fn battle_config(&self) -> BattleConfig {
+        let json: serde_json::Map<String, serde_json::Value> = self
+            .config
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        BattleConfig::from_store(
+            "",
+            &BattleConfigFile::decode(&serde_json::Value::Object(json).to_string()).unwrap(),
+        )
+    }
+
     fn preferences(&self) -> Preferences {
         let json: serde_json::Map<String, serde_json::Value> = self
             .prefs
             .iter()
-            .map(|(k, v)| (k.clone(), serde_json::Value::from(*v)))
+            .map(|(k, v)| (k.clone(), v.clone()))
             .collect();
         let store = BattleConfigFile::decode_with(
             &serde_json::Value::Object(json).to_string(),
@@ -288,6 +320,10 @@ impl Host {
 
     pub fn push(&self, line: String) {
         self.trace.borrow_mut().push(line);
+    }
+
+    pub fn idle(&self, nanos: u64) {
+        self.now.set(self.now.get() + nanos);
     }
 
     pub fn trace(&self) -> Vec<String> {
@@ -487,8 +523,31 @@ impl IScriptMessages for Messages<'_> {
     }
 
     fn log(&self, item: ScriptLog) {
-        self.host
-            .record(&format!("log {}", variant_name(format!("{item:?}"))));
+        let detail = match &item {
+            ScriptLog::FaceCardReadings { readings, .. } => readings
+                .iter()
+                .map(|reading| {
+                    format!(
+                        " {}/{}/{}",
+                        face_text(reading.card),
+                        reading
+                            .tag_score
+                            .map_or("-".to_string(), |score| format!("{score:?}")),
+                        reading
+                            .face_scores
+                            .iter()
+                            .map(|(team, score)| format!("{}={score:?}", team_text(*team)))
+                            .collect::<Vec<_>>()
+                            .join(",")
+                    )
+                })
+                .collect::<String>(),
+            _ => String::new(),
+        };
+        self.host.record(&format!(
+            "log {}{detail}",
+            variant_name(format!("{item:?}"))
+        ));
     }
 }
 
@@ -579,7 +638,91 @@ fn master(name: &str) -> Master {
     }
 }
 
-fn run_step(r: &mut Run<'_, '_>, step: &str) -> Result<String, String> {
+pub const TRACKER_STEPS: [&str; 5] = [
+    "beginTurn",
+    "orderChanged",
+    "melusine",
+    "groupFaces",
+    "parse",
+];
+
+fn face_text(face: Face) -> String {
+    ["A", "B", "C", "D", "E"][Face::LIST.iter().position(|f| *f == face).unwrap()].to_string()
+}
+
+fn team_text(team: TeamSlot) -> &'static str {
+    match team {
+        TeamSlot::A => "A",
+        TeamSlot::B => "B",
+        TeamSlot::C => "C",
+        TeamSlot::D => "D",
+        TeamSlot::E => "E",
+        TeamSlot::F => "F",
+        TeamSlot::Unknown => "U",
+    }
+}
+
+fn field_text(field: FieldSlot) -> &'static str {
+    match field {
+        FieldSlot::A => "A",
+        FieldSlot::B => "B",
+        FieldSlot::C => "C",
+    }
+}
+
+fn field_of(name: &str) -> FieldSlot {
+    FieldSlot::LIST["ABC".find(name).unwrap()]
+}
+
+fn deployed_text(tracker: &ServantTracker<VisionPattern>) -> String {
+    let text: Vec<String> = tracker
+        .deployed()
+        .iter()
+        .map(|(field, team)| format!("{}:{}", field_text(field), team_text(*team)))
+        .collect();
+    if text.is_empty() {
+        "-".to_string()
+    } else {
+        text.join(" ")
+    }
+}
+
+fn type_text(t: scripts::enums::card_type_enum::CardTypeEnum) -> &'static str {
+    use scripts::enums::card_type_enum::CardTypeEnum::*;
+    match t {
+        Buster => "Buster",
+        Arts => "Arts",
+        Quick => "Quick",
+        Unknown => "Unknown",
+    }
+}
+
+fn affinity_text(a: scripts::enums::card_affinity_enum::CardAffinityEnum) -> &'static str {
+    use scripts::enums::card_affinity_enum::CardAffinityEnum::*;
+    match a {
+        Weak => "Weak",
+        Normal => "Normal",
+        Resist => "Resist",
+    }
+}
+
+pub struct Modules {
+    pub tracker: Option<ServantTracker<VisionPattern>>,
+    pub config: BattleConfig,
+}
+
+fn tracker<'m>(
+    r: &Run<'_, '_>,
+    modules: &'m mut Modules,
+) -> Result<&'m mut ServantTracker<VisionPattern>, String> {
+    if modules.tracker.is_none() {
+        modules.tracker =
+            Some(ServantTracker::new(r.fgo, &modules.config).map_err(|e| e.to_string())?);
+    }
+    Ok(modules.tracker.as_mut().unwrap())
+}
+
+fn run_step(r: &mut Run<'_, '_>, modules: &mut Modules, step: &str) -> Result<String, String> {
     let w: Vec<&str> = step.split(' ').collect();
     let err = |e: &dyn std::fmt::Display| e.to_string();
     let master_locations = &r.fgo.locations.battle.master;
@@ -618,6 +761,94 @@ fn run_step(r: &mut Run<'_, '_>, step: &str) -> Result<String, String> {
                 .map_err(|e| err(&e))?;
             format!("{},{}", l.x, l.y)
         }
+        "idle" => {
+            r.host.idle(w[1].parse::<u64>().unwrap() * 1_000_000);
+            "ok".to_string()
+        }
+        "beginTurn" => {
+            let t = tracker(r, modules)?;
+            t.begin_turn(r.fgo).map_err(|e| err(&e))?;
+            deployed_text(t)
+        }
+        "orderChanged" => {
+            let starting = match w[1] {
+                "A" => Starting::A,
+                "B" => Starting::B,
+                _ => Starting::C,
+            };
+            let sub = match w[2] {
+                "A" => Sub::A,
+                "B" => Sub::B,
+                _ => Sub::C,
+            };
+            let t = tracker(r, modules)?;
+            t.order_changed(r.fgo, starting, sub).map_err(|e| err(&e))?;
+            deployed_text(t)
+        }
+        "melusine" => {
+            let t = tracker(r, modules)?;
+            t.melusine_changed_ascension(r.fgo, field_of(w[1]))
+                .map_err(|e| err(&e))?;
+            deployed_text(t)
+        }
+        "groupFaces" => {
+            let t = tracker(r, modules)?;
+            let groups = t
+                .face_cards_grouped_by_servant(r.fgo)
+                .map_err(|e| err(&e))?;
+            let text: Vec<String> = groups
+                .iter()
+                .map(|(team, faces)| {
+                    format!(
+                        "{}:{}",
+                        team_text(*team),
+                        faces.iter().map(|f| face_text(*f)).collect::<String>()
+                    )
+                })
+                .collect();
+            if text.is_empty() {
+                "-".to_string()
+            } else {
+                text.join(" ")
+            }
+        }
+        "parse" => {
+            tracker(r, modules)?;
+            let t = modules.tracker.as_ref().unwrap();
+            let cards = CardParser::new(CardSwapIcon::new())
+                .parse(r.fgo, t, &modules.config)
+                .map_err(|e| err(&e))?;
+            cards
+                .iter()
+                .map(|c| {
+                    [
+                        face_text(c.card),
+                        type_text(c.r#type).to_string(),
+                        affinity_text(c.affinity).to_string(),
+                        team_text(c.servant).to_string(),
+                        c.field_slot.map_or("-", field_text).to_string(),
+                        c.is_stunned.to_string(),
+                        c.swapped_from.map_or("-", type_text).to_string(),
+                    ]
+                    .join(":")
+                })
+                .collect::<Vec<_>>()
+                .join(" ")
+        }
+        "checkStage" => {
+            StageTracker::new()
+                .check_current_stage(r.fgo, r.state)
+                .map_err(|e| err(&e))?;
+            r.state.stage().to_string()
+        }
+        "checkStageSnap" => {
+            let fgo = r.fgo;
+            let state = &mut *r.state;
+            fgo.api
+                .use_same_snap_in(|| StageTracker::new().check_current_stage(fgo, state))
+                .map_err(|e| err(&e))?;
+            r.state.stage().to_string()
+        }
         other => panic!("step {other}"),
     })
 }
@@ -626,9 +857,23 @@ pub fn run(recipe_text: &str) -> Vec<String> {
     let host = Host::new(recipe_text);
     with_harness(&host, |mut r| {
         let steps = r.host.recipe.steps.clone();
+        let mut modules = Modules {
+            tracker: None,
+            config: r.host.recipe.battle_config(),
+        };
         let mut ending = "= end".to_string();
+        if steps
+            .iter()
+            .any(|step| TRACKER_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
+            && let Err(error) = tracker(&r, &mut modules)
+        {
+            ending = format!("= error {error}");
+        }
         for step in steps {
-            match run_step(&mut r, &step) {
+            if ending != "= end" {
+                break;
+            }
+            match run_step(&mut r, &mut modules, &step) {
                 Ok(value) => r.host.push(format!("= {step} {value}")),
                 Err(error) => {
                     ending = format!("= error {error}");
@@ -653,7 +898,7 @@ pub fn frame_hashes(recipe_text: &str) -> Vec<String> {
                 hash ^= u64::from(*byte);
                 hash = hash.wrapping_mul(0x0100_0000_01b3);
             }
-            format!("{name} {hash:x}")
+            format!("{name} {hash:016x}")
         })
         .collect()
 }
@@ -787,6 +1032,202 @@ fn result_line(line: &str) -> Option<(&str, &str)> {
     line.strip_prefix("= ")?.rsplit_once(' ')
 }
 
+const READINGS: &str = " log FaceCardReadings";
+
+type Reading = (String, Option<f64>, Vec<(String, f64)>);
+
+fn readings(line: &str) -> Option<(&str, Vec<Reading>)> {
+    let (at, rest) = line.split_once(READINGS)?;
+    let mut parsed = Vec::new();
+    for item in rest.split(' ').filter(|item| !item.is_empty()) {
+        let mut parts = item.splitn(3, '/');
+        let card = parts.next()?.to_string();
+        let tag = match parts.next()? {
+            "-" => None,
+            score => Some(score.parse::<f64>().ok()?),
+        };
+        let mut scores = Vec::new();
+        for entry in parts.next()?.split(',').filter(|entry| !entry.is_empty()) {
+            let (team, score) = entry.split_once('=')?;
+            scores.push((team.to_string(), score.parse::<f64>().ok()?));
+        }
+        parsed.push((card, tag, scores));
+    }
+    Some((at, parsed))
+}
+
+fn readings_close(expected: &str, actual: &str) -> bool {
+    let (Some((at_e, e)), Some((at_a, a))) = (readings(expected), readings(actual)) else {
+        return false;
+    };
+    let close = |x: f64, y: f64| (x - y).abs() <= SCORE_TOLERANCE;
+    at_e == at_a
+        && e.len() == a.len()
+        && e.iter().zip(&a).all(|((ce, te, se), (ca, ta, sa))| {
+            ce == ca
+                && match (te, ta) {
+                    (None, None) => true,
+                    (Some(x), Some(y)) => close(*x, *y),
+                    _ => false,
+                }
+                && se.len() == sa.len()
+                && se
+                    .iter()
+                    .zip(sa)
+                    .all(|((te, xe), (ta, xa))| te == ta && close(*xe, *xa))
+        })
+}
+
+fn step_readings(lines: &[String], index: usize) -> Option<Vec<Reading>> {
+    lines[..index]
+        .iter()
+        .rev()
+        .take_while(|line| !line.starts_with("= "))
+        .find_map(|line| readings(line).map(|(_, parsed)| parsed))
+}
+
+fn owners(value: &str) -> Option<HashMap<char, String>> {
+    let mut owners = HashMap::new();
+    if value == "-" {
+        return Some(owners);
+    }
+    for group in value.split(' ') {
+        let (team, faces) = group.split_once(':')?;
+        for face in faces.chars() {
+            if owners.insert(face, team.to_string()).is_some() {
+                return None;
+            }
+        }
+    }
+    Some(owners)
+}
+
+fn face_scores(readings: &[Reading], card: char) -> Option<&[(String, f64)]> {
+    readings
+        .iter()
+        .find(|(c, _, _)| c.chars().eq([card]))
+        .map(|(_, _, scores)| scores.as_slice())
+}
+
+fn face_tie(
+    expected: &[String],
+    actual: &[String],
+    index: usize,
+    value_e: &str,
+    value_a: &str,
+) -> bool {
+    let (Some(kotlin), Some(rust), Some(owners_k), Some(owners_r)) = (
+        step_readings(expected, index),
+        step_readings(actual, index),
+        owners(value_e),
+        owners(value_a),
+    ) else {
+        return false;
+    };
+    let empty = |value: &str| -> Vec<String> {
+        value
+            .split(' ')
+            .filter(|group| group.ends_with(':'))
+            .map(str::to_string)
+            .collect()
+    };
+    if empty(value_e) != empty(value_a) {
+        return false;
+    }
+    let mut cards: Vec<char> = owners_k.keys().chain(owners_r.keys()).copied().collect();
+    cards.sort_unstable();
+    cards.dedup();
+    let mut differing: Vec<char> = Vec::new();
+    for card in cards {
+        let (Some(owner_k), Some(owner_r)) = (owners_k.get(&card), owners_r.get(&card)) else {
+            return false;
+        };
+        if owner_k == owner_r {
+            continue;
+        }
+        differing.push(card);
+        for (side, own) in [(&kotlin, owner_k), (&rust, owner_r)] {
+            let Some(scores) = face_scores(side, card) else {
+                return false;
+            };
+            let score_of = |team: &String| {
+                scores
+                    .iter()
+                    .find(|(t, _)| t == team)
+                    .map(|(_, score)| *score)
+            };
+            let (Some(s_own), Some(s_k), Some(s_r)) =
+                (score_of(own), score_of(owner_k), score_of(owner_r))
+            else {
+                return false;
+            };
+            if scores.iter().any(|(_, score)| *score > s_own) {
+                return false;
+            }
+            if (s_k - s_r).abs() > TIE_BAND {
+                return false;
+            }
+        }
+    }
+    let groups_k = groups(value_e);
+    let groups_r = groups(value_a);
+    !differing.is_empty()
+        && kept(&groups_k, &differing) == kept(&groups_r, &differing)
+        && same_order_inside_groups(&groups_k, &groups_r)
+}
+
+fn groups(value: &str) -> Vec<(String, Vec<char>)> {
+    if value == "-" {
+        return Vec::new();
+    }
+    value
+        .split(' ')
+        .filter_map(|group| group.split_once(':'))
+        .map(|(team, faces)| (team.to_string(), faces.chars().collect()))
+        .collect()
+}
+
+fn kept(groups: &[(String, Vec<char>)], differing: &[char]) -> Vec<String> {
+    groups
+        .iter()
+        .map(|(team, faces)| {
+            let rest: String = faces.iter().filter(|f| !differing.contains(f)).collect();
+            if !faces.is_empty() && rest.is_empty() {
+                "*".to_string()
+            } else {
+                format!("{team}:{rest}")
+            }
+        })
+        .collect()
+}
+
+fn same_order_inside_groups(kotlin: &[(String, Vec<char>)], rust: &[(String, Vec<char>)]) -> bool {
+    let place = |groups: &[(String, Vec<char>)], card: char| {
+        groups
+            .iter()
+            .enumerate()
+            .find_map(|(g, (_, faces))| faces.iter().position(|f| *f == card).map(|i| (g, i)))
+    };
+    let cards: Vec<char> = kotlin.iter().flat_map(|(_, faces)| faces.clone()).collect();
+    cards.iter().all(|x| {
+        cards.iter().all(|y| {
+            match (
+                place(kotlin, *x),
+                place(kotlin, *y),
+                place(rust, *x),
+                place(rust, *y),
+            ) {
+                (Some((gkx, ikx)), Some((gky, iky)), Some((grx, irx)), Some((gry, iry)))
+                    if gkx == gky && grx == gry =>
+                {
+                    (ikx < iky) == (irx < iry)
+                }
+                _ => true,
+            }
+        })
+    })
+}
+
 pub fn compare(
     expected: &[String],
     actual: &[String],
@@ -817,6 +1258,26 @@ pub fn compare(
             && fe == fa
             && (ve - va).abs() <= SCORE_TOLERANCE
         {
+            continue;
+        }
+        if readings_close(e, a) {
+            continue;
+        }
+        if let (Some(value_e), Some(value_a)) = (
+            e.strip_prefix("= groupFaces "),
+            a.strip_prefix("= groupFaces "),
+        ) && face_tie(expected, actual, index, value_e, value_a)
+        {
+            result.ties.push(format!(
+                "face tie line {}: kotlin {e:?} [{}] rust {a:?} [{}]",
+                index + 1,
+                step_readings(expected, index)
+                    .and_then(|r| r.first().map(|(_, _, s)| format!("{s:?}")))
+                    .unwrap_or_default(),
+                step_readings(actual, index)
+                    .and_then(|r| r.first().map(|(_, _, s)| format!("{s:?}")))
+                    .unwrap_or_default()
+            ));
             continue;
         }
         let lookup = |list: &Candidates| {
@@ -890,12 +1351,12 @@ pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -
             )
             .ok()?;
             let words: Vec<&str> = step.split(' ').collect();
-            match words[0] {
-                "locateMaster" => {
-                    let l = master.locate_master(master_of(words[1])).ok()?;
+            match words.as_slice() {
+                ["locateMaster", skill] => {
+                    let l = master.locate_master(master_of(skill)?).ok()?;
                     Some(format!("{},{}", l.x, l.y))
                 }
-                "stageCountRegion" => {
+                ["stageCountRegion"] => {
                     let region = master.stage_count_region().ok()?;
                     Some(format!(
                         "{},{},{},{}",
@@ -905,7 +1366,7 @@ pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -
                         region.height()
                     ))
                 }
-                "masterSkillOpenClick" => {
+                ["masterSkillOpenClick"] => {
                     let l = master.master_skill_open_click().ok()?;
                     Some(format!("{},{}", l.x, l.y))
                 }
@@ -915,8 +1376,13 @@ pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -
     }
 }
 
-fn master_of(name: &str) -> Master {
-    master(name)
+fn master_of(name: &str) -> Option<Master> {
+    match name {
+        "A" => Some(Master::A),
+        "B" => Some(Master::B),
+        "C" => Some(Master::C),
+        _ => None,
+    }
 }
 
 pub fn no_derivation(_step: &str, _candidate: &Candidate) -> Option<String> {

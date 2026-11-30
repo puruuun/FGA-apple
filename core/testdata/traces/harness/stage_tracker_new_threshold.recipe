@@ -1,0 +1,19 @@
+screen 1280 720
+server Kr
+pref stage_counter_new true
+frame wave1 40
+fill 812 12 4 27 0
+fill 816 12 4 27 255
+fill 820 12 4 27 160
+fill 824 12 5 27 180
+frame wave1b 40
+fill 812 12 4 27 0
+fill 816 12 4 27 255
+fill 820 12 4 27 140
+fill 824 12 5 27 200
+show wave1b at 1000
+step checkStage
+step checkStage
+step idle 1000
+step checkStage
+step checkStageSnap

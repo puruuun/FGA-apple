@@ -1,0 +1,41 @@
+screen 1280 720
+server Kr
+frame turn1 25
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 101
+noise 85 593 15 15 0 255 1010
+noise 173 593 15 15 0 255 1011
+noise 261 593 15 15 0 255 1012
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 102
+noise 403 593 15 15 0 255 1020
+noise 491 593 15 15 0 255 1021
+noise 579 593 15 15 0 255 1022
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 103
+noise 720 593 15 15 0 255 1030
+noise 808 593 15 15 0 255 1031
+noise 896 593 15 15 0 255 1032
+paste 833 384 ServantCheckSupport
+frame turn2 25
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 101
+noise 85 593 15 15 0 255 1010
+noise 173 593 15 15 0 255 1011
+noise 261 593 15 15 0 255 1012
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 102
+noise 403 593 15 15 0 255 1020
+noise 491 593 15 15 0 255 1021
+noise 579 593 15 15 0 255 1022
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 104
+noise 720 593 15 15 0 255 1040
+noise 808 593 15 15 0 255 1041
+noise 896 593 15 15 0 255 1042
+paste 833 384 ServantCheckSupport
+show turn2 at 1000
+step beginTurn
+step idle 1000
+step beginTurn
+step beginTurn

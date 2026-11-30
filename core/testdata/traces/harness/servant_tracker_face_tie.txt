@@ -1,0 +1,49 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 log ServantEnteredSlot
+40000000 screenshot battle
+80000000 click 162,405 x1
+200000000 click 310,55 x1
+320000000 sleep 250000000
+570000000 screenshot dialog_a
+610000000 click 1130,470 x1
+730000000 sleep 250000000
+980000000 screenshot battle
+1020000000 log ServantEnteredSlot
+1020000000 screenshot battle
+1060000000 click 480,405 x1
+1180000000 click 310,55 x1
+1300000000 sleep 250000000
+1550000000 screenshot dialog_b
+1590000000 click 1130,470 x1
+1710000000 sleep 250000000
+1960000000 screenshot battle
+2000000000 log ServantEnteredSlot
+2000000000 screenshot battle
+2040000000 click 797,405 x1
+2160000000 click 310,55 x1
+2280000000 sleep 250000000
+2530000000 screenshot dialog_c
+2570000000 click 1130,470 x1
+2690000000 sleep 250000000
+= beginTurn A:A B:B C:C
+= idle 10000 ok
+12940000000 screenshot cards
+12980000000 screenshot cards
+13020000000 screenshot cards
+13060000000 screenshot cards
+13100000000 screenshot cards
+13140000000 screenshot cards
+13180000000 screenshot cards
+13220000000 screenshot cards
+13260000000 screenshot cards
+13300000000 screenshot cards
+13340000000 screenshot cards
+13380000000 screenshot cards
+13420000000 screenshot cards
+13460000000 screenshot cards
+13500000000 screenshot cards
+13540000000 log FaceCardReadings A/-/A=0.9999998211860657,B=1.0,C=0.0 B/-/A=0.9999998211860657,B=1.0,C=0.0 C/-/A=0.9999998211860657,B=1.0,C=0.0 D/-/A=0.9999998211860657,B=1.0,C=0.0 E/-/A=0.9999998211860657,B=1.0,C=0.0
+13540000000 log CardsBelongToServant
+= groupFaces B:ABCDE
+= end

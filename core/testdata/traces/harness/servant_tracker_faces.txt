@@ -1,0 +1,133 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 log ServantEnteredSlot
+40000000 screenshot battle
+80000000 click 162,405 x1
+200000000 click 310,55 x1
+320000000 sleep 250000000
+570000000 screenshot dialog_a
+610000000 click 1130,470 x1
+730000000 sleep 250000000
+980000000 screenshot battle
+1020000000 log ServantEnteredSlot
+1020000000 screenshot battle
+1060000000 click 480,405 x1
+1180000000 click 310,55 x1
+1300000000 sleep 250000000
+1550000000 screenshot dialog_b
+1590000000 click 1130,470 x1
+1710000000 sleep 250000000
+1960000000 screenshot battle
+2000000000 log ServantEnteredSlot
+2000000000 screenshot battle
+2040000000 click 797,405 x1
+2160000000 click 310,55 x1
+2280000000 sleep 250000000
+2530000000 screenshot dialog_c
+2570000000 click 1130,470 x1
+2690000000 sleep 250000000
+2940000000 log SupportFaceDecision
+= beginTurn A:A B:B C:C
+2940000000 screenshot battle
+2980000000 screenshot battle
+3020000000 screenshot battle
+3060000000 screenshot battle
+3100000000 screenshot battle
+3140000000 screenshot battle
+3180000000 screenshot battle
+3220000000 screenshot battle
+3260000000 screenshot battle
+= beginTurn A:A B:B C:C
+= idle 10000 ok
+13300000000 screenshot cards
+13340000000 screenshot cards
+13380000000 screenshot cards
+13420000000 screenshot cards
+13460000000 screenshot cards
+13500000000 screenshot cards
+13540000000 screenshot cards
+13580000000 screenshot cards
+13620000000 screenshot cards
+13660000000 screenshot cards
+13700000000 screenshot cards
+13740000000 screenshot cards
+13780000000 screenshot cards
+13820000000 screenshot cards
+13860000000 screenshot cards
+13900000000 screenshot cards
+13940000000 screenshot cards
+13980000000 log FaceCardReadings A/-/A=0.9999998807907104,B=0.0,C=0.0 B/0.33905693888664246/A=0.9999998807907104,B=0.0,C=0.0 C/-/A=0.0,B=1.0,C=0.0 D/0.3284359276294708/A=0.0,B=0.0,C=1.0 E/1.0/
+13980000000 log CardsBelongToServant
+13980000000 log CardsBelongToServant
+13980000000 log CardsBelongToServant
+= groupFaces C:ED A:AB B:C
+13980000000 screenshot cards
+14020000000 screenshot cards
+14060000000 screenshot cards
+14100000000 screenshot cards
+14140000000 screenshot cards
+14180000000 screenshot cards
+14220000000 screenshot cards
+14260000000 screenshot cards
+14300000000 screenshot cards
+14340000000 screenshot cards
+14380000000 screenshot cards
+14420000000 screenshot cards
+14460000000 screenshot cards
+14500000000 screenshot cards
+14540000000 screenshot cards
+14580000000 screenshot cards
+14620000000 screenshot cards
+14660000000 log FaceCardReadings A/-/A=0.9999998807907104,B=0.0,C=0.0 B/0.33905693888664246/A=0.9999998807907104,B=0.0,C=0.0 C/-/A=0.0,B=1.0,C=0.0 D/0.3284359276294708/A=0.0,B=0.0,C=1.0 E/1.0/
+14660000000 log CardsBelongToServant
+14660000000 log CardsBelongToServant
+14660000000 log CardsBelongToServant
+14660000000 screenshot cards
+14700000000 screenshot cards
+14740000000 screenshot cards
+14780000000 screenshot cards
+14820000000 screenshot cards
+14860000000 screenshot cards
+14900000000 screenshot cards
+14940000000 screenshot cards
+14980000000 screenshot cards
+15020000000 screenshot cards
+15060000000 screenshot cards
+15100000000 screenshot cards
+15140000000 screenshot cards
+15180000000 screenshot cards
+15220000000 screenshot cards
+15260000000 screenshot cards
+15300000000 screenshot cards
+15340000000 screenshot cards
+15380000000 screenshot cards
+15420000000 screenshot cards
+15460000000 screenshot cards
+15500000000 screenshot cards
+15540000000 screenshot cards
+15580000000 screenshot cards
+15620000000 screenshot cards
+15660000000 screenshot cards
+15700000000 screenshot cards
+15740000000 screenshot cards
+15780000000 screenshot cards
+15820000000 screenshot cards
+15860000000 screenshot cards
+15900000000 screenshot cards
+15940000000 screenshot cards
+15980000000 screenshot cards
+16020000000 screenshot cards
+16060000000 screenshot cards
+16100000000 screenshot cards
+16140000000 screenshot cards
+16180000000 screenshot cards
+16220000000 screenshot cards
+16260000000 screenshot cards
+16300000000 screenshot cards
+16340000000 screenshot cards
+= parse A:Buster:Normal:A:A:false:- B:Arts:Weak:A:A:false:- C:Quick:Normal:B:B:false:- D:Buster:Resist:C:C:false:- E:Arts:Normal:C:C:false:-
+16380000000 screenshot cards
+16420000000 screenshot cards
+16460000000 screenshot cards
+= beginTurn -
+= end

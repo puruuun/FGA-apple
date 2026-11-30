@@ -1,0 +1,10 @@
+screen 1280 720
+server Kr
+frame tie 0
+paste 1110 189 BattleMenu
+fill 1130 199 1 1 78
+paste 1170 189 BattleMenu
+step masterSkillOpenClick
+step locateMaster B
+step locateMaster C
+step stageCountRegion

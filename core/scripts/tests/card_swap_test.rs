@@ -348,3 +348,310 @@ fn card_swap_icon_uses_explicit_0_70_similarity_for_is_present_and_0_01_for_scor
     assert_eq!(detector.score(&fgo, Face::A).unwrap(), 0.92);
     assert_eq!(detector.score(&fgo, Face::B).unwrap(), 0.0);
 }
+
+mod parser {
+    use super::{Silent, TestTransforms, locations};
+    use std::cell::RefCell;
+    use std::rc::Rc;
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    use automata::{
+        AutomataApi, AutomataError, AutomataResult, Location, Match, Pattern, Region, VisionPattern,
+    };
+    use scripts::enums::card_type_enum::CardTypeEnum;
+    use scripts::enums::game_server_enum::{GameServer, Jp};
+    use scripts::fgo_automata_api::FgoAutomataApi;
+    use scripts::i_image_loader::IImageLoader;
+    use scripts::i_script_messages::{IScriptMessages, ScriptLog, ScriptNotify};
+    use scripts::images::Images;
+    use scripts::locations::attack_screen_locations::AttackScreenLocations;
+    use scripts::locations::script_area_transforms::Transforms;
+    use scripts::models::command_card::Face;
+    use scripts::modules::card_parser::CardParser;
+    use scripts::modules::card_swap_icon::{self, CardSwapIcon};
+    use scripts::modules::servant_tracker::ServantTracker;
+    use scripts::prefs::battle_config::BattleConfig;
+    use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
+    use scripts::prefs::pref_maker::PrefStore;
+    use scripts::prefs::preferences::{Preferences, PrefsCore};
+
+    struct Named;
+
+    impl IImageLoader for Named {
+        type Pattern = VisionPattern;
+
+        fn get(
+            &self,
+            img: Images,
+            _game_server: Option<GameServer>,
+        ) -> AutomataResult<Rc<VisionPattern>> {
+            let mut pattern = VisionPattern::blank()?;
+            pattern.set_tag(&format!("{img:?}"));
+            Ok(Rc::new(pattern))
+        }
+
+        fn clear_image_cache(&self) {}
+    }
+
+    struct Screen {
+        attack: AttackScreenLocations,
+        types: Vec<(Face, CardTypeEnum)>,
+        stunned: Vec<Face>,
+        swap_icons: Vec<Face>,
+        swap_calls: RefCell<Vec<Face>>,
+    }
+
+    impl Screen {
+        fn stun_region(&self, card: Face) -> Region {
+            let type_region = self.attack.type_region(card).unwrap();
+            Region::new(type_region.x(), 930, 248, 188).unwrap()
+        }
+    }
+
+    impl AutomataApi for Screen {
+        type Pattern = VisionPattern;
+
+        fn get_pattern(&self, _region: Region, _tag: &str) -> AutomataResult<VisionPattern> {
+            Err(AutomataError::Unsupported("getPattern"))
+        }
+        fn use_same_snap_in<T, E: From<AutomataError>>(
+            &self,
+            block: impl FnOnce() -> Result<T, E>,
+        ) -> Result<T, E> {
+            block()
+        }
+        fn use_color<T, E: From<AutomataError>>(
+            &self,
+            block: impl FnOnce() -> Result<T, E>,
+        ) -> Result<T, E> {
+            block()
+        }
+        fn wait(&self, _duration: Duration, _apply_multiplier: bool) -> AutomataResult<()> {
+            Ok(())
+        }
+        fn click(&self, _location: Location, _times: i32) -> AutomataResult<()> {
+            Ok(())
+        }
+        fn exists(
+            &self,
+            region: Region,
+            image: &VisionPattern,
+            _timeout: Duration,
+            _similarity: Option<f64>,
+        ) -> AutomataResult<bool> {
+            for card in Face::LIST {
+                if region == self.stun_region(card) {
+                    return Ok(self.stunned.contains(&card));
+                }
+                if region == self.attack.type_region(card).unwrap() {
+                    let wanted = self
+                        .types
+                        .iter()
+                        .find(|(c, _)| *c == card)
+                        .map_or(CardTypeEnum::Unknown, |(_, t)| *t);
+                    let name = match wanted {
+                        CardTypeEnum::Buster => "Buster",
+                        CardTypeEnum::Arts => "Arts",
+                        CardTypeEnum::Quick => "Quick",
+                        CardTypeEnum::Unknown => "",
+                    };
+                    return Ok(image.tag() == name);
+                }
+            }
+            Ok(false)
+        }
+        fn wait_vanish(
+            &self,
+            _region: Region,
+            _image: &VisionPattern,
+            _timeout: Duration,
+            _similarity: Option<f64>,
+        ) -> AutomataResult<bool> {
+            Ok(false)
+        }
+        fn find_all(
+            &self,
+            region: Region,
+            _pattern: &VisionPattern,
+            similarity: Option<f64>,
+        ) -> AutomataResult<Vec<Match>> {
+            for card in Face::LIST {
+                if region == self.attack.swap_icon_region(card).unwrap()
+                    && similarity == Some(card_swap_icon::SIMILARITY)
+                {
+                    self.swap_calls.borrow_mut().push(card);
+                    if self.swap_icons.contains(&card) {
+                        return Ok(vec![Match::new(region, 0.9)]);
+                    }
+                }
+            }
+            Ok(Vec::new())
+        }
+        fn is_white(&self, _region: Region) -> AutomataResult<bool> {
+            Ok(false)
+        }
+        fn is_black(&self, _region: Region) -> AutomataResult<bool> {
+            Ok(false)
+        }
+        fn detect_text(&self, _region: Region, _outlined_text: bool) -> AutomataResult<String> {
+            Ok(String::new())
+        }
+        fn exists_map(
+            &self,
+            _items: &[(&VisionPattern, Region)],
+            _timeout: Duration,
+            _similarity: Option<f64>,
+            _require_all: bool,
+        ) -> AutomataResult<bool> {
+            Ok(false)
+        }
+    }
+
+    #[derive(Default)]
+    struct Logs(RefCell<Vec<ScriptLog>>);
+
+    impl IScriptMessages for Logs {
+        fn notify(&self, _action: ScriptNotify) {}
+        fn log(&self, item: ScriptLog) {
+            self.0.borrow_mut().push(item);
+        }
+    }
+
+    struct Parsed {
+        cards: Vec<scripts::models::parsed_card::ParsedCard>,
+        swap_calls: Vec<Face>,
+        swap_logs: Vec<String>,
+    }
+
+    fn parse(
+        swap_enabled: bool,
+        types: &[(Face, CardTypeEnum)],
+        stunned: &[Face],
+        swap_icons: &[Face],
+    ) -> Parsed {
+        let transforms: Transforms = Arc::new(TestTransforms);
+        let screen = Screen {
+            attack: AttackScreenLocations::new(transforms.clone()),
+            types: types.to_vec(),
+            stunned: stunned.to_vec(),
+            swap_icons: swap_icons.to_vec(),
+            swap_calls: RefCell::new(Vec::new()),
+        };
+        let prefs = Preferences::new(
+            PrefsCore::from_store(&PrefStore::new()),
+            GameServer::Jp(Jp::Original),
+            PerServerConfigPrefs::default(),
+        );
+        let locations = locations(&transforms);
+        let mut config = BattleConfig::from_store("", &PrefStore::new());
+        config.card_swap_detection = swap_enabled;
+        let quiet = FgoAutomataApi::new(&screen, &prefs, &Named, &locations, &Silent);
+        let tracker = ServantTracker::new(&quiet, &config).unwrap();
+        let logs = Logs::default();
+        let fgo = FgoAutomataApi::new(&screen, &prefs, &Named, &locations, &logs);
+        let cards = CardParser::new(CardSwapIcon::new())
+            .parse(&fgo, &tracker, &config)
+            .unwrap();
+        let swap_logs = logs
+            .0
+            .borrow()
+            .iter()
+            .filter_map(|item| match item {
+                ScriptLog::FaceCardCheck(message) => Some(message.clone()),
+                _ => None,
+            })
+            .collect();
+        Parsed {
+            cards,
+            swap_calls: screen.swap_calls.into_inner(),
+            swap_logs,
+        }
+    }
+
+    #[test]
+    fn card_parser_with_switch_on_converts_buster_and_quick_with_icon_skips_arts_stunned_and_unknown()
+     {
+        let parsed = parse(
+            true,
+            &[
+                (Face::A, CardTypeEnum::Buster),
+                (Face::B, CardTypeEnum::Quick),
+                (Face::C, CardTypeEnum::Buster),
+                (Face::D, CardTypeEnum::Arts),
+                (Face::E, CardTypeEnum::Unknown),
+            ],
+            &[],
+            &[Face::A, Face::B, Face::D, Face::E],
+        );
+        let cards = &parsed.cards;
+
+        assert_eq!(cards[0].r#type, CardTypeEnum::Arts);
+        assert_eq!(cards[0].swapped_from, Some(CardTypeEnum::Buster));
+        assert_eq!(cards[1].r#type, CardTypeEnum::Arts);
+        assert_eq!(cards[1].swapped_from, Some(CardTypeEnum::Quick));
+        assert_eq!(cards[2].r#type, CardTypeEnum::Buster);
+        assert_eq!(cards[2].swapped_from, None);
+        assert_eq!(cards[3].r#type, CardTypeEnum::Arts);
+        assert_eq!(cards[3].swapped_from, None);
+        assert_eq!(cards[4].r#type, CardTypeEnum::Unknown);
+        assert_eq!(cards[4].swapped_from, None);
+
+        assert_eq!(parsed.swap_calls, vec![Face::A, Face::B, Face::C]);
+
+        assert_eq!(
+            parsed.swap_logs,
+            vec![
+                "A: Buster -> Arts (swap icon)".to_string(),
+                "B: Quick -> Arts (swap icon)".to_string()
+            ]
+        );
+    }
+
+    #[test]
+    fn card_parser_with_switch_on_never_checks_stunned_cards() {
+        let parsed = parse(
+            true,
+            &[(Face::A, CardTypeEnum::Buster)],
+            &[Face::A],
+            &[Face::A],
+        );
+
+        assert!(parsed.cards[0].is_stunned);
+        assert_eq!(parsed.cards[0].r#type, CardTypeEnum::Unknown);
+        assert_eq!(parsed.cards[0].swapped_from, None);
+        assert!(!parsed.swap_calls.contains(&Face::A));
+        assert!(parsed.swap_logs.is_empty());
+    }
+
+    #[test]
+    fn card_parser_with_switch_off_never_calls_detector_and_leaves_types_unchanged() {
+        let parsed = parse(
+            false,
+            &[
+                (Face::A, CardTypeEnum::Buster),
+                (Face::B, CardTypeEnum::Quick),
+                (Face::C, CardTypeEnum::Arts),
+                (Face::D, CardTypeEnum::Unknown),
+                (Face::E, CardTypeEnum::Buster),
+            ],
+            &[Face::E],
+            &[Face::A, Face::B],
+        );
+
+        let types: Vec<CardTypeEnum> = parsed.cards.iter().map(|c| c.r#type).collect();
+        assert_eq!(
+            types,
+            vec![
+                CardTypeEnum::Buster,
+                CardTypeEnum::Quick,
+                CardTypeEnum::Arts,
+                CardTypeEnum::Unknown,
+                CardTypeEnum::Unknown
+            ]
+        );
+        assert!(parsed.cards.iter().all(|c| c.swapped_from.is_none()));
+        assert!(parsed.swap_calls.is_empty());
+        assert!(parsed.swap_logs.is_empty());
+    }
+}

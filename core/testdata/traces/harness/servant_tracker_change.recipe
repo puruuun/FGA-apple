@@ -1,0 +1,54 @@
+screen 1280 720
+server Kr
+frame turn1 25
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 31
+noise 85 593 15 15 0 255 310
+noise 173 593 15 15 0 255 311
+noise 261 593 15 15 0 255 312
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 32
+noise 403 593 15 15 0 255 320
+noise 491 593 15 15 0 255 321
+noise 579 593 15 15 0 255 322
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 33
+noise 720 593 15 15 0 255 330
+noise 808 593 15 15 0 255 331
+noise 896 593 15 15 0 255 332
+frame turn2 25
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 34
+noise 85 593 15 15 0 255 340
+noise 173 593 15 15 0 255 341
+noise 261 593 15 15 0 255 342
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 32
+noise 403 593 15 15 0 255 320
+noise 491 593 15 15 0 255 321
+noise 579 593 15 15 0 255 322
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 33
+noise 720 593 15 15 0 255 330
+noise 808 593 15 15 0 255 331
+noise 896 593 15 15 0 255 332
+frame turn3 25
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 32
+noise 403 593 15 15 0 255 320
+noise 491 593 15 15 0 255 321
+noise 579 593 15 15 0 255 322
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 33
+noise 720 593 15 15 0 255 330
+noise 808 593 15 15 0 255 331
+noise 896 593 15 15 0 255 332
+show turn2 at 1000
+show turn3 at 2000
+step beginTurn
+step idle 1000
+step beginTurn
+step idle 1000
+step beginTurn
+step orderChanged B A
+step melusine C

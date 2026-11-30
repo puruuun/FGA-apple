@@ -1,0 +1,15 @@
+screen 1280 720
+server Kr
+config card_swap_detection true
+frame cards 20
+paste 83 567 Buster
+paste 350 565 Quick
+paste 621 563 Arts
+paste 804 484 Stun
+paste 851 567 Buster
+paste 177 353 Weak
+paste 694 353 Resist
+paste 169 561 CardSwap
+paste 681 561 CardSwap
+paste 1121 501 StunQuick
+step parse

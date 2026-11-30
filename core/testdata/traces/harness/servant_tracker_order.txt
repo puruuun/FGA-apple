@@ -1,0 +1,27 @@
+0 log FaceCardCheck
+0 screenshot turn1
+40000000 log ServantEnteredSlot
+40000000 screenshot turn1
+80000000 screenshot turn1
+120000000 log ServantEnteredSlot
+120000000 screenshot turn1
+160000000 screenshot turn1
+200000000 log ServantEnteredSlot
+200000000 screenshot turn1
+= beginTurn A:A B:B C:C
+= idle 1000 ok
+1240000000 screenshot swapped
+1280000000 log ServantEnteredSlot
+1280000000 screenshot swapped
+= orderChanged A B A:E B:B C:C
+1320000000 screenshot swapped
+1360000000 screenshot swapped
+1400000000 screenshot swapped
+1440000000 screenshot swapped
+1480000000 screenshot swapped
+1520000000 screenshot swapped
+1560000000 screenshot swapped
+1600000000 screenshot swapped
+1640000000 screenshot swapped
+= beginTurn A:E B:B C:C
+= end

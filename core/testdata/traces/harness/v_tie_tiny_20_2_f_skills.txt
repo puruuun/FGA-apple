@@ -1,0 +1,6 @@
+0 screenshot tie
+= masterSkillOpenClick 2260,640
+= locateMaster B 1878,620
+= locateMaster C 2038,620
+= stageCountRegion 1622,23,33,53
+= end
