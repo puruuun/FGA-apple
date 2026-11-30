@@ -16,4 +16,6 @@ serde_json = { version = "1", features = ["preserve_order"] }
 thiserror = "2"
 
 [dev-dependencies]
+png = "0.18"
+vision = { path = "../vision" }
 serde_json = { version = "1", features = ["float_roundtrip"] }

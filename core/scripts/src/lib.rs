@@ -4,6 +4,7 @@ pub mod entrypoints {
     pub mod auto_battle;
 }
 pub mod enums;
+pub mod fgo_automata_api;
 pub mod fgo_game_area_manager;
 pub mod i_image_loader;
 pub mod i_script_messages;
@@ -11,6 +12,7 @@ pub mod image_loader;
 pub mod images;
 pub mod kotlin;
 pub mod locations {
+    pub mod api_battle_menu_finder;
     pub mod attack_screen_locations;
     pub mod battle_screen_locations;
     pub mod bond_locations;
@@ -38,7 +40,10 @@ pub mod models;
 pub mod prefs;
 pub mod modules {
     pub mod apply_brave_chains;
+    pub mod auto_choose_target;
     pub mod battle_execution;
+    pub mod card_parser;
+    pub mod card_swap_icon;
     pub mod command_start_gate;
     pub mod face_card_check_policy;
     pub mod face_card_grouping;

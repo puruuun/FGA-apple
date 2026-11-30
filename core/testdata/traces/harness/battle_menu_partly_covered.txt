@@ -1,0 +1,3 @@
+0 screenshot covered
+= locateMaster A 1798,620
+= end

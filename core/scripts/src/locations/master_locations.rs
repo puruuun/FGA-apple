@@ -9,12 +9,14 @@ use super::script_area_transforms::{
 use crate::models::skill::{CommandSpell, Master};
 use crate::script_log::ScriptLog;
 
-pub trait BattleMenuFinder: Send + Sync {
+pub trait BattleMenuFinder {
     fn find_battle_menu(&self, search: Region) -> Option<Match>;
 
     fn try_find_battle_menu(&self, search: Region) -> AutomataResult<Option<Match>> {
         Ok(self.find_battle_menu(search))
     }
+
+    fn default_offset_used(&self) {}
 }
 
 pub struct MasterLocations {
@@ -84,6 +86,7 @@ impl MasterLocations {
             None => {
                 let offset = self.x_from_right_location(Location::new(-298, 0));
                 self.log(ScriptLog::DefaultMasterOffset);
+                self.finder.default_offset_used();
                 offset
             }
         };

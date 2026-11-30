@@ -1,0 +1,16 @@
+screen 1280 720
+server Kr
+frame blank 0
+frame danger_b 40
+paste 328 49 TargetDanger
+frame servant_a_danger_c 40
+paste 85 48 TargetServant
+paste 568 49 TargetDanger
+show danger_b at 240
+show servant_a_danger_c after click 2
+show blank after click 4
+step choose
+step choose
+step choose
+step choose
+step choose

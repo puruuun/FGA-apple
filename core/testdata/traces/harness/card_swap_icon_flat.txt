@@ -1,0 +1,21 @@
+0 screenshot flat
+= swapPresent A true
+40000000 screenshot flat
+= swapScore A 1.0000001192092896
+80000000 screenshot flat
+= swapPresent B false
+120000000 screenshot flat
+= swapScore B 0.12141457945108414
+160000000 screenshot flat
+= swapPresent C false
+200000000 screenshot flat
+= swapScore C 0.0
+240000000 screenshot flat
+= swapPresent D true
+280000000 screenshot flat
+= swapScore D 1.0000001192092896
+320000000 screenshot flat
+= swapPresent E false
+360000000 screenshot flat
+= swapScore E 0.0
+= end

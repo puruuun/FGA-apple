@@ -1,0 +1,5 @@
+screen 1280 720
+server Kr
+frame near_flat 90
+noise 1080 180 200 40 90 91 13
+step locateMaster A

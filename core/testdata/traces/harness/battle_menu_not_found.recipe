@@ -1,0 +1,5 @@
+screen 1280 720
+server Kr
+frame flat 90
+step locateMaster B
+step masterSkillOpenClick

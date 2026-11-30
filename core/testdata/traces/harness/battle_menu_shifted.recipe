@@ -1,0 +1,6 @@
+screen 1280 720
+server Kr
+frame menu 0
+paste 1197 192 BattleMenu
+step locateMaster B
+step stageCountRegion

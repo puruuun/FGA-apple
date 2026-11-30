@@ -1,0 +1,6 @@
+0 screenshot menu
+= locateMaster A 1798,620
+= locateMaster C 2138,620
+= stageCountRegion 1722,23,33,53
+= masterSkillOpenClick 2360,640
+= end

@@ -1,0 +1,16 @@
+screen 1280 720
+server Kr
+frame icons 30
+paste 169 561 CardSwap
+paste 684 559 CardSwap
+paste 1153 561 CardSwap
+step swapPresent A
+step swapScore A
+step swapPresent B
+step swapScore B
+step swapPresent C
+step swapScore C
+step swapPresent D
+step swapScore D
+step swapPresent E
+step swapScore E

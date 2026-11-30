@@ -1,0 +1,32 @@
+0 screenshot flat
+40000000 screenshot flat
+80000000 screenshot flat
+120000000 screenshot flat
+160000000 screenshot flat
+200000000 screenshot flat
+= choose -
+240000000 screenshot near_flat
+280000000 screenshot near_flat
+320000000 screenshot near_flat
+360000000 screenshot near_flat
+400000000 screenshot near_flat
+440000000 screenshot near_flat
+= choose -
+480000000 screenshot danger_on_near_flat
+520000000 screenshot danger_on_near_flat
+560000000 screenshot danger_on_near_flat
+600000000 screenshot danger_on_near_flat
+640000000 screenshot danger_on_near_flat
+680000000 screenshot danger_on_near_flat
+720000000 click 45,40 x1
+840000000 sleep 500000000
+1340000000 click 1130,470 x1
+= choose 1
+1460000000 screenshot danger_on_flat
+1500000000 screenshot danger_on_flat
+1540000000 screenshot danger_on_flat
+1580000000 screenshot danger_on_flat
+1620000000 screenshot danger_on_flat
+1660000000 screenshot danger_on_flat
+= choose 1
+= end

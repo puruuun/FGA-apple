@@ -29,6 +29,44 @@ The scenarios added later (`wait_exit_already_requested`, `wait_pause_already_re
 - `priority_index.txt`: one `BattleExecution.Profile` per `CardPrioritySplit` with three card priority entries and per-entry styles, switches, brave chains and rearrange, taken through waves of 3, 2, 4, 1 and 3 turns. The command position comes from `CommandStartGate.position` (Basic) on the real `BattleState` counters; each line is the entry from `priorityIndex`, its style, brave chain and rearrange, and the cards `ApplyBraveChains.pick` returns for the sorted hand with NP 4.
 - `battle_state.txt`: one `BattleState` taken through stages, turns, command positions, a chosen target, runs and an abandoned run, printing the counters after each step. Time statistics are left out because they read the real clock.
 
+## Pixel harness (`harness/`, M4b-2)
+
+The battle modules run on real pixels on both sides: the Kotlin original on OpenCV (`host/`'s `CvPattern`), the Rust port on `core/vision` (`VisionPattern`). Each scenario is a recipe (`harness/<name>.recipe`), the trace Kotlin produced (`harness/<name>.txt`) and the hash of every composed frame (`harness/<name>.frames`). `core/scripts/tests/harness_traces.rs` composes the same frames, checks their hashes, runs the same steps and compares the traces.
+
+### How the Kotlin side was run
+
+A throwaway source set under `host/src/main/kotlin/.../m4b/` (removed before commit), run with `JavaExec` from a Gradle init script that also moved every build directory out of the repository; working directory the repository root, arguments `core/testdata/traces/harness core/testdata/synthetic/harness`.
+
+- **Virtual clock.** The launcher starts a child-first `URLClassLoader` over the same class path (parent: the platform class loader). For `kotlin.time.MonotonicTimeSource` it reads the stdlib class file, replaces the one constant-pool `Utf8` entry `java/lang/System` by the name of a class with a static `nanoTime()` returning a counter, and defines the patched class; everything else loads unchanged. `RealImageMatcher`'s `TimeSource.Monotonic` therefore reads the counter. Before writing anything the run checks that a time mark advances by exactly one second when the counter does.
+- **Wiring.** A Dagger component with the host's `ScriptsModule` and `PreferencesModule` and two modules of its own: the real `ExitManager`, `RealSwiper`, `RealHighlighter`, `RealClicker`, `RealScale`, `RealTransformer`, `RealImageMatcher`, `StandardAutomataApi`, the host's `HostPlatform`, `HostImageLoader` and `UnsupportedOcr`, and four harness classes: screenshots, gestures, messages and a waiter. `IPreferences` is `HostPreferences.empty()` (server Kr, debug off, minimum similarity 0.8, wait multiplier 1.0); `HostConfig` has a 1280x720 screen. The modules are the real `AutoChooseTarget`, `CardSwapIcon` and `MasterLocations`, built by Dagger. No board, serial port or frame source is involved: the gestures class only records.
+- **Waiter.** It does what `RealWaiter` and `ExitManager.wait` do: multiply by the wait multiplier, `checkExitRequested`, round with kotlinx's own `toDelayMillis` (called by reflection), and instead of `delay` record `sleep <ns>` and advance the counter. A zero delay records nothing.
+- **Costs.** A screenshot advances the clock by 40 ms after it is recorded, a tap by 120 ms.
+- **Templates.** For every image the scenarios use, the `Pattern` that `HostImageLoader` returned for Kr is written as an 8-bit gray PNG under `core/testdata/synthetic/harness/<dir>/<file>`, where `<dir>` is `Kr` when `fga/app/src/main/assets/Kr/<file>` exists and `En` otherwise (the loader's fallback). A masked template (`card_swap.png`) also gets `<file>.mask.png` with the mask the loader built (255 where alpha > 0). These files are the pixels OpenCV decoded, so both sides start from the same bytes; the Rust side loads them through `scripts::image_loader::ImageLoader` with the same fallback rule.
+
+### Recipe
+
+One directive per line:
+
+- `screen 1280 720`, `server Kr`;
+- `frame <name> <gray>` starts a frame filled with `<gray>`; the first frame is shown at start;
+- `fill <x> <y> <w> <h> <gray>`;
+- `noise <x> <y> <w> <h> <lo> <hi> <seed>`: row by row, left to right, each pixel `lo + nextInt(hi - lo + 1)` of the xorshift generator of `host/.../golden/Xorshift.kt` (seed 0 replaced by `0x2545F4914F6CDD1D`; `nextLong` shifts 12, 25, 27 and multiplies by 2685821657736338717; `nextInt(b) = (nextLong() ushr 33) % b`);
+- `paste <x> <y> <Images entry>`: copies the loaded template with its top-left at image pixel (x, y), only where its mask is non-zero when it has one;
+- `show <frame> after click <n>` and `show <frame> at <ms>`: rules in file order; at each screenshot the shown frame is the one of the last rule whose condition holds (`n` taps made so far, or virtual time at least `ms`), else the first frame;
+- `step <name> <args>`: what the scenario calls, in order. `choose` (`AutoChooseTarget.choose`, then the chosen target's code or `-`), `swapPresent <face>`, `swapScore <face>` (`CardSwapIcon`), `locateMaster <A|B|C>`, `stageCountRegion`, `masterSkillOpenClick` (`MasterLocations`, whose first use searches the battle menu).
+
+Coordinates in the recipes are image pixels. They were computed on the Kotlin side from the real location tables (`Transformer.toImage` of `dangerRegion`, `swapIconRegion` and `battleMenuSearchRegion`, the template centred in it, sometimes moved or partly covered) and written out, so the Rust side does not recompute placements.
+
+`<name>.frames` lists each frame with the 64-bit FNV-1a hash (offset `cbf29ce484222325`, prime `100000001b3`) of its 1280x720 gray bytes, row-major.
+
+### Trace
+
+`<virtual ns> screenshot <frame>`, `<virtual ns> click x,y x<times>` (screen coordinates), `<virtual ns> sleep <ns>`, `<virtual ns> log <ScriptLog item>`, then `= <step> <value>` after each step and `= end` (or `= error <exception>`). The Rust test requires every line to be equal, except `= swapScore` lines, whose scores must agree within 0.01 (design doc 3.4); a found/not-found decision never has a tolerance.
+
+### Scenarios
+
+`auto_choose_target`, `auto_choose_target_repeat`: frame changes on taps and time, danger and servant marks, the reverse search order, a target already chosen. `auto_choose_target_flat`: uniform gray and near-flat noise (127-128) around the danger regions, with and without a mark. `card_swap_icon`: icons centred, moved by a few pixels and moved half out of the region. `card_swap_icon_flat`: icons on uniform gray, near-flat noise (199-200, 199-201) without and with an icon. `partly_covered_targets`: a danger mark and three swap icons with the top-left 1/9 of the mark and 1/16, 1/9 and 1/4 of the icons painted over. `battle_menu_found`, `battle_menu_shifted`, `battle_menu_partly_covered`, `battle_menu_more_covered`, `battle_menu_not_found`, `battle_menu_near_flat`: the battle menu search with the button centred, moved, with 1/18 and with a quarter of its area painted white, absent on uniform gray and absent on near-flat noise; the not-found cases log `DefaultMasterOffset` through `IScriptMessages`.
+
 ## Line format
 
 `<virtual time in ns> <event>` for what the fake host saw (`screenshot <frame index> color=<isColor>`, `click x,y x<times>`, `swipe`, `scroll`, `sleep <ns>`, `highlight x,y,w,h <colour> <ns>`, `ocr`, `paused`, `resumed`), and `= <label> <value>` for what a scenario returned. The last line is `= end`, `= abort` (a `ScriptAbortException`) or `= error`.

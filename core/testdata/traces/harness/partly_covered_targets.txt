@@ -1,0 +1,20 @@
+0 screenshot covered
+40000000 screenshot covered
+80000000 screenshot covered
+120000000 screenshot covered
+160000000 screenshot covered
+200000000 screenshot covered
+= choose -
+240000000 screenshot covered
+= swapPresent A true
+280000000 screenshot covered
+= swapScore A 0.9186467528343201
+320000000 screenshot covered
+= swapPresent B true
+360000000 screenshot covered
+= swapScore B 0.8094435930252075
+400000000 screenshot covered
+= swapPresent C false
+440000000 screenshot covered
+= swapScore C 0.5250554084777832
+= end

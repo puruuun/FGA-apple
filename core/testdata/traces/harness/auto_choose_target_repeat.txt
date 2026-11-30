@@ -1,0 +1,19 @@
+0 screenshot danger_b
+40000000 screenshot danger_b
+80000000 screenshot danger_b
+120000000 screenshot danger_b
+160000000 click 285,40 x1
+280000000 sleep 500000000
+780000000 click 1130,470 x1
+= choose 2
+900000000 screenshot servant_b
+940000000 screenshot servant_b
+980000000 screenshot servant_b
+1020000000 screenshot servant_b
+= choose 2
+1060000000 screenshot servant_b
+1100000000 screenshot servant_b
+1140000000 screenshot servant_b
+1180000000 screenshot servant_b
+= choose 2
+= end
