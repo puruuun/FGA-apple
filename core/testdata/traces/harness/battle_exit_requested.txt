@@ -1,0 +1,70 @@
+0 log FaceCardCheck
+0 screenshot battle_w1
+40000000 sleep 500000000
+540000000 screenshot battle_w1
+580000000 log DefaultMasterOffset
+580000000 screenshot battle_w1
+620000000 log ServantEnteredSlot
+620000000 screenshot battle_w1
+660000000 screenshot battle_w1
+700000000 log ServantEnteredSlot
+700000000 screenshot battle_w1
+740000000 screenshot battle_w1
+780000000 log ServantEnteredSlot
+780000000 screenshot battle_w1
+820000000 click 74,579 x1
+940000000 screenshot battle_w1
+980000000 sleep 290000000
+1270000000 screenshot battle_w1
+1310000000 sleep 290000000
+1600000000 screenshot battle_w1
+1640000000 click 1130,470 x1
+1760000000 screenshot battle_w1
+1800000000 sleep 290000000
+2090000000 screenshot battle_w1
+2130000000 sleep 290000000
+2420000000 screenshot battle_w1
+2460000000 sleep 290000000
+2750000000 screenshot battle_w1
+2790000000 sleep 290000000
+3080000000 screenshot battle_w1
+3120000000 sleep 290000000
+3410000000 screenshot battle_w1
+3450000000 sleep 290000000
+3740000000 screenshot battle_w1
+3780000000 screenshot battle_w1
+3820000000 click 392,579 x1
+3940000000 click 1130,470 x1
+4060000000 screenshot battle_w1
+4100000000 sleep 290000000
+4390000000 screenshot battle_w1
+4430000000 sleep 290000000
+4720000000 screenshot battle_w1
+4760000000 sleep 290000000
+5050000000 screenshot battle_w1
+5090000000 sleep 290000000
+5380000000 screenshot battle_w1
+5420000000 sleep 290000000
+5710000000 screenshot battle_w1
+5750000000 sleep 290000000
+6040000000 screenshot battle_w1
+6080000000 screenshot battle_w1
+6120000000 click 709,579 x1
+6240000000 click 1130,470 x1
+6360000000 screenshot battle_w1
+6400000000 sleep 290000000
+6690000000 screenshot battle_w1
+6730000000 sleep 290000000
+7020000000 screenshot battle_w1
+7060000000 sleep 290000000
+7350000000 screenshot battle_w1
+7390000000 sleep 290000000
+7680000000 screenshot battle_w1
+7720000000 sleep 290000000
+8010000000 screenshot battle_w1
+8050000000 sleep 290000000
+8340000000 screenshot battle_w1
+8380000000 screenshot battle_w1
+8420000000 click 797,579 x1
+8540000000 sleep 500000000
+= abort

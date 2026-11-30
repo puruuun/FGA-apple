@@ -1,0 +1,33 @@
+screen 1280 720
+server Kr
+frame battle_w1 30
+paste 1096 638 BattleScreen
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 11
+noise 85 593 15 15 0 255 110
+noise 173 593 15 15 0 255 111
+noise 261 593 15 15 0 255 112
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 12
+noise 403 593 15 15 0 255 120
+noise 491 593 15 15 0 255 121
+noise 579 593 15 15 0 255 122
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 13
+noise 720 593 15 15 0 255 130
+noise 808 593 15 15 0 255 131
+noise 896 593 15 15 0 255 132
+noise 812 12 17 27 0 255 61
+frame cards 20
+paste 83 567 Buster
+paste 350 565 Quick
+paste 621 563 Arts
+paste 804 484 Stun
+paste 851 567 Buster
+paste 177 353 Weak
+paste 694 353 Resist
+paste 1121 501 StunQuick
+frame result 20
+show cards after click 1
+show result after click 4
+step battleLoop

@@ -1,0 +1,32 @@
+screen 1280 720
+server Kr
+frame flat 128
+frame near_flat 128
+noise 960 540 320 180 127 128 5
+frame intact 30
+paste 1096 638 BattleScreen
+frame covered 30
+paste 1096 638 BattleScreen
+fill 1096 638 4 30 30
+frame covered_more 30
+paste 1096 638 BattleScreen
+fill 1096 638 8 30 30
+frame near_flat_mark 128
+noise 960 540 320 180 127 128 6
+paste 1096 638 BattleScreen
+show near_flat at 1000
+show intact at 2000
+show covered at 3000
+show covered_more at 4000
+show near_flat_mark at 5000
+step isIdle
+step idle 1000
+step isIdle
+step idle 1000
+step isIdle
+step idle 1000
+step isIdle
+step idle 1000
+step isIdle
+step idle 1000
+step isIdle

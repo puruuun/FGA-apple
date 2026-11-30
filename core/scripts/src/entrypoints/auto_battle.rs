@@ -16,6 +16,7 @@ pub enum ExitReason {
         presses: i32,
     },
     UnsupportedSetting(UnsupportedSetting),
+    TurnLimitRetreatStreak(i32),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,6 +71,9 @@ impl fmt::Display for ExitReason {
                 write!(f, "shuffle ended unmet: {reason} after {presses} presses")
             }
             ExitReason::UnsupportedSetting(setting) => setting.fmt(f),
+            ExitReason::TurnLimitRetreatStreak(count) => {
+                write!(f, "stopped after {count} retreats in a row")
+            }
         }
     }
 }

@@ -1,0 +1,23 @@
+screen 1280 720
+server Kr
+config autoskill_cmd "j"
+candidates menu
+frame tie 0
+paste 1110 189 BattleMenu
+fill 1130 199 1 1 78
+paste 1170 189 BattleMenu
+paste 1096 638 BattleScreen
+noise 812 12 17 27 0 255 61
+noise 842 12 17 27 0 255 61
+noise 872 12 17 27 0 255 61
+frame cards1 20
+paste 83 567 Buster
+paste 365 563 Arts
+paste 606 565 Quick
+paste 851 567 Buster
+paste 1133 563 Arts
+paste 1203 353 Weak
+frame result 20
+show cards1 after click 4
+show result after click 7
+step battleLoop

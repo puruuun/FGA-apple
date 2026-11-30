@@ -42,6 +42,7 @@ pub mod modules {
     pub mod apply_brave_chains;
     pub mod auto_choose_target;
     pub mod auto_skill;
+    pub mod battle;
     pub mod battle_execution;
     pub mod card;
     pub mod card_parser;

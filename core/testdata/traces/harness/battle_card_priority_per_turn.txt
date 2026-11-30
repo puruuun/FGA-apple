@@ -1,0 +1,74 @@
+0 log FaceCardCheck
+0 screenshot battle_w1
+40000000 sleep 500000000
+540000000 screenshot battle_w1
+580000000 log DefaultMasterOffset
+580000000 screenshot battle_w1
+620000000 log ServantEnteredSlot
+620000000 screenshot battle_w1
+660000000 screenshot battle_w1
+700000000 log ServantEnteredSlot
+700000000 screenshot battle_w1
+740000000 screenshot battle_w1
+780000000 log ServantEnteredSlot
+780000000 screenshot battle_w1
+820000000 click 1150,600 x1
+940000000 screenshot cards1
+980000000 sleep 2000000000
+2980000000 screenshot cards1
+3020000000 log CardDecision
+3020000000 log ClickingCards
+3020000000 click 150,500 x1
+3140000000 click 900,500 x1
+3260000000 click 1175,500 x1
+3380000000 sleep 500000000
+3880000000 sleep 500000000
+4380000000 screenshot battle_w1
+4420000000 sleep 500000000
+4920000000 screenshot battle_w1
+4960000000 screenshot battle_w1
+5000000000 screenshot battle_w1
+5040000000 screenshot battle_w1
+5080000000 screenshot battle_w1
+5120000000 screenshot battle_w1
+5160000000 screenshot battle_w1
+5200000000 screenshot battle_w1
+5240000000 screenshot battle_w1
+5280000000 screenshot battle_w1
+5320000000 click 1150,600 x1
+5440000000 screenshot cards2
+5480000000 sleep 2000000000
+7480000000 screenshot cards2
+7520000000 log CardDecision
+7520000000 log ClickingCards
+7520000000 click 150,500 x1
+7640000000 click 375,500 x1
+7760000000 click 650,500 x1
+7880000000 sleep 500000000
+8380000000 sleep 500000000
+8880000000 screenshot battle_w1
+8920000000 sleep 500000000
+9420000000 screenshot battle_w1
+9460000000 screenshot battle_w1
+9500000000 screenshot battle_w1
+9540000000 screenshot battle_w1
+9580000000 screenshot battle_w1
+9620000000 screenshot battle_w1
+9660000000 screenshot battle_w1
+9700000000 screenshot battle_w1
+9740000000 screenshot battle_w1
+9780000000 screenshot battle_w1
+9820000000 click 1150,600 x1
+9940000000 screenshot cards3
+9980000000 sleep 2000000000
+11980000000 screenshot cards3
+12020000000 log CardDecision
+12020000000 log ClickingCards
+12020000000 click 150,500 x1
+12140000000 click 375,500 x1
+12260000000 click 1175,500 x1
+12380000000 sleep 500000000
+12880000000 sleep 500000000
+13380000000 screenshot result
+= battleLoop 3 0,2,3
+= end

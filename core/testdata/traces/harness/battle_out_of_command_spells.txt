@@ -1,0 +1,32 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 sleep 500000000
+540000000 screenshot battle
+580000000 log DefaultMasterOffset
+580000000 screenshot battle
+620000000 log ServantEnteredSlot
+620000000 screenshot battle
+660000000 screenshot battle
+700000000 log ServantEnteredSlot
+700000000 screenshot battle
+740000000 screenshot battle
+780000000 log ServantEnteredSlot
+780000000 screenshot battle
+820000000 click 1068,75 x1
+940000000 sleep 500000000
+1440000000 click 640,350 x1
+1560000000 sleep 500000000
+2060000000 screenshot battle
+2100000000 sleep 290000000
+2390000000 screenshot battle
+2430000000 sleep 290000000
+2720000000 screenshot battle
+2760000000 sleep 290000000
+3050000000 screenshot battle
+3090000000 sleep 290000000
+3380000000 screenshot battle
+3420000000 sleep 290000000
+3710000000 screenshot battle
+3750000000 sleep 290000000
+4040000000 screenshot battle
+= error OutOfCommandSpells

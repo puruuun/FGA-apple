@@ -33,3 +33,27 @@ pub fn refuse_unsupported(
     refuse_card_count_start(config)?;
     refuse_turn_limit_retreat(config, game_server)
 }
+
+#[derive(Debug, Clone, Copy)]
+pub struct SupportedConfig<'c> {
+    config: &'c BattleConfig,
+    game_server: GameServer,
+}
+
+impl<'c> SupportedConfig<'c> {
+    pub fn check(config: &'c BattleConfig, game_server: GameServer) -> Result<Self, ExitReason> {
+        refuse_unsupported(config, game_server)?;
+        Ok(Self {
+            config,
+            game_server,
+        })
+    }
+
+    pub fn config(&self) -> &'c BattleConfig {
+        self.config
+    }
+
+    pub fn game_server(&self) -> GameServer {
+        self.game_server
+    }
+}

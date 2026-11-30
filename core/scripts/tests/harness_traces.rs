@@ -62,12 +62,14 @@ fn compare_with(inputs: &Inputs, actual: &[String]) -> harness::Comparison {
                 rust: &inputs.rust,
                 derive: &menu,
                 clicks: &harness::MENU_CLICKS,
+                once: true,
             },
             harness::Search {
                 kotlin: &inputs.kotlin_close,
                 rust: &inputs.rust_close,
                 derive: &close,
                 clicks: &harness::CLOSE_CLICKS,
+                once: false,
             },
         ],
     )
@@ -166,7 +168,38 @@ scenarios!(
     command_hand_slow,
     command_hand_timeouts,
     caster_melusine_b,
+    battle_loop_three_waves,
+    battle_card_priority_per_wave,
+    battle_np_brave_chain,
+    battle_master_skills_found,
+    battle_master_skills_not_found,
+    battle_skill_targets,
+    battle_auto_choose_target,
+    battle_plug_suit_shuffle,
+    battle_hakuno_shuffle_skips_plug_suit,
+    battle_card_swap,
+    battle_stunned,
+    battle_exit_requested,
+    battle_stop_after_this_run,
+    battle_limit_runs,
+    battle_abandon_run,
+    battle_out_of_command_spells,
+    battle_direct_cards_unavailable,
+    battle_skill_command_parse_error,
+    battle_card_priority_parse_error,
+    battle_shuffle_until_unmet,
+    battle_shuffle_until_return_failed,
+    battle_idle_flat,
+    battle_stop_after_this_run_cleared_at_start,
+    battle_skill_spam,
+    battle_limit_runs_zero,
+    battle_card_priority_per_turn,
 );
+
+#[test]
+fn battle_tie_master_skill() {
+    assert_eq!(check("battle_tie_master_skill").ties.len(), 2);
+}
 
 #[test]
 fn v_tie_master_skill() {
@@ -308,6 +341,7 @@ fn close_tie(
             rust: &rust,
             derive: &close,
             clicks,
+            once: false,
         }],
     )
 }
@@ -803,12 +837,16 @@ fn compare_lines(expected: &[String], actual: &[String]) -> harness::Comparison 
 }
 
 fn with_scores(line: &str, a: &str, b: &str) -> String {
-    let (at, _) = line.split_once(" log FaceCardReadings ").unwrap();
+    let (at, rest) = line.split_once(" log FaceCardReadings ").unwrap();
+    let (_, support) = rest.rsplit_once(" support=").unwrap();
     let cards: Vec<String> = ["A", "B", "C", "D", "E"]
         .iter()
         .map(|card| format!("{card}/-/A={a},B={b},C=0.0"))
         .collect();
-    format!("{at} log FaceCardReadings {}", cards.join(" "))
+    format!(
+        "{at} log FaceCardReadings {} support={support}",
+        cards.join(" ")
+    )
 }
 
 #[test]
@@ -982,4 +1020,211 @@ fn face_card_readings_differ_only_by_small_scores() {
         "5 log FaceCardReadings A/0.8/A=0.9,B=0.1 C/-/A=0.2,B=0.95"
     ));
     assert!(reported("5 log CardsBelongToServant"));
+}
+
+#[test]
+fn a_face_tie_keeps_each_sides_grouping_order() {
+    let (tie, group, reading) = face_tie_inputs();
+    let side = |lines: &[String], value: &str, support: &str| {
+        let scored = with_scores(&lines[reading], "1.0", "1.0");
+        let (head, _) = scored.rsplit_once(" support=").unwrap();
+        with_line(
+            &with_line(lines, reading, &format!("{head} support={support}")),
+            group,
+            &format!("= groupFaces {value}"),
+        )
+    };
+    let case = |kotlin: &str, rust: &str, support_k: &str, support_r: &str| {
+        compare_lines(
+            &side(&tie.expected, kotlin, support_k),
+            &side(&tie.actual, rust, support_r),
+        )
+    };
+    for (kotlin, rust, support) in [
+        ("A:AB B:CDE", "B:AB A:CDE", "-"),
+        ("B:CDE A:AB", "B:AB A:CDE", "B"),
+    ] {
+        let comparison = case(kotlin, rust, support, support);
+        assert!(
+            comparison.failures.is_empty() && comparison.ties.len() == 1,
+            "{kotlin} {rust} {comparison:?}"
+        );
+    }
+    for (kotlin, rust, support_k, support_r) in [
+        ("A:AB B:CDE", "A:CDE B:AB", "-", "-"),
+        ("B:CDE A:AB", "A:AB B:CDE", "-", "-"),
+        ("B:CDE A:AB", "A:CDE B:AB", "B", "B"),
+        ("A:AB B:CDE", "B:AB A:CDE", "-", "B"),
+        ("A:AB B:CDE", "B:AB A:CDE", "A", "A"),
+    ] {
+        assert!(
+            !case(kotlin, rust, support_k, support_r).failures.is_empty(),
+            "{kotlin} {rust} {support_k} {support_r} was excused"
+        );
+    }
+}
+
+fn segment_derive(step: &str, c: &Candidate) -> Option<String> {
+    (step == "click close").then(|| format!("{},10", c.x))
+}
+
+fn two_frame_taps(kotlin_taps: [&str; 2], rust_taps: [&str; 2], once: bool) -> harness::Comparison {
+    let lines = |taps: [&str; 2]| -> Vec<String> {
+        vec![
+            "0 screenshot f1".to_string(),
+            format!("40000000 click {} x1", taps[0]),
+            "160000000 screenshot f2".to_string(),
+            format!("200000000 click {} x1", taps[1]),
+            "= step ok".to_string(),
+        ]
+    };
+    let kotlin: Candidates = vec![
+        (
+            "f1".to_string(),
+            vec![candidate(20, 0.999_999), candidate(80, 0.999_998)],
+        ),
+        (
+            "f2".to_string(),
+            vec![candidate(30, 0.999_999), candidate(90, 0.999_998)],
+        ),
+    ];
+    let rust: Candidates = vec![
+        (
+            "f1".to_string(),
+            vec![candidate(80, 0.999_999), candidate(20, 0.999_998)],
+        ),
+        (
+            "f2".to_string(),
+            vec![candidate(90, 0.999_999), candidate(30, 0.999_998)],
+        ),
+    ];
+    harness::compare_searches(
+        &lines(kotlin_taps),
+        &lines(rust_taps),
+        &[harness::Search {
+            kotlin: &kotlin,
+            rust: &rust,
+            derive: &segment_derive,
+            clicks: &harness::CLOSE_CLICKS,
+            once,
+        }],
+    )
+}
+
+#[test]
+fn ties_of_a_repeated_search_are_judged_per_frame_and_of_a_cached_search_across_the_trace() {
+    let each = two_frame_taps(["20,10", "30,10"], ["80,10", "90,10"], false);
+    assert!(each.failures.is_empty() && each.ties.len() == 2, "{each:?}");
+    let cached = two_frame_taps(["20,10", "30,10"], ["80,10", "90,10"], true);
+    assert!(!cached.failures.is_empty(), "{cached:?}");
+    let other_frame = two_frame_taps(["20,10", "80,10"], ["80,10", "90,10"], false);
+    assert!(!other_frame.failures.is_empty(), "{other_frame:?}");
+}
+
+#[test]
+fn a_cached_menu_tie_binds_every_later_step() {
+    let expected = vec![
+        "0 screenshot f".to_string(),
+        locate(20),
+        "40000000 screenshot g".to_string(),
+        locate(30),
+    ];
+    let actual = vec![
+        "0 screenshot f".to_string(),
+        locate(80),
+        "40000000 screenshot g".to_string(),
+        locate(90),
+    ];
+    let kotlin: Candidates = vec![
+        (
+            "f".to_string(),
+            vec![candidate(20, 0.999_999), candidate(80, 0.999_998)],
+        ),
+        (
+            "g".to_string(),
+            vec![candidate(30, 0.999_999), candidate(90, 0.999_998)],
+        ),
+    ];
+    let rust: Candidates = vec![
+        (
+            "f".to_string(),
+            vec![candidate(80, 0.999_999), candidate(20, 0.999_998)],
+        ),
+        (
+            "g".to_string(),
+            vec![candidate(90, 0.999_999), candidate(30, 0.999_998)],
+        ),
+    ];
+    let comparison = harness::compare(&expected, &actual, &kotlin, &rust, &simple_derive);
+    assert_eq!(comparison.ties.len(), 2, "{comparison:?}");
+    assert!(!comparison.failures.is_empty(), "{comparison:?}");
+}
+
+const ATTACK_TAP: &str = " click 1150,600 x1";
+const BACK_TAP: &str = " click 1200,685 x1";
+const MASTER_C_TAP: &str = " click 1020,310 x1";
+
+#[test]
+fn hakuno_token_skips_plug_suit_shuffle_that_turn_but_normal_card_selection_still_runs() {
+    check("battle_hakuno_shuffle_skips_plug_suit");
+    let plug = inputs("battle_plug_suit_shuffle");
+    assert!(plug.actual.iter().any(|l| l.ends_with(BACK_TAP)));
+    assert!(plug.actual.iter().any(|l| l.ends_with(MASTER_C_TAP)));
+
+    let hakuno = inputs("battle_hakuno_shuffle_skips_plug_suit");
+    let after = hakuno
+        .actual
+        .iter()
+        .position(|l| l.ends_with(" log ShuffleUntil"))
+        .unwrap();
+    let rest = &hakuno.actual[after..];
+    assert_eq!(rest.iter().filter(|l| l.ends_with(ATTACK_TAP)).count(), 1);
+    assert!(!rest.iter().any(|l| l.ends_with(BACK_TAP)));
+    assert!(!rest.iter().any(|l| l.ends_with(MASTER_C_TAP)));
+    assert!(rest.iter().any(|l| l.ends_with(" log ClickingCards")));
+}
+
+#[test]
+fn basic_mode_keeps_skills_before_the_single_attack_screen_read() {
+    check("battle_loop_three_waves");
+    let run = inputs("battle_loop_three_waves");
+    let lines = &run.actual;
+    let attacks: Vec<usize> = lines
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| l.ends_with(ATTACK_TAP))
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(attacks.len(), 3);
+    assert!(!lines.iter().any(|l| l.ends_with(BACK_TAP)));
+    for attack in attacks {
+        let decision = attack
+            + lines[attack..]
+                .iter()
+                .position(|l| l.ends_with(" log CardDecision"))
+                .unwrap();
+        assert!(
+            !lines[attack + 1..decision]
+                .iter()
+                .any(|l| l.contains(" click "))
+        );
+        assert!(
+            lines[..attack]
+                .iter()
+                .rev()
+                .take_while(|l| !l.ends_with(" log ClickingCards"))
+                .any(|l| l.contains(" click "))
+        );
+    }
+}
+
+#[test]
+fn face_card_readings_differ_when_the_support_differs() {
+    let base = "5 log FaceCardReadings A/0.8/A=0.9,B=0.1 support=C".to_string();
+    let other = "5 log FaceCardReadings A/0.8/A=0.9,B=0.1 support=-".to_string();
+    assert!(
+        !compare_lines(std::slice::from_ref(&base), &[other])
+            .failures
+            .is_empty()
+    );
 }
