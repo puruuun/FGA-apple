@@ -164,6 +164,7 @@ scenarios!(
     skill_targets_no_c,
     caster_melusine_animation,
     command_hand_slow,
+    command_hand_timeouts,
     caster_melusine_b,
 );
 
@@ -267,49 +268,115 @@ fn the_tap_derivations_reproduce_kotlins_taps_from_kotlins_first_candidate() {
     assert_eq!(close("click masterSkillOpenClick", &frame.1[0]), None);
 }
 
+fn close_tie(
+    tap: &str,
+    kotlin: Vec<Candidate>,
+    rust: Vec<Candidate>,
+    clicks: &[&str],
+) -> harness::Comparison {
+    let shortage = inputs("shuffle_until_shortage");
+    let index = shortage
+        .expected
+        .iter()
+        .position(|line| line == "3640000000 click 640,562 x1")
+        .unwrap();
+    let actual = with_line(
+        &shortage.expected,
+        index,
+        &format!("3640000000 click {tap} x1"),
+    );
+    let frame = |list: Vec<Candidate>| -> Candidates {
+        shortage
+            .kotlin_close
+            .iter()
+            .map(|(name, found)| {
+                if name == "shortage" {
+                    (name.clone(), list.clone())
+                } else {
+                    (name.clone(), found.clone())
+                }
+            })
+            .collect()
+    };
+    let (kotlin, rust) = (frame(kotlin), frame(rust));
+    let close = harness::close_derivations(&shortage.recipe);
+    harness::compare_searches(
+        &shortage.expected,
+        &actual,
+        &[harness::Search {
+            kotlin: &kotlin,
+            rust: &rust,
+            derive: &close,
+            clicks,
+        }],
+    )
+}
+
+fn at(x: i32, score: f64) -> Candidate {
+    Candidate { x, y: 14, score }
+}
+
 #[test]
-fn a_close_tap_tie_needs_the_close_candidates_of_that_frame() {
-    let expected = vec![
-        "0 screenshot s".to_string(),
-        "40000000 click 300,280 x1".to_string(),
-    ];
-    let actual = vec![
-        "0 screenshot s".to_string(),
-        "40000000 click 330,280 x1".to_string(),
-    ];
-    let derive =
-        |step: &str, c: &Candidate| (step == "click close").then(|| format!("{},280", c.x));
-    let frame = |list: Vec<Candidate>| vec![("s".to_string(), list)];
-    let tied_k = frame(vec![candidate(300, 0.999_999), candidate(330, 0.999_998)]);
-    let tied_r = frame(vec![candidate(330, 0.999_999), candidate(300, 0.999_998)]);
-    let none: Candidates = Vec::new();
-    let with = |kotlin: &Candidates, rust: &Candidates, clicks: &[&str]| {
-        harness::compare_searches(
-            &expected,
-            &actual,
-            &[harness::Search {
-                kotlin,
-                rust,
-                derive: &derive,
-                clicks,
-            }],
+fn a_close_tap_tie_is_judged_with_the_production_close_derivation() {
+    let tied = || {
+        (
+            vec![at(25, 0.999_999_2), at(27, 0.999_999_0)],
+            vec![at(27, 0.999_999_2), at(25, 0.999_999_0)],
         )
     };
-    let tied = with(&tied_k, &tied_r, &harness::CLOSE_CLICKS);
-    assert!(tied.failures.is_empty() && tied.ties.len() == 1, "{tied:?}");
-    assert_eq!(with(&none, &none, &harness::CLOSE_CLICKS).failures.len(), 1);
-    assert_eq!(
-        with(&tied_k, &tied_r, &harness::MENU_CLICKS).failures.len(),
-        1
+    let (k, r) = tied();
+    let excused = close_tie("642,562", k, r, &harness::CLOSE_CLICKS);
+    assert!(
+        excused.failures.is_empty() && excused.ties.len() == 1,
+        "{excused:?}"
     );
-    let apart_k = frame(vec![candidate(300, 0.99), candidate(330, 0.95)]);
-    let apart_r = frame(vec![candidate(330, 0.99), candidate(300, 0.95)]);
+    for tap in ["641,562", "643,562", "642,563", "640,562x"] {
+        let (k, r) = tied();
+        assert!(
+            !close_tie(tap, k, r, &harness::CLOSE_CLICKS)
+                .failures
+                .is_empty(),
+            "{tap} was excused"
+        );
+    }
+    let (k, r) = tied();
     assert_eq!(
-        with(&apart_k, &apart_r, &harness::CLOSE_CLICKS)
+        close_tie("642,562", k, r, &harness::MENU_CLICKS)
             .failures
             .len(),
         1
     );
+    assert_eq!(
+        close_tie("642,562", Vec::new(), Vec::new(), &harness::CLOSE_CLICKS)
+            .failures
+            .len(),
+        1
+    );
+    let apart = close_tie(
+        "642,562",
+        vec![at(25, 0.99), at(27, 0.95)],
+        vec![at(27, 0.99), at(25, 0.95)],
+        &harness::CLOSE_CLICKS,
+    );
+    assert_eq!(apart.failures.len(), 1);
+}
+
+#[test]
+fn taps_of_one_step_must_all_come_from_each_sides_own_candidate() {
+    let tie = inputs("v_tie_master_skill");
+    assert_eq!(tie.expected[5], "40000000 click 1130,320 x1");
+    assert_eq!(tie.expected[7], "1660000000 click 849,310 x1");
+
+    let rust_mixed = with_line(&tie.actual, 5, "40000000 click 1130,320 x1");
+    let comparison = compare_with(&tie, &rust_mixed);
+    assert!(!comparison.failures.is_empty(), "{comparison:?}");
+
+    let kotlin_mixed = Inputs {
+        expected: with_line(&tie.expected, 7, "1660000000 click 909,310 x1"),
+        ..inputs("v_tie_master_skill")
+    };
+    let comparison = compare_with(&kotlin_mixed, &tie.actual);
+    assert!(!comparison.failures.is_empty(), "{comparison:?}");
 }
 
 #[test]

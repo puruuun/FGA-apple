@@ -1521,12 +1521,14 @@ pub const MENU_CLICKS: [&str; 4] = [
 
 pub const CLOSE_CLICKS: [&str; 1] = ["click close"];
 
-fn excused(
-    search: &Search<'_>,
-    frame: Option<&String>,
-    e: &str,
-    a: &str,
-) -> Option<(String, String)> {
+struct Excused {
+    kotlin: String,
+    rust: String,
+    k: Candidate,
+    r: Candidate,
+}
+
+fn excused(search: &Search<'_>, frame: Option<&String>, e: &str, a: &str) -> Option<Excused> {
     let lookup = |list: &Candidates| {
         frame
             .and_then(|f| list.iter().find(|(n, _)| n == f))
@@ -1553,7 +1555,30 @@ fn excused(
         }
         _ => false,
     };
-    tie.then(|| (describe(&kotlin), describe(&rust)))
+    tie.then(|| Excused {
+        kotlin: describe(&kotlin),
+        rust: describe(&rust),
+        k,
+        r,
+    })
+}
+
+fn from_other_side(search: &Search<'_>, line: &str, own: &Candidate, other: &Candidate) -> bool {
+    let derive = search.derive;
+    if let Some((step, value)) = result_line(line) {
+        return derive(step, other).as_deref() == Some(value)
+            && derive(step, own).as_deref() != Some(value);
+    }
+    if let Some((_, at, _)) = click_line(line) {
+        let derived = |c: &Candidate| {
+            search
+                .clicks
+                .iter()
+                .any(|step| derive(step, c).as_deref() == Some(at))
+        };
+        return derived(other) && !derived(own);
+    }
+    false
 }
 
 pub fn compare_searches(
@@ -1568,7 +1593,14 @@ pub fn compare_searches(
             .push(format!("length {} != {}", expected.len(), actual.len()));
     }
     let mut frame: Option<String> = None;
+    let mut group = 0;
+    let mut groups: Vec<usize> = Vec::new();
+    let mut tied: Vec<(usize, usize, Candidate, Candidate)> = Vec::new();
     for (index, (e, a)) in expected.iter().zip(actual).enumerate() {
+        groups.push(group);
+        if e.starts_with("= ") {
+            group += 1;
+        }
         if let Some(name) = e.split_once(" screenshot ").map(|(_, name)| name) {
             frame = Some(name.to_string());
         }
@@ -1606,20 +1638,53 @@ pub fn compare_searches(
             ));
             continue;
         }
-        if let Some((kotlin, rust)) = searches
-            .iter()
-            .find_map(|search| excused(search, frame.as_ref(), e, a))
+        if let Some((position, found)) =
+            searches.iter().enumerate().find_map(|(position, search)| {
+                excused(search, frame.as_ref(), e, a).map(|found| (position, found))
+            })
         {
             result.ties.push(format!(
-                "tie line {}: kotlin {e:?} [{kotlin}] rust {a:?} [{rust}]",
-                index + 1
+                "tie line {}: kotlin {e:?} [{}] rust {a:?} [{}]",
+                index + 1,
+                found.kotlin,
+                found.rust
             ));
+            tied.push((groups[index], position, found.k, found.r));
             continue;
         }
         result
             .failures
             .push(format!("line {}: kotlin {e:?} rust {a:?}", index + 1));
     }
+    for (tie_group, position, k, r) in &tied {
+        let search = &searches[*position];
+        if tied
+            .iter()
+            .any(|(g, p, k2, r2)| g == tie_group && p == position && (k2 != k || r2 != r))
+        {
+            result.failures.push(format!(
+                "step {tie_group}: ties chosen from different candidates"
+            ));
+        }
+        for (index, (e, a)) in expected.iter().zip(actual).enumerate() {
+            if groups[index] != *tie_group {
+                continue;
+            }
+            if from_other_side(search, e, k, r) {
+                result.failures.push(format!(
+                    "line {}: kotlin {e:?} is derived from the rust candidate",
+                    index + 1
+                ));
+            }
+            if from_other_side(search, a, r, k) {
+                result.failures.push(format!(
+                    "line {}: rust {a:?} is derived from the kotlin candidate",
+                    index + 1
+                ));
+            }
+        }
+    }
+    result.failures.dedup();
     result
 }
 
