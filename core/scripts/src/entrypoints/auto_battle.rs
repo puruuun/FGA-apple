@@ -86,7 +86,7 @@ impl fmt::Display for UnsupportedSetting {
             ),
             UnsupportedSetting::SupportGrandScore16 => write!(
                 f,
-                "the Grand score +16 condition ({}) is not supported on any server; turn it off",
+                "the Grand score +16 condition ({}) is not supported on Jp servers, where it is read; turn it off",
                 self.key()
             ),
             UnsupportedSetting::SupportNpLevel => write!(

@@ -6,6 +6,7 @@ pub mod preferred_support_selection;
 pub mod servant_selection;
 pub mod support_bounds_finder;
 pub mod support_friend_checker;
+pub mod support_score_selection;
 pub mod support_selection_grand_checker;
 pub mod support_selection_provider;
 pub mod support_selection_result;

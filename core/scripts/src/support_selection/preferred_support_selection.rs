@@ -5,6 +5,7 @@ use super::friend_selection::FriendSelection;
 use super::servant_selection::ServantSelection;
 use super::support_bounds_finder::{SupportBounds, SupportBoundsFinder};
 use super::support_friend_checker::SupportFriendChecker;
+use super::support_score_selection::SupportScoreSelection;
 use super::support_selection_provider::SupportSelectionProvider;
 use super::support_selection_result::SupportSelectionResult;
 use crate::entrypoints::auto_battle::ExitReason;
@@ -37,6 +38,7 @@ pub struct PreferredSupportSelection<'a, A: AutomataApi> {
     bounds_finder: SupportBoundsFinder,
     friend_checker: SupportFriendChecker,
     servant_selection: ServantSelection,
+    score_selection: SupportScoreSelection,
     ce_selection: CESelection,
     friend_selection: FriendSelection,
 }
@@ -49,6 +51,7 @@ impl<'a, A: AutomataApi> PreferredSupportSelection<'a, A> {
             bounds_finder: SupportBoundsFinder::new(),
             friend_checker: SupportFriendChecker::new(),
             servant_selection: ServantSelection::new(),
+            score_selection: SupportScoreSelection::new(),
             ce_selection: CESelection::new(),
             friend_selection: FriendSelection::new(),
         }
@@ -88,6 +91,7 @@ impl<'a, A: AutomataApi> PreferredSupportSelection<'a, A> {
         let matched =
             self.servant_selection
                 .check(fgo, prefs, &prefs.preferred_servants, bounds)?
+                && self.score_selection.check(fgo, prefs)?
                 && self
                     .ce_selection
                     .check(fgo, prefs, &prefs.preferred_ces, bounds)?
@@ -135,7 +139,7 @@ impl<A: AutomataApi> SupportSelectionProvider for PreferredSupportSelection<'_, 
             return Err(ExitReason::SupportSelectionPreferredNotSet.into());
         }
 
-        refuse_preferred_features(prefs)?;
+        refuse_preferred_features(prefs, self.fgo.prefs.game_server())?;
 
         self.fgo.api.use_same_snap_in(|| self.select_in_snapshot())
     }

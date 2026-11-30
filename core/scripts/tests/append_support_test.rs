@@ -81,15 +81,19 @@ fn fixture(enabled: bool, characters: &[&str], ce_names: &[&str]) -> Fixture {
     );
     let config = BattleConfig::from_store("", &BattleConfigFile::decode(&json).unwrap());
     let api = FakeApi {
-        find_all: Box::new(|_, tag| {
-            if tag == "SupportConfirmSetupButton" {
-                [408, 808]
-                    .iter()
-                    .map(|y| Match::new(Region::new(2100, y + 70, 61, 36).unwrap(), 0.9))
-                    .collect()
-            } else {
-                vec![Match::new(Region::new(200, 450, 100, 40).unwrap(), 0.9)]
-            }
+        find_all: Box::new(|region, tag| {
+            let (width, height, places) = match tag {
+                "SupportConfirmSetupButton" => (61, 36, vec![(2100, 478), (2100, 878)]),
+                "test:0" => (110, 44, vec![(region.x() + 5, region.y() + 5)]),
+                "CE:0" => (125, 44, vec![(region.x() + 5, region.y() + 5)]),
+                other => panic!("find_all {other}"),
+            };
+            places
+                .into_iter()
+                .map(|(x, y)| Region::new(x, y, width, height).unwrap())
+                .filter(|found| region.contains(found))
+                .map(|found| Match::new(found, 0.9))
+                .collect()
         }),
         exists: Box::new(|_, tag, _| {
             assert!(

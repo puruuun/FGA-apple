@@ -1,0 +1,9 @@
+0 screenshot list
+40000000 screenshot list
+80000000 screenshot list
+120000000 sleep 500000000
+620000000 screenshot list
+660000000 screenshot list
+700000000 click 627,277 x1
+= selectSupport ok
+= end
