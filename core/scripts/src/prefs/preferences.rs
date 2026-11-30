@@ -1,6 +1,7 @@
 use std::cell::Cell;
 use std::collections::BTreeMap;
-use std::sync::LazyLock;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
 use automata::PlatformPrefs;
@@ -112,11 +113,28 @@ impl PlatformPrefs for PreferencesPlatformPrefs {
     }
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct StopAfterThisRunSwitch(Arc<AtomicBool>);
+
+impl StopAfterThisRunSwitch {
+    pub fn new(value: bool) -> Self {
+        Self(Arc::new(AtomicBool::new(value)))
+    }
+
+    pub fn get(&self) -> bool {
+        self.0.load(Ordering::SeqCst)
+    }
+
+    pub fn set(&self, value: bool) {
+        self.0.store(value, Ordering::SeqCst);
+    }
+}
+
 pub struct Preferences {
     prefs: PrefsCore,
     game_server: Cell<GameServer>,
     selected_server_config_pref: PerServerConfigPrefs,
-    stop_after_this_run: Cell<bool>,
+    stop_after_this_run: StopAfterThisRunSwitch,
     completed_runs: Cell<Option<i32>>,
     platform_prefs: PreferencesPlatformPrefs,
 }
@@ -131,7 +149,7 @@ impl Preferences {
             prefs,
             game_server: Cell::new(game_server),
             selected_server_config_pref,
-            stop_after_this_run: Cell::new(prefs.stop_after_this_run),
+            stop_after_this_run: StopAfterThisRunSwitch::new(prefs.stop_after_this_run),
             completed_runs: Cell::new(None),
             platform_prefs: PreferencesPlatformPrefs {
                 debug_mode: prefs.debug_mode,
@@ -144,6 +162,10 @@ impl Preferences {
 
     pub fn set_game_server(&self, game_server: GameServer) {
         self.game_server.set(game_server);
+    }
+
+    pub fn stop_after_this_run_switch(&self) -> StopAfterThisRunSwitch {
+        self.stop_after_this_run.clone()
     }
 
     pub fn completed_runs(&self) -> Option<i32> {

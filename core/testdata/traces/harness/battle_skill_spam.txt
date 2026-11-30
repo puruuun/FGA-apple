@@ -1,0 +1,55 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 sleep 500000000
+540000000 screenshot battle
+580000000 log DefaultMasterOffset
+580000000 screenshot battle
+620000000 log ServantEnteredSlot
+620000000 screenshot battle
+660000000 screenshot battle
+700000000 log ServantEnteredSlot
+700000000 screenshot battle
+740000000 screenshot battle
+780000000 log ServantEnteredSlot
+780000000 screenshot battle
+820000000 sleep 250000000
+1070000000 screenshot later
+1110000000 click 74,579 x1
+1230000000 screenshot later
+1270000000 sleep 290000000
+1560000000 screenshot later
+1600000000 sleep 290000000
+1890000000 screenshot later
+1930000000 sleep 500000000
+2430000000 click 350,440 x1
+2550000000 click 1130,470 x1
+2670000000 screenshot later
+2710000000 sleep 290000000
+3000000000 screenshot later
+3040000000 sleep 290000000
+3330000000 screenshot later
+3370000000 sleep 290000000
+3660000000 screenshot later
+3700000000 sleep 290000000
+3990000000 screenshot later
+4030000000 sleep 290000000
+4320000000 screenshot later
+4360000000 sleep 290000000
+4650000000 screenshot later
+4690000000 screenshot later
+4730000000 sleep 250000000
+4980000000 screenshot later
+5020000000 click 1150,600 x1
+5140000000 screenshot cards1
+5180000000 sleep 2000000000
+7180000000 screenshot cards1
+7220000000 log CardDecision
+7220000000 log ClickingCards
+7220000000 click 1175,500 x1
+7340000000 click 150,500 x1
+7460000000 click 900,500 x1
+7580000000 sleep 500000000
+8080000000 sleep 500000000
+8580000000 screenshot result
+= battleLoop 1 0,0,1
+= end

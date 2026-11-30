@@ -1,0 +1,19 @@
+0 log FaceCardCheck
+0 screenshot flat
+= isIdle false
+= idle 1000 ok
+1040000000 screenshot near_flat
+= isIdle false
+= idle 1000 ok
+2080000000 screenshot intact
+= isIdle true
+= idle 1000 ok
+3120000000 screenshot covered
+= isIdle true
+= idle 1000 ok
+4160000000 screenshot covered_more
+= isIdle false
+= idle 1000 ok
+5200000000 screenshot near_flat_mark
+= isIdle true
+= end

@@ -1,0 +1,54 @@
+0 log FaceCardCheck
+0 sleep 500000000
+500000000 screenshot battle_w1
+540000000 log DefaultMasterOffset
+540000000 screenshot battle_w1
+580000000 log ServantEnteredSlot
+580000000 screenshot battle_w1
+620000000 screenshot battle_w1
+660000000 log ServantEnteredSlot
+660000000 screenshot battle_w1
+700000000 screenshot battle_w1
+740000000 log ServantEnteredSlot
+740000000 screenshot battle_w1
+780000000 click 1150,600 x1
+900000000 screenshot cards1
+940000000 sleep 2000000000
+2940000000 screenshot cards1
+2980000000 log CardDecision
+2980000000 log ClickingCards
+2980000000 click 1175,500 x1
+3100000000 click 150,500 x1
+3220000000 click 900,500 x1
+3340000000 sleep 500000000
+= performBattle 0,0,1
+= abandonRun -1,-1,0 A:A B:B C:C
+= resetState 0 A:A B:B C:C
+= idle 20000 ok
+23840000000 screenshot battle_r2
+23880000000 sleep 500000000
+24380000000 screenshot battle_r2
+24420000000 screenshot battle_r2
+24460000000 screenshot battle_r2
+24500000000 screenshot battle_r2
+24540000000 screenshot battle_r2
+24580000000 screenshot battle_r2
+24620000000 screenshot battle_r2
+24660000000 screenshot battle_r2
+24700000000 screenshot battle_r2
+24740000000 screenshot battle_r2
+24780000000 click 1150,600 x1
+24900000000 screenshot cards2
+24940000000 sleep 2000000000
+26940000000 screenshot cards2
+26980000000 log CardDecision
+26980000000 log ClickingCards
+26980000000 click 150,500 x1
+27100000000 click 900,500 x1
+27220000000 click 650,500 x1
+27340000000 sleep 500000000
+27840000000 sleep 500000000
+28340000000 screenshot result
+= battleLoop 1 0,0,1
+= resetState 1 A:A B:B C:C
+= end

@@ -47,6 +47,7 @@ use scripts::models::team_slot::TeamSlot;
 use scripts::modules::apply_brave_chains::ApplyBraveChains;
 use scripts::modules::auto_choose_target::AutoChooseTarget;
 use scripts::modules::auto_skill::AutoSkill;
+use scripts::modules::battle::Battle;
 use scripts::modules::battle_execution::BattleExecution;
 use scripts::modules::card::{Card, CardContext};
 use scripts::modules::card_parser::CardParser;
@@ -58,12 +59,13 @@ use scripts::modules::servant_tracker::ServantTracker;
 use scripts::modules::shuffle_until::{BattleHand, ShuffleUntil};
 use scripts::modules::skill_spam::SkillSpam;
 use scripts::modules::stage_tracker::StageTracker;
+use scripts::modules::unsupported_settings::SupportedConfig;
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::i_preferences::IPreferences;
 use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
 use scripts::prefs::preferences::{Preferences, PrefsCore};
-use scripts::script_error::ScriptError;
+use scripts::script_error::{ScriptError, ScriptResult};
 use vision::{CvPattern, GrayImage};
 
 pub const SCREEN_WIDTH: usize = 1280;
@@ -91,6 +93,9 @@ pub struct Recipe {
     pub steps: Vec<String>,
     prefs: Vec<(String, serde_json::Value)>,
     config: Vec<(String, serde_json::Value)>,
+    per_server: Vec<(String, serde_json::Value)>,
+    pub exit_at: Option<u64>,
+    pub stop_after_at: Option<u64>,
 }
 
 impl Recipe {
@@ -100,6 +105,9 @@ impl Recipe {
         let mut steps = Vec::new();
         let mut prefs = Vec::new();
         let mut config = Vec::new();
+        let mut per_server = Vec::new();
+        let mut exit_at = None;
+        let mut stop_after_at = None;
         for raw in text.lines() {
             let line = raw.trim();
             if line.is_empty() {
@@ -123,6 +131,18 @@ impl Recipe {
                     )
                     .unwrap(),
                 )),
+                "perServer" => per_server.push((
+                    words[1].to_string(),
+                    serde_json::from_str(words[2]).unwrap(),
+                )),
+                "exit" => {
+                    assert_eq!(words[1], "at");
+                    exit_at = Some(words[2].parse::<u64>().unwrap() * 1_000_000);
+                }
+                "stopAfterThisRun" => {
+                    assert_eq!(words[1], "at");
+                    stop_after_at = Some(words[2].parse::<u64>().unwrap() * 1_000_000);
+                }
                 "frame" => frames.push((words[1].to_string(), vec![line.to_string()])),
                 "fill" | "noise" | "paste" => frames.last_mut().unwrap().1.push(line.to_string()),
                 "show" => rules.push(match words[2] {
@@ -149,6 +169,9 @@ impl Recipe {
             steps,
             prefs,
             config,
+            per_server,
+            exit_at,
+            stop_after_at,
         }
     }
 
@@ -179,11 +202,17 @@ impl Recipe {
             PrefsCore::pref_types(),
         )
         .unwrap();
-        Preferences::new(
-            PrefsCore::from_store(&store),
-            GameServer::Kr,
-            PerServerConfigPrefs::default(),
-        )
+        let mut per_server = PerServerConfigPrefs::default();
+        for (key, value) in &self.per_server {
+            match key.as_str() {
+                "should_limit_runs" => per_server.should_limit_runs = value.as_bool().unwrap(),
+                "limit_runs" => {
+                    per_server.limit_runs = value.as_str().unwrap().parse().unwrap();
+                }
+                other => panic!("perServer {other}"),
+            }
+        }
+        Preferences::new(PrefsCore::from_store(&store), GameServer::Kr, per_server)
     }
 }
 
@@ -289,6 +318,7 @@ pub struct Host {
     pub fail_screenshots: Cell<bool>,
     pub exit_requested: Cell<bool>,
     pub screenshots: Cell<u32>,
+    stop_after_fired: Cell<bool>,
 }
 
 fn image_by_name(name: &str) -> Images {
@@ -323,6 +353,7 @@ impl Host {
             fail_screenshots: Cell::new(false),
             exit_requested: Cell::new(false),
             screenshots: Cell::new(0),
+            stop_after_fired: Cell::new(false),
         })
     }
 
@@ -337,7 +368,18 @@ impl Host {
     }
 
     pub fn idle(&self, nanos: u64) {
+        self.advance(nanos);
+    }
+
+    fn advance(&self, nanos: u64) {
         self.now.set(self.now.get() + nanos);
+        if let Some(at) = self.recipe.stop_after_at
+            && !self.stop_after_fired.get()
+            && self.now.get() >= at
+        {
+            self.stop_after_fired.set(true);
+            self.prefs.stop_after_this_run_switch().set(true);
+        }
     }
 
     pub fn trace(&self) -> Vec<String> {
@@ -428,7 +470,7 @@ impl ScreenshotService<VisionPattern> for Host {
         let name = self.current_frame();
         let frame = self.compose(&name)?;
         self.record(&format!("screenshot {name}"));
-        self.now.set(self.now.get() + SCREENSHOT_NS);
+        self.advance(SCREENSHOT_NS);
         Ok(Screenshot::Owned(frame))
     }
 }
@@ -444,7 +486,7 @@ impl GestureService for Host {
 
     fn click(&self, at: Location, times: i32) -> AutomataResult<()> {
         self.record(&format!("click {},{} x{times}", at.x, at.y));
-        self.now.set(self.now.get() + CLICK_NS);
+        self.advance(CLICK_NS);
         self.clicks.set(self.clicks.get() + 1);
         Ok(())
     }
@@ -458,14 +500,14 @@ impl Clock for Host {
     fn sleep(&self, duration: Duration) -> AutomataResult<Sleep> {
         let nanos = u64::try_from(duration.as_nanos()).unwrap();
         self.record(&format!("sleep {nanos}"));
-        self.now.set(self.now.get() + nanos);
+        self.advance(nanos);
         Ok(Sleep::Elapsed)
     }
 }
 
 impl ScriptControl for Host {
     fn is_exit_requested(&self) -> bool {
-        self.exit_requested.get()
+        self.exit_requested.get() || self.recipe.exit_at.is_some_and(|at| self.now.get() >= at)
     }
 
     fn is_paused(&self) -> bool {
@@ -538,7 +580,7 @@ impl IScriptMessages for Messages<'_> {
 
     fn log(&self, item: ScriptLog) {
         let detail = match &item {
-            ScriptLog::FaceCardReadings { readings, .. } => readings
+            ScriptLog::FaceCardReadings { readings, support } => readings
                 .iter()
                 .map(|reading| {
                     format!(
@@ -555,6 +597,10 @@ impl IScriptMessages for Messages<'_> {
                             .join(",")
                     )
                 })
+                .chain(std::iter::once(format!(
+                    " support={}",
+                    support.map_or("-", team_text)
+                )))
                 .collect::<String>(),
             _ => String::new(),
         };
@@ -1106,10 +1152,124 @@ fn run_step(r: &mut Run<'_, '_>, modules: &mut Modules, step: &str) -> Result<St
     })
 }
 
+const BATTLE_LOOP_TURNS: i32 = 20;
+
+pub const BATTLE_STEPS: [&str; 5] = [
+    "performBattle",
+    "isIdle",
+    "resetState",
+    "abandonRun",
+    "battleLoop",
+];
+
+fn battle_text(battle: &Battle<'_, Api<'_>>) -> String {
+    let state = battle.state();
+    format!(
+        "{},{},{}",
+        state.stage(),
+        state.turn(),
+        state.run_total_turns()
+    )
+}
+
+fn ending_of(error: &ScriptError) -> String {
+    if error.is_script_abort() {
+        "= abort".to_string()
+    } else {
+        format!("= error {}", error_text(error))
+    }
+}
+
+fn battle_step(
+    r: &Run<'_, '_>,
+    battle: &mut Battle<'_, Api<'_>>,
+    step: &str,
+) -> Result<String, ScriptError> {
+    Ok(match step {
+        "performBattle" => {
+            battle.perform_battle()?;
+            battle_text(battle)
+        }
+        "isIdle" => battle.is_idle()?.to_string(),
+        "resetState" => {
+            battle.reset_state()?;
+            format!(
+                "{} {}",
+                battle.state().runs(),
+                deployed_text(battle.tracker())
+            )
+        }
+        "abandonRun" => {
+            battle.abandon_run();
+            format!(
+                "{} {}",
+                battle_text(battle),
+                deployed_text(battle.tracker())
+            )
+        }
+        "battleLoop" => {
+            let mut turns = 0;
+            while turns < BATTLE_LOOP_TURNS
+                && r.fgo
+                    .api
+                    .use_same_snap_in(|| -> ScriptResult<bool> { battle.is_idle() })?
+            {
+                battle.perform_battle()?;
+                r.fgo.api.wait(Duration::from_millis(500), true)?;
+                turns += 1;
+            }
+            format!("{turns} {}", battle_text(battle))
+        }
+        other => panic!("battle step {other}"),
+    })
+}
+
+fn run_battle(r: &Run<'_, '_>, config: &BattleConfig, steps: &[String], clock: Rc<dyn Clock>) {
+    let supported = match SupportedConfig::check(config, r.fgo.prefs.game_server()) {
+        Ok(supported) => supported,
+        Err(reason) => {
+            r.host
+                .push(format!("= error {}", variant_name(format!("{reason:?}"))));
+            return;
+        }
+    };
+    let mut battle = match Battle::new(r.fgo, supported, clock) {
+        Ok(battle) => battle,
+        Err(error) => {
+            r.host.push(ending_of(&error));
+            return;
+        }
+    };
+    for step in steps {
+        let result = if let Some(ms) = step.strip_prefix("idle ") {
+            r.host.idle(ms.parse::<u64>().unwrap() * 1_000_000);
+            Ok("ok".to_string())
+        } else {
+            battle_step(r, &mut battle, step)
+        };
+        match result {
+            Ok(value) => r.host.push(format!("= {step} {value}")),
+            Err(error) => {
+                r.host.push(ending_of(&error));
+                return;
+            }
+        }
+    }
+    r.host.push("= end".to_string());
+}
+
 pub fn run(recipe_text: &str) -> Vec<String> {
     let host = Host::new(recipe_text);
     with_harness(&host, |mut r| {
         let steps = r.host.recipe.steps.clone();
+        if steps
+            .iter()
+            .any(|step| BATTLE_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
+        {
+            let config = r.host.recipe.battle_config();
+            run_battle(&r, &config, &steps, Rc::clone(&host) as Rc<dyn Clock>);
+            return;
+        }
         let mut modules = Modules::new(r.host.recipe.battle_config());
         let mut ending = "= end".to_string();
         if steps
@@ -1308,7 +1468,12 @@ const READINGS: &str = " log FaceCardReadings";
 type Reading = (String, Option<f64>, Vec<(String, f64)>);
 
 fn readings(line: &str) -> Option<(&str, Vec<Reading>)> {
+    readings_with_support(line).map(|(at, parsed, _)| (at, parsed))
+}
+
+fn readings_with_support(line: &str) -> Option<(&str, Vec<Reading>, String)> {
     let (at, rest) = line.split_once(READINGS)?;
+    let (rest, support) = rest.rsplit_once(" support=").unwrap_or((rest, ""));
     let mut parsed = Vec::new();
     for item in rest.split(' ').filter(|item| !item.is_empty()) {
         let mut parts = item.splitn(3, '/');
@@ -1324,15 +1489,19 @@ fn readings(line: &str) -> Option<(&str, Vec<Reading>)> {
         }
         parsed.push((card, tag, scores));
     }
-    Some((at, parsed))
+    Some((at, parsed, support.to_string()))
 }
 
 fn readings_close(expected: &str, actual: &str) -> bool {
-    let (Some((at_e, e)), Some((at_a, a))) = (readings(expected), readings(actual)) else {
+    let (Some((at_e, e, support_e)), Some((at_a, a, support_a))) = (
+        readings_with_support(expected),
+        readings_with_support(actual),
+    ) else {
         return false;
     };
     let close = |x: f64, y: f64| (x - y).abs() <= SCORE_TOLERANCE;
     at_e == at_a
+        && support_e == support_a
         && e.len() == a.len()
         && e.iter().zip(&a).all(|((ce, te, se), (ca, ta, sa))| {
             ce == ca
@@ -1350,11 +1519,30 @@ fn readings_close(expected: &str, actual: &str) -> bool {
 }
 
 fn step_readings(lines: &[String], index: usize) -> Option<Vec<Reading>> {
+    step_support(lines, index).map(|(parsed, _)| parsed)
+}
+
+fn step_support(lines: &[String], index: usize) -> Option<(Vec<Reading>, String)> {
     lines[..index]
         .iter()
         .rev()
         .take_while(|line| !line.starts_with("= "))
-        .find_map(|line| readings(line).map(|(_, parsed)| parsed))
+        .find_map(|line| readings_with_support(line).map(|(_, parsed, support)| (parsed, support)))
+}
+
+fn in_grouping_order(groups: &[(String, Vec<char>)], support: &str) -> bool {
+    let mut rest: Vec<&(String, Vec<char>)> = groups.iter().collect();
+    if support != "-" {
+        if rest.first().is_none_or(|(team, _)| team != support) {
+            return false;
+        }
+        rest.remove(0);
+    }
+    let firsts: Vec<Option<char>> = rest
+        .iter()
+        .map(|(_, faces)| faces.iter().min().copied())
+        .collect();
+    firsts.iter().all(Option::is_some) && firsts.windows(2).all(|pair| pair[0] < pair[1])
 }
 
 fn owners(value: &str) -> Option<HashMap<char, String>> {
@@ -1387,14 +1575,17 @@ fn face_tie(
     value_e: &str,
     value_a: &str,
 ) -> bool {
-    let (Some(kotlin), Some(rust), Some(owners_k), Some(owners_r)) = (
-        step_readings(expected, index),
-        step_readings(actual, index),
+    let (Some((kotlin, support_k)), Some((rust, support_r)), Some(owners_k), Some(owners_r)) = (
+        step_support(expected, index),
+        step_support(actual, index),
         owners(value_e),
         owners(value_a),
     ) else {
         return false;
     };
+    if support_k.is_empty() {
+        return false;
+    }
     let empty = |value: &str| -> Vec<String> {
         value
             .split(' ')
@@ -1445,6 +1636,8 @@ fn face_tie(
     !differing.is_empty()
         && kept(&groups_k, &differing) == kept(&groups_r, &differing)
         && same_order_inside_groups(&groups_k, &groups_r)
+        && in_grouping_order(&groups_k, &support_k)
+        && in_grouping_order(&groups_r, &support_r)
 }
 
 fn groups(value: &str) -> Vec<(String, Vec<char>)> {
@@ -1510,6 +1703,7 @@ pub struct Search<'s> {
     pub rust: &'s Candidates,
     pub derive: &'s dyn Fn(&str, &Candidate) -> Option<String>,
     pub clicks: &'s [&'s str],
+    pub once: bool,
 }
 
 pub const MENU_CLICKS: [&str; 4] = [
@@ -1593,17 +1787,15 @@ pub fn compare_searches(
             .push(format!("length {} != {}", expected.len(), actual.len()));
     }
     let mut frame: Option<String> = None;
-    let mut group = 0;
-    let mut groups: Vec<usize> = Vec::new();
+    let mut segment = 0;
+    let mut segments: Vec<usize> = Vec::new();
     let mut tied: Vec<(usize, usize, Candidate, Candidate)> = Vec::new();
     for (index, (e, a)) in expected.iter().zip(actual).enumerate() {
-        groups.push(group);
-        if e.starts_with("= ") {
-            group += 1;
-        }
         if let Some(name) = e.split_once(" screenshot ").map(|(_, name)| name) {
             frame = Some(name.to_string());
+            segment += 1;
         }
+        segments.push(segment);
         if e == a {
             continue;
         }
@@ -1649,25 +1841,30 @@ pub fn compare_searches(
                 found.kotlin,
                 found.rust
             ));
-            tied.push((groups[index], position, found.k, found.r));
+            let scope = if searches[position].once {
+                0
+            } else {
+                segments[index]
+            };
+            tied.push((scope, position, found.k, found.r));
             continue;
         }
         result
             .failures
             .push(format!("line {}: kotlin {e:?} rust {a:?}", index + 1));
     }
-    for (tie_group, position, k, r) in &tied {
+    for (scope, position, k, r) in &tied {
         let search = &searches[*position];
         if tied
             .iter()
-            .any(|(g, p, k2, r2)| g == tie_group && p == position && (k2 != k || r2 != r))
+            .any(|(g, p, k2, r2)| g == scope && p == position && (k2 != k || r2 != r))
         {
             result.failures.push(format!(
-                "step {tie_group}: ties chosen from different candidates"
+                "search {position} scope {scope}: ties chosen from different candidates"
             ));
         }
         for (index, (e, a)) in expected.iter().zip(actual).enumerate() {
-            if groups[index] != *tie_group {
+            if !search.once && segments[index] != *scope {
                 continue;
             }
             if from_other_side(search, e, k, r) {
@@ -1703,6 +1900,7 @@ pub fn compare(
             rust: rust_candidates,
             derive,
             clicks: &MENU_CLICKS,
+            once: true,
         }],
     )
 }

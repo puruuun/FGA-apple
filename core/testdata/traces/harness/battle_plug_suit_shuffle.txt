@@ -1,0 +1,99 @@
+0 log FaceCardCheck
+0 screenshot battle_w1
+40000000 sleep 500000000
+540000000 screenshot battle_w1
+580000000 log DefaultMasterOffset
+580000000 screenshot battle_w1
+620000000 log ServantEnteredSlot
+620000000 screenshot battle_w1
+660000000 screenshot battle_w1
+700000000 log ServantEnteredSlot
+700000000 screenshot battle_w1
+740000000 screenshot battle_w1
+780000000 log ServantEnteredSlot
+780000000 screenshot battle_w1
+820000000 click 1150,600 x1
+940000000 screenshot cards_bad
+980000000 sleep 2000000000
+2980000000 screenshot cards_bad
+3020000000 click 1200,685 x1
+3140000000 click 1131,320 x1
+3260000000 sleep 1500000000
+4760000000 click 1020,310 x1
+4880000000 screenshot battle_w1
+4920000000 sleep 290000000
+5210000000 screenshot battle_w1
+5250000000 sleep 290000000
+5540000000 screenshot battle_w1
+5580000000 click 1130,470 x1
+5700000000 screenshot cards_good
+5740000000 screenshot cards_good
+5780000000 sleep 290000000
+6070000000 screenshot cards_good
+6110000000 sleep 290000000
+6400000000 screenshot cards_good
+6440000000 sleep 290000000
+6730000000 screenshot cards_good
+6770000000 sleep 290000000
+7060000000 screenshot cards_good
+7100000000 sleep 290000000
+7390000000 screenshot cards_good
+7430000000 sleep 290000000
+7720000000 screenshot cards_good
+7760000000 sleep 290000000
+8050000000 screenshot cards_good
+8090000000 sleep 290000000
+8380000000 screenshot cards_good
+8420000000 sleep 290000000
+8710000000 screenshot cards_good
+8750000000 sleep 290000000
+9040000000 screenshot cards_good
+9080000000 sleep 290000000
+9370000000 screenshot cards_good
+9410000000 sleep 290000000
+9700000000 screenshot cards_good
+9740000000 sleep 290000000
+10030000000 screenshot cards_good
+10070000000 sleep 290000000
+10360000000 screenshot cards_good
+10400000000 sleep 290000000
+10690000000 screenshot cards_good
+10730000000 sleep 290000000
+11020000000 screenshot cards_good
+11060000000 click 1150,600 x1
+11180000000 screenshot cards_good
+11220000000 sleep 2000000000
+13220000000 screenshot cards_good
+13260000000 log CardDecision
+13260000000 log ClickingCards
+13260000000 click 1175,500 x1
+13380000000 click 150,500 x1
+13500000000 click 900,500 x1
+13620000000 sleep 500000000
+14120000000 sleep 500000000
+14620000000 screenshot battle_w1
+14660000000 sleep 500000000
+15160000000 screenshot battle_w1
+15200000000 screenshot battle_w1
+15240000000 screenshot battle_w1
+15280000000 screenshot battle_w1
+15320000000 screenshot battle_w1
+15360000000 screenshot battle_w1
+15400000000 screenshot battle_w1
+15440000000 screenshot battle_w1
+15480000000 screenshot battle_w1
+15520000000 screenshot battle_w1
+15560000000 click 1150,600 x1
+15680000000 screenshot cards_bad
+15720000000 sleep 2000000000
+17720000000 screenshot cards_bad
+17760000000 log CardDecision
+17760000000 log ClickingCards
+17760000000 click 650,500 x1
+17880000000 click 900,500 x1
+18000000000 click 150,500 x1
+18120000000 sleep 500000000
+18620000000 sleep 500000000
+19120000000 screenshot result
+= battleLoop 2 0,1,2
+= end

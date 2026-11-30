@@ -1,0 +1,77 @@
+0 log FaceCardCheck
+0 screenshot battle_w1
+40000000 sleep 700000000
+740000000 screenshot battle_w1
+780000000 log DefaultMasterOffset
+780000000 sleep 2000000000
+2780000000 screenshot battle_w1
+2820000000 log ServantEnteredSlot
+2820000000 screenshot battle_w1
+2860000000 screenshot battle_w1
+2900000000 log ServantEnteredSlot
+2900000000 screenshot battle_w1
+2940000000 screenshot battle_w1
+2980000000 log ServantEnteredSlot
+2980000000 screenshot battle_w1
+3020000000 click 1150,600 x1
+3140000000 screenshot cards1
+3180000000 sleep 2000000000
+5180000000 screenshot cards1
+5220000000 log CardDecision
+5220000000 log ClickingCards
+5220000000 click 150,500 x1
+5340000000 click 900,500 x1
+5460000000 click 1175,500 x1
+5580000000 sleep 500000000
+6080000000 sleep 500000000
+6580000000 screenshot battle_w2
+6620000000 sleep 700000000
+7320000000 screenshot battle_w2
+7360000000 sleep 2000000000
+9360000000 screenshot battle_w2
+9400000000 screenshot battle_w2
+9440000000 screenshot battle_w2
+9480000000 screenshot battle_w2
+9520000000 screenshot battle_w2
+9560000000 screenshot battle_w2
+9600000000 screenshot battle_w2
+9640000000 screenshot battle_w2
+9680000000 screenshot battle_w2
+9720000000 click 1150,600 x1
+9840000000 screenshot cards2
+9880000000 sleep 2000000000
+11880000000 screenshot cards2
+11920000000 log CardDecision
+11920000000 log ClickingCards
+11920000000 click 150,500 x1
+12040000000 click 375,500 x1
+12160000000 click 650,500 x1
+12280000000 sleep 500000000
+12780000000 sleep 500000000
+13280000000 screenshot battle_w3
+13320000000 sleep 700000000
+14020000000 screenshot battle_w3
+14060000000 sleep 2000000000
+16060000000 screenshot battle_w3
+16100000000 screenshot battle_w3
+16140000000 screenshot battle_w3
+16180000000 screenshot battle_w3
+16220000000 screenshot battle_w3
+16260000000 screenshot battle_w3
+16300000000 screenshot battle_w3
+16340000000 screenshot battle_w3
+16380000000 screenshot battle_w3
+16420000000 click 1150,600 x1
+16540000000 screenshot cards3
+16580000000 sleep 2000000000
+18580000000 screenshot cards3
+18620000000 log CardDecision
+18620000000 log ClickingCards
+18620000000 click 150,500 x1
+18740000000 click 375,500 x1
+18860000000 click 1175,500 x1
+18980000000 sleep 500000000
+19480000000 sleep 500000000
+19980000000 screenshot result
+= battleLoop 3 2,0,3
+= end
