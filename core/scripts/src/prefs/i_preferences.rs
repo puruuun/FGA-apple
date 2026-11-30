@@ -35,4 +35,24 @@ pub trait IPreferences {
     fn support(&self) -> SupportPreferencesCommon;
 
     fn support_tuning(&self) -> FeatureTuning;
+
+    fn story_skip(&self) -> bool;
+
+    fn stop_on_ce_get(&self) -> bool;
+
+    fn stop_on_first_clear_rewards(&self) -> bool;
+
+    fn boost_item_selection_mode(&self) -> i32;
+
+    fn screenshot_drops(&self) -> bool;
+
+    fn screenshot_bond(&self) -> bool;
+
+    fn mission_popup_clear(&self) -> bool;
+
+    fn mission_popup_clear_duration(&self) -> Duration;
+
+    fn bond_tracking_feature_enabled(&self) -> bool;
+
+    fn ignore_quest_item_usage(&self) -> bool;
 }

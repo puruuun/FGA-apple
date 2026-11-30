@@ -83,9 +83,9 @@ fn fixture(enabled: bool, characters: &[&str], ce_names: &[&str]) -> Fixture {
     let api = FakeApi {
         find_all: Box::new(|region, tag| {
             let (width, height, places) = match tag {
-                "SupportConfirmSetupButton" => (61, 36, vec![(2100, 478), (2100, 878)]),
-                "test:0" => (110, 44, vec![(region.x() + 5, region.y() + 5)]),
-                "CE:0" => (125, 44, vec![(region.x() + 5, region.y() + 5)]),
+                "SupportConfirmSetupButton" => (178, 86, vec![(2100, 478), (2100, 878)]),
+                "test:0" => (220, 88, vec![(region.x() + 10, region.y() + 10)]),
+                "CE:0" => (250, 88, vec![(region.x() + 10, region.y() + 10)]),
                 other => panic!("find_all {other}"),
             };
             places

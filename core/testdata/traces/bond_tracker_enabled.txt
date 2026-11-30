@@ -1,0 +1,56 @@
+En feature=false track=false stop=false enabled=false
+En feature=false track=false stop=true enabled=false
+En feature=false track=true stop=false enabled=false
+En feature=false track=true stop=true enabled=false
+En feature=true track=false stop=false enabled=false
+En feature=true track=false stop=true enabled=false
+En feature=true track=true stop=false enabled=false
+En feature=true track=true stop=true enabled=false
+En BFGO feature=false track=false stop=false enabled=false
+En BFGO feature=false track=false stop=true enabled=false
+En BFGO feature=false track=true stop=false enabled=false
+En BFGO feature=false track=true stop=true enabled=false
+En BFGO feature=true track=false stop=false enabled=false
+En BFGO feature=true track=false stop=true enabled=false
+En BFGO feature=true track=true stop=false enabled=false
+En BFGO feature=true track=true stop=true enabled=false
+Jp feature=false track=false stop=false enabled=false
+Jp feature=false track=false stop=true enabled=false
+Jp feature=false track=true stop=false enabled=false
+Jp feature=false track=true stop=true enabled=false
+Jp feature=true track=false stop=false enabled=false
+Jp feature=true track=false stop=true enabled=true
+Jp feature=true track=true stop=false enabled=true
+Jp feature=true track=true stop=true enabled=true
+Jp BFGO feature=false track=false stop=false enabled=false
+Jp BFGO feature=false track=false stop=true enabled=false
+Jp BFGO feature=false track=true stop=false enabled=false
+Jp BFGO feature=false track=true stop=true enabled=false
+Jp BFGO feature=true track=false stop=false enabled=false
+Jp BFGO feature=true track=false stop=true enabled=true
+Jp BFGO feature=true track=true stop=false enabled=true
+Jp BFGO feature=true track=true stop=true enabled=true
+Cn feature=false track=false stop=false enabled=false
+Cn feature=false track=false stop=true enabled=false
+Cn feature=false track=true stop=false enabled=false
+Cn feature=false track=true stop=true enabled=false
+Cn feature=true track=false stop=false enabled=false
+Cn feature=true track=false stop=true enabled=false
+Cn feature=true track=true stop=false enabled=false
+Cn feature=true track=true stop=true enabled=false
+Tw feature=false track=false stop=false enabled=false
+Tw feature=false track=false stop=true enabled=false
+Tw feature=false track=true stop=false enabled=false
+Tw feature=false track=true stop=true enabled=false
+Tw feature=true track=false stop=false enabled=false
+Tw feature=true track=false stop=true enabled=false
+Tw feature=true track=true stop=false enabled=false
+Tw feature=true track=true stop=true enabled=false
+Kr feature=false track=false stop=false enabled=false
+Kr feature=false track=false stop=true enabled=false
+Kr feature=false track=true stop=false enabled=false
+Kr feature=false track=true stop=true enabled=false
+Kr feature=true track=false stop=false enabled=false
+Kr feature=true track=false stop=true enabled=true
+Kr feature=true track=true stop=false enabled=true
+Kr feature=true track=true stop=true enabled=true

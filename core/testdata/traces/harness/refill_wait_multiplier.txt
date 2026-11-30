@@ -1,0 +1,14 @@
+0 screenshot stamina
+40000000 click 1015,520 x1
+160000000 click 375,490 x1
+280000000 sleep 1500000000
+1780000000 click 825,560 x1
+1900000000 sleep 4500000000
+= refill ok
+6400000000 screenshot stamina
+6440000000 click 640,620 x1
+6560000000 notify WaitForAPRegen
+6560000000 sleep 90000000000
+= refill ok
+= refills 1
+= end

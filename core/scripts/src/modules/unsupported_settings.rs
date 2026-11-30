@@ -2,10 +2,16 @@ use super::turn_limit_retreat::TurnLimitRetreat;
 use crate::entrypoints::auto_battle::{ExitReason, UnsupportedSetting};
 use crate::enums::command_start_mode::CommandStartMode;
 use crate::enums::game_server_enum::GameServer;
+use crate::enums::refill_resource_enum::RefillResourceEnum;
 use crate::enums::support_selection_mode_enum::SupportSelectionModeEnum;
+use crate::locations::locations::Locations;
+use crate::models::boost_item::BoostItem;
 use crate::prefs::battle_config::BattleConfig;
+use crate::prefs::i_preferences::IPreferences;
+use crate::prefs::per_server_config_prefs::PerServerConfigPrefs;
 use crate::prefs::support_preferences::SupportPreferences;
 use crate::support_selection::support_score_selection::SupportScoreSelection;
+use automata::Location;
 
 pub fn refuse_card_count_start(config: &BattleConfig) -> Result<(), ExitReason> {
     if config.command_start_mode == CommandStartMode::CardCount {
@@ -97,5 +103,94 @@ impl<'c> SupportedConfig<'c> {
 
     pub fn game_server(&self) -> GameServer {
         self.game_server
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CopperRefill {
+    _checked: (),
+}
+
+impl CopperRefill {
+    pub fn locations(self, locations: &Locations<'_>) -> Vec<Location> {
+        locations.locate_refill_resource(RefillResourceEnum::Copper)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RefillPlan {
+    Off,
+    Copper(CopperRefill),
+}
+
+pub fn refill_plan(per_server: &PerServerConfigPrefs) -> Result<RefillPlan, ExitReason> {
+    if per_server.resources.is_empty() {
+        return Ok(RefillPlan::Off);
+    }
+    if per_server.resources != [RefillResourceEnum::Copper] {
+        return Err(ExitReason::UnsupportedSetting(
+            UnsupportedSetting::RefillResources,
+        ));
+    }
+    if per_server.selected_apple != RefillResourceEnum::Copper {
+        return Err(ExitReason::UnsupportedSetting(
+            UnsupportedSetting::RefillSelectedApple,
+        ));
+    }
+    Ok(RefillPlan::Copper(CopperRefill { _checked: () }))
+}
+
+pub fn bond_tracking_enabled(config: &BattleConfig, prefs: &dyn IPreferences) -> bool {
+    prefs.bond_tracking_feature_enabled()
+        && (config.stop_on_bond_max || config.track_bond)
+        && matches!(prefs.game_server(), GameServer::Kr | GameServer::Jp(_))
+}
+
+pub fn refuse_unsupported_run(
+    config: &BattleConfig,
+    prefs: &dyn IPreferences,
+) -> Result<RefillPlan, ExitReason> {
+    let refuse = |setting| Err(ExitReason::UnsupportedSetting(setting));
+    let plan = refill_plan(prefs.selected_server_config_pref())?;
+    if prefs.screenshot_drops() {
+        return refuse(UnsupportedSetting::ScreenshotDrops);
+    }
+    if prefs.screenshot_bond() {
+        return refuse(UnsupportedSetting::ScreenshotBond);
+    }
+    if BoostItem::of(prefs.boost_item_selection_mode()) != BoostItem::Disabled {
+        return refuse(UnsupportedSetting::BoostItem);
+    }
+    if bond_tracking_enabled(config, prefs) {
+        return refuse(UnsupportedSetting::BondTracking);
+    }
+    if !config.materials.is_empty() {
+        return refuse(UnsupportedSetting::Materials);
+    }
+    if prefs.selected_server_config_pref().should_limit_mats {
+        return refuse(UnsupportedSetting::LimitMaterials);
+    }
+    Ok(plan)
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct SupportedRun<'c> {
+    supported: SupportedConfig<'c>,
+    refill: RefillPlan,
+}
+
+impl<'c> SupportedRun<'c> {
+    pub fn check(config: &'c BattleConfig, prefs: &dyn IPreferences) -> Result<Self, ExitReason> {
+        let supported = SupportedConfig::check(config, prefs.game_server())?;
+        let refill = refuse_unsupported_run(config, prefs)?;
+        Ok(Self { supported, refill })
+    }
+
+    pub fn supported(&self) -> SupportedConfig<'c> {
+        self.supported
+    }
+
+    pub fn refill(&self) -> RefillPlan {
+        self.refill
     }
 }

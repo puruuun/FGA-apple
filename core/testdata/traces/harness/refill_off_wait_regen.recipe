@@ -1,0 +1,11 @@
+screen 1280 720
+server Kr
+perServer copperApple "5"
+perServer wait_for_ap_regeneration true
+frame stamina 40
+noise 280 80 190 190 20 220 11
+paste 328 128 Stamina
+step refill
+step refill
+step refills
+step autoDecrement

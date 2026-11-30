@@ -9,6 +9,9 @@ use crate::models::team_slot::TeamSlot;
 pub enum ScriptNotify {
     GrandScoreNotSupported,
     SupportListUpdatingIn(Duration),
+    WaitForAPRegen {
+        minutes: i32,
+    },
     FailedToDetermineCards {
         cards: Vec<Face>,
         unknown_card_types: bool,

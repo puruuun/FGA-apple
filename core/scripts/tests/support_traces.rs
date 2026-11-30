@@ -93,6 +93,9 @@ scenarios!(
     support_star_region_corner,
     support_servant_friend_lock_crops,
     support_blank_ce_threshold,
+    support_grand16_kr_blank_rows,
+    support_grand16_kr_no_servant,
+    support_star_region_far_corner,
 );
 
 #[test]

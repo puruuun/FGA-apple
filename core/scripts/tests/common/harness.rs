@@ -18,6 +18,7 @@ use automata::{
 };
 use scripts::entrypoints::auto_battle::is_in_support;
 use scripts::enums::game_server_enum::GameServer;
+use scripts::enums::refill_resource_enum::RefillResourceEnum;
 use scripts::enums::support_class::SupportClass;
 use scripts::fgo_automata_api::FgoAutomataApi;
 use scripts::fgo_game_area_manager::FgoGameAreaManager;
@@ -58,6 +59,7 @@ use scripts::modules::caster::{Caster, CasterOps, DEFAULT_ANIMATION_TIMEOUT};
 use scripts::modules::command_hand::CommandHand;
 use scripts::modules::command_start_gate::CommandStartGate;
 use scripts::modules::connection_retry::ConnectionRetry;
+use scripts::modules::refill::Refill;
 use scripts::modules::servant_tracker::ServantTracker;
 use scripts::modules::shuffle_until::{BattleHand, ShuffleUntil};
 use scripts::modules::skill_spam::SkillSpam;
@@ -67,7 +69,7 @@ use scripts::modules::support_class_picker::SupportClassPicker;
 use scripts::modules::support_screen::{RealSupportScreen, SupportScreen};
 use scripts::modules::support_screen_refresher::SupportScreenRefresher;
 use scripts::modules::support_selection_loop::SupportSelectionLoop;
-use scripts::modules::unsupported_settings::SupportedConfig;
+use scripts::modules::unsupported_settings::{SupportedConfig, SupportedRun};
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::i_preferences::IPreferences;
@@ -249,6 +251,28 @@ impl Recipe {
                 "should_limit_runs" => per_server.should_limit_runs = value.as_bool().unwrap(),
                 "limit_runs" => {
                     per_server.limit_runs = value.as_str().unwrap().parse().unwrap();
+                }
+                "refill_resource_x" => {
+                    per_server.resources = value
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|name| RefillResourceEnum::from_name(name.as_str().unwrap()).unwrap())
+                        .collect();
+                }
+                "selected_apple" => {
+                    per_server.selected_apple =
+                        RefillResourceEnum::from_name(value.as_str().unwrap()).unwrap();
+                }
+                "copperApple" => {
+                    per_server.copper_apple = value.as_str().unwrap().parse().unwrap();
+                }
+                "goldApple" => {
+                    per_server.gold_apple = value.as_str().unwrap().parse().unwrap();
+                }
+                "should_limit_mats" => per_server.should_limit_mats = value.as_bool().unwrap(),
+                "wait_for_ap_regeneration" => {
+                    per_server.wait_for_ap_regen = value.as_bool().unwrap();
                 }
                 other => panic!("perServer {other}"),
             }
@@ -1397,6 +1421,13 @@ pub fn run(recipe_text: &str) -> Vec<String> {
         let steps = r.host.recipe.steps.clone();
         if steps
             .iter()
+            .any(|step| REFILL_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
+        {
+            run_refill(&r, &steps);
+            return;
+        }
+        if steps
+            .iter()
             .any(|step| SUPPORT_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
         {
             run_support(&r, &steps, Rc::clone(&host) as Rc<dyn Clock>);
@@ -1434,6 +1465,44 @@ pub fn run(recipe_text: &str) -> Vec<String> {
         r.host.push(ending);
     });
     host.trace()
+}
+
+pub const REFILL_STEPS: [&str; 3] = ["refill", "refills", "autoDecrement"];
+
+fn run_refill(r: &Run<'_, '_>, steps: &[String]) {
+    let config = r.host.recipe.battle_config();
+    let supported = match SupportedRun::check(&config, &r.host.prefs) {
+        Ok(supported) => supported,
+        Err(reason) => {
+            r.host
+                .push(format!("= error {}", variant_name(format!("{reason:?}"))));
+            return;
+        }
+    };
+    let mut refill = Refill::new(supported.refill());
+    for step in steps {
+        let result: ScriptResult<String> = match step.as_str() {
+            "refill" => refill.refill(r.fgo).map(|()| "ok".to_string()),
+            "refills" => Ok(refill.times_refilled().to_string()),
+            "autoDecrement" => Ok(refill.current_apple_count_after(&r.host.prefs).to_string()),
+            other => {
+                if let Some(ms) = other.strip_prefix("idle ") {
+                    r.host.idle(ms.parse::<u64>().unwrap() * 1_000_000);
+                    Ok("ok".to_string())
+                } else {
+                    panic!("refill step {other}")
+                }
+            }
+        };
+        match result {
+            Ok(value) => r.host.push(format!("= {step} {value}")),
+            Err(error) => {
+                r.host.push(ending_of(&error));
+                return;
+            }
+        }
+    }
+    r.host.push("= end".to_string());
 }
 
 pub const SUPPORT_STEPS: [&str; 27] = [

@@ -54,6 +54,7 @@ pub mod modules {
     pub mod face_card_check_policy;
     pub mod face_card_grouping;
     pub mod face_card_priority;
+    pub mod refill;
     pub mod servant_tracker;
     pub mod shuffle_checker;
     pub mod shuffle_until;

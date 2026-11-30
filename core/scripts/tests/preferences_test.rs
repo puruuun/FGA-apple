@@ -82,6 +82,34 @@ fn every_case_reads_the_battle_keys_like_the_original() {
                 Value::from(prefs.support().swipes_per_update),
             ),
             ("maxUpdates", Value::from(prefs.support().max_updates)),
+            ("storySkip", Value::from(prefs.story_skip())),
+            ("stopOnCEGet", Value::from(prefs.stop_on_ce_get())),
+            (
+                "stopOnFirstClearRewards",
+                Value::from(prefs.stop_on_first_clear_rewards()),
+            ),
+            (
+                "boostItemSelectionMode",
+                Value::from(prefs.boost_item_selection_mode()),
+            ),
+            ("screenshotDrops", Value::from(prefs.screenshot_drops())),
+            ("screenshotBond", Value::from(prefs.screenshot_bond())),
+            (
+                "missionPopupClear",
+                Value::from(prefs.mission_popup_clear()),
+            ),
+            (
+                "missionPopupClearDuration",
+                millis(prefs.mission_popup_clear_duration()),
+            ),
+            (
+                "bondTrackingFeatureEnabled",
+                Value::from(prefs.bond_tracking_feature_enabled()),
+            ),
+            (
+                "ignoreQuestItemUsage",
+                Value::from(prefs.ignore_quest_item_usage()),
+            ),
         ];
         for (key, value) in actual {
             let wanted = &expected[key];
