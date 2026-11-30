@@ -1,5 +1,7 @@
 use std::fmt;
 
+use crate::modules::shuffle_until::ShuffleEndReason;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExitReason {
     LimitRuns(i32),
@@ -8,6 +10,11 @@ pub enum ExitReason {
     CardPriorityParseError(String),
     StopAfterThisRun,
     OutOfCommandSpells,
+    ShuffleUntilReturnFailed,
+    ShuffleUntilUnmet {
+        reason: ShuffleEndReason,
+        presses: i32,
+    },
     UnsupportedSetting(UnsupportedSetting),
 }
 
@@ -56,6 +63,12 @@ impl fmt::Display for ExitReason {
             ExitReason::CardPriorityParseError(message) => f.write_str(message),
             ExitReason::StopAfterThisRun => f.write_str("stopped after this run"),
             ExitReason::OutOfCommandSpells => f.write_str("out of command spells"),
+            ExitReason::ShuffleUntilReturnFailed => {
+                f.write_str("shuffle did not return to the battle screen")
+            }
+            ExitReason::ShuffleUntilUnmet { reason, presses } => {
+                write!(f, "shuffle ended unmet: {reason} after {presses} presses")
+            }
             ExitReason::UnsupportedSetting(setting) => setting.fmt(f),
         }
     }

@@ -110,3 +110,145 @@ mod command_position {
         assert_eq!(state.command_total_turn(), 0);
     }
 }
+
+#[path = "common/fakes.rs"]
+mod fakes;
+
+mod clicking {
+    use super::{ENTRY0, ENTRY1, ENTRY2, battle, fakes};
+    use fakes::{FakeCaster, World};
+    use scripts::enums::brave_chain_enum::BraveChainEnum;
+    use scripts::enums::card_priority_split::CardPrioritySplit;
+    use scripts::models::battle::battle_state::BattleState;
+    use scripts::models::battle::command_position::CommandPosition;
+    use scripts::models::card_priority_per_wave::CardPriorityPerWave;
+    use scripts::models::command_card::CommandCard;
+    use scripts::models::command_card::Face::{self, A, B, C, D, E};
+    use scripts::models::field_slot::FieldSlot;
+    use scripts::models::np_usage::NPUsage;
+    use scripts::models::team_slot::TeamSlot;
+    use scripts::modules::battle_execution::BattleExecution;
+    use scripts::prefs::execution_profile::ExecutionProfile;
+
+    fn face0() -> Vec<CommandCard> {
+        faces(&[A, E, B])
+    }
+
+    fn face1() -> Vec<CommandCard> {
+        faces(&[B, E, C])
+    }
+
+    fn face2() -> Vec<CommandCard> {
+        faces(&[C, D, A])
+    }
+
+    fn faces(list: &[Face]) -> Vec<CommandCard> {
+        list.iter().map(|f| CommandCard::Face(*f)).collect()
+    }
+
+    fn three() -> String {
+        [ENTRY0, ENTRY1, ENTRY2].join("\n")
+    }
+
+    struct Fixture {
+        world: World,
+        execution: BattleExecution,
+        state: BattleState<automata::VisionPattern>,
+    }
+
+    impl Fixture {
+        fn new(
+            priority: &str,
+            split: CardPrioritySplit,
+            rearrange: Vec<bool>,
+            brave_chains: Vec<BraveChainEnum>,
+        ) -> Fixture {
+            let profile = ExecutionProfile {
+                card_priority: CardPriorityPerWave::of(priority),
+                card_priority_split: split,
+                rearrange_cards: rearrange,
+                brave_chains,
+                use_servant_priority: false,
+                use_servant_priorities: Vec::new(),
+                card_priority_styles: Vec::new(),
+                ..battle::test_execution_profile()
+            };
+            let mut state = fakes::state();
+            state.next_stage();
+            Fixture {
+                world: World::basic(),
+                execution: BattleExecution::new(&battle::battle_config(profile)).unwrap(),
+                state,
+            }
+        }
+
+        fn click(&mut self, stage: i32, turn: i32, total_turn: i32) -> Vec<CommandCard> {
+            let caster = FakeCaster::new();
+            self.state.command_position = Some(CommandPosition::new(stage, turn, total_turn));
+            fakes::click_cards(
+                &self.world,
+                &self.execution,
+                &fakes::deployed(&[(FieldSlot::A, TeamSlot::A)]),
+                &self.state,
+                &caster,
+                &battle::lineup1(),
+                &NPUsage::none(),
+                false,
+            )
+            .unwrap();
+            caster.taps()
+        }
+    }
+
+    #[test]
+    fn wave_mode_follows_the_wave_and_ignores_the_turn_count() {
+        let mut f = Fixture::new(&three(), CardPrioritySplit::Wave, Vec::new(), Vec::new());
+
+        assert_eq!(f.click(0, 0, 0), face0());
+        assert_eq!(f.click(0, 1, 1), face0());
+        assert_eq!(f.click(1, 0, 2), face1());
+        assert_eq!(f.click(2, 0, 3), face2());
+        assert_eq!(f.click(9, 0, 9), face2());
+    }
+
+    #[test]
+    fn turn_mode_follows_the_cumulative_turn_across_a_wave_change() {
+        let mut f = Fixture::new(&three(), CardPrioritySplit::Turn, Vec::new(), Vec::new());
+
+        assert_eq!(f.click(0, 0, 0), face0());
+        assert_eq!(f.click(0, 1, 1), face1());
+        assert_eq!(f.click(1, 0, 2), face2());
+    }
+
+    #[test]
+    fn turn_mode_repeats_the_last_entry() {
+        let mut f = Fixture::new(&three(), CardPrioritySplit::Turn, Vec::new(), Vec::new());
+
+        assert_eq!(f.click(2, 4, 7), face2());
+    }
+
+    #[test]
+    fn rearrange_and_brave_chains_follow_the_turn_entry() {
+        let mut f = Fixture::new(
+            &three(),
+            CardPrioritySplit::Turn,
+            vec![false, false, true],
+            Vec::new(),
+        );
+
+        assert_eq!(f.click(0, 0, 0), face0());
+        assert_eq!(f.click(0, 2, 2), faces(&[C, A, D]));
+    }
+
+    #[test]
+    fn rearrange_stays_on_the_wave_entry_in_wave_mode() {
+        let mut f = Fixture::new(
+            &three(),
+            CardPrioritySplit::Wave,
+            vec![false, false, true],
+            Vec::new(),
+        );
+
+        assert_eq!(f.click(0, 2, 2), face0());
+    }
+}

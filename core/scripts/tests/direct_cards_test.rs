@@ -518,3 +518,381 @@ fn unselected_requires_the_fallback_flag_and_uppercase_normalizes_and_round_trip
         assert_eq!(atk_of(&actions(code, 0, 0)[0]).to_command_string(), code);
     }
 }
+
+#[path = "common/battle.rs"]
+mod battle;
+#[path = "common/fakes.rs"]
+mod fakes;
+
+mod clicking {
+    use super::{arts_and_quicks, battle, fakes, seq};
+    use crate::common::hand;
+    use fakes::{Call, FakeCaster, World};
+    use scripts::entrypoints::auto_battle::ExitReason;
+    use scripts::enums::brave_chain_enum::BraveChainEnum;
+    use scripts::enums::card_affinity_enum::CardAffinityEnum;
+    use scripts::enums::card_type_enum::CardTypeEnum;
+    use scripts::enums::command_start_mode::CommandStartMode;
+    use scripts::enums::spam_enum::SpamEnum;
+    use scripts::i_script_messages::ScriptLog;
+    use scripts::models::auto_skill_action::Atk;
+    use scripts::models::battle::battle_state::BattleState;
+    use scripts::models::battle::command_position::CommandPosition;
+    use scripts::models::card_priority_per_wave::CardPriorityPerWave;
+    use scripts::models::command_card::{CommandCard, Face, NP};
+    use scripts::models::field_slot::FieldSlot;
+    use scripts::models::np_usage::NPUsage;
+    use scripts::models::parsed_card::ParsedCard;
+    use scripts::models::servant_priority_per_wave::ServantPriorityPerWave;
+    use scripts::models::skill::Servant;
+    use scripts::models::spam_config::{NpSpamConfig, ServantSpamConfig};
+    use scripts::models::team_slot::TeamSlot;
+    use scripts::modules::battle_execution::BattleExecution;
+    use scripts::modules::servant_tracker::LinkedMap;
+    use scripts::prefs::battle_config::BattleConfig;
+    use scripts::prefs::execution_profile::ExecutionProfile;
+    use scripts::script_error::{ScriptError, ScriptResult};
+
+    struct Options {
+        command: String,
+        card_priority: &'static str,
+        use_servant_priority: bool,
+        servant_priority: &'static str,
+    }
+
+    impl Options {
+        fn command(command: &str) -> Options {
+            Options {
+                command: command.to_string(),
+                card_priority: "Q,WQ,RQ,A,WA,RA,B,WB,RB",
+                use_servant_priority: true,
+                servant_priority: "3,2,1,4,5,6",
+            }
+        }
+    }
+
+    struct Fixture {
+        world: World,
+        caster: FakeCaster,
+        config: BattleConfig,
+        execution: BattleExecution,
+        state: BattleState<automata::VisionPattern>,
+        deployed: LinkedMap<FieldSlot, TeamSlot>,
+    }
+
+    impl Fixture {
+        fn new(options: Options) -> Fixture {
+            let primary = ExecutionProfile {
+                skill_command: options.command,
+                card_priority: CardPriorityPerWave::of(options.card_priority),
+                use_servant_priority: options.use_servant_priority,
+                use_servant_priorities: Vec::new(),
+                card_priority_styles: Vec::new(),
+                servant_priority: ServantPriorityPerWave::of(options.servant_priority).unwrap(),
+                brave_chains: vec![BraveChainEnum::Avoid],
+                rearrange_cards: vec![true],
+                ..battle::test_execution_profile()
+            };
+            let mut config = battle::battle_config(primary);
+            config.command_start_mode = CommandStartMode::Basic;
+            config.secondary_start_enabled = true;
+            config.secondary_execution = ExecutionProfile {
+                skill_command: "&a5b".to_string(),
+                ..battle::test_execution_profile()
+            };
+            config.spam = vec![ServantSpamConfig {
+                np: NpSpamConfig {
+                    spam: SpamEnum::Spam,
+                    waves: [1].into_iter().collect(),
+                },
+                ..ServantSpamConfig::default()
+            }];
+            let execution = BattleExecution::new(&config).unwrap();
+            let mut state = fakes::state();
+            state.next_stage();
+            state.command_position = Some(CommandPosition::at(0, 0));
+            Fixture {
+                world: World::basic(),
+                caster: FakeCaster::new(),
+                config,
+                execution,
+                state,
+                deployed: fakes::deployed(&[
+                    (FieldSlot::A, TeamSlot::A),
+                    (FieldSlot::B, TeamSlot::B),
+                    (FieldSlot::C, TeamSlot::C),
+                ]),
+            }
+        }
+
+        fn execute(&self, stage: i32, turn: i32) -> ScriptResult<NPUsage> {
+            fakes::auto_skill(
+                &self.world,
+                &self.config,
+                &self.execution,
+                &self.caster,
+                stage,
+                turn,
+            )
+        }
+
+        fn click(&self, cards: &[ParsedCard], usage: &NPUsage) -> ScriptResult<()> {
+            fakes::click_cards(
+                &self.world,
+                &self.execution,
+                &self.deployed,
+                &self.state,
+                &self.caster,
+                cards,
+                usage,
+                true,
+            )
+        }
+
+        fn play(&self, cards: &[ParsedCard]) -> ScriptResult<()> {
+            let usage = self.execute(0, 0).unwrap();
+            self.click(cards, &usage)
+        }
+
+        fn can_spam_calls(&self) -> usize {
+            self.caster.count(|call| matches!(call, Call::CanSpam(_)))
+        }
+
+        fn fallback_logs(&self) -> Vec<(String, Vec<CommandCard>)> {
+            self.world
+                .messages
+                .logged
+                .borrow()
+                .iter()
+                .filter_map(|item| match item {
+                    ScriptLog::DirectCardsFallback { requested, cards } => {
+                        Some((requested.clone(), cards.clone()))
+                    }
+                    _ => None,
+                })
+                .collect()
+        }
+    }
+
+    fn face(face: Face) -> CommandCard {
+        CommandCard::Face(face)
+    }
+
+    fn np(np: NP) -> CommandCard {
+        CommandCard::NP(np)
+    }
+
+    fn unavailable(result: ScriptResult<()>) -> String {
+        match result {
+            Err(ScriptError::BattleExit(ExitReason::DirectCardsUnavailable(sequence))) => sequence,
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn all_slots_including_mixed_np_positions_are_tapped_in_exact_order_without_automatic_policies()
+    {
+        let expected = [
+            ("ba4", vec![face(Face::C), face(Face::B), np(NP::A)]),
+            ("bba", vec![face(Face::C), face(Face::A), face(Face::B)]),
+            ("b5a", vec![face(Face::C), np(NP::B), face(Face::B)]),
+            ("a4b", vec![face(Face::B), np(NP::A), face(Face::C)]),
+            ("4ba", vec![np(NP::A), face(Face::C), face(Face::B)]),
+            ("baq", vec![face(Face::C), face(Face::B), face(Face::E)]),
+            ("4a5", vec![np(NP::A), face(Face::B), np(NP::B)]),
+            ("456", vec![np(NP::A), np(NP::B), np(NP::C)]),
+        ];
+        for (code, wanted) in expected {
+            let f = Fixture::new(Options::command(&format!("&{code}")));
+            f.play(&hand()).unwrap();
+            assert_eq!(f.caster.taps(), wanted, "{code}");
+            assert_eq!(f.can_spam_calls(), 0);
+        }
+    }
+
+    #[test]
+    fn insufficient_matching_cards_stop_before_an_initial_np_or_any_face_card_is_tapped() {
+        for code in ["4bb", "b4b", "bb4"] {
+            let f = Fixture::new(Options::command(&format!("&{code}")));
+            let cards: Vec<ParsedCard> = hand()
+                .into_iter()
+                .map(|card| {
+                    if card.card == Face::C {
+                        ParsedCard {
+                            r#type: CardTypeEnum::Quick,
+                            ..card
+                        }
+                    } else {
+                        card
+                    }
+                })
+                .collect();
+            assert_eq!(unavailable(f.play(&cards)), format!("&{code}"));
+            assert!(f.caster.taps().is_empty());
+        }
+    }
+
+    #[test]
+    fn unrecognized_or_incomplete_hands_never_produce_a_partial_fixed_attack() {
+        let unknown: Vec<ParsedCard> = hand()
+            .into_iter()
+            .map(|card| {
+                if card.card == Face::E {
+                    ParsedCard {
+                        r#type: CardTypeEnum::Unknown,
+                        ..card
+                    }
+                } else {
+                    card
+                }
+            })
+            .collect();
+        let mut short = hand();
+        short.pop();
+        let mut repeated = short.clone();
+        repeated.push(hand()[0]);
+        for cards in [unknown, short, repeated] {
+            let f = Fixture::new(Options::command("&4ba"));
+            assert!(matches!(f.play(&cards), Err(ScriptError::BattleExit(_))));
+            assert!(f.caster.taps().is_empty());
+        }
+    }
+
+    #[test]
+    fn np_of_an_empty_deployed_position_fails_before_any_card_click() {
+        let mut f = Fixture::new(Options::command("&b5a"));
+        f.deployed = fakes::deployed(&[(FieldSlot::A, TeamSlot::A)]);
+        assert!(matches!(f.play(&hand()), Err(ScriptError::BattleExit(_))));
+        assert!(f.caster.taps().is_empty());
+    }
+
+    #[test]
+    fn fixed_attack_is_cleared_on_later_turns_basic_half() {
+        let f = Fixture::new(Options::command("a&ba4,0"));
+        assert_eq!(
+            f.execute(0, 0)
+                .unwrap()
+                .direct_cards
+                .map(|d| d.code().to_string()),
+            Some("ba4".to_string())
+        );
+        assert_eq!(
+            f.caster
+                .count(|call| *call == Call::ServantSkill(Servant::A1, Vec::new())),
+            1
+        );
+        assert_eq!(f.execute(0, 1).unwrap(), NPUsage::none());
+    }
+
+    #[test]
+    fn fallback_reserves_later_arts_before_replacing_missing_buster_and_logs_final_order() {
+        let f = Fixture::new(Options {
+            card_priority: "B,WB,RB,A,WA,RA,Q,WQ,RQ",
+            use_servant_priority: false,
+            ..Options::command("&?b4a")
+        });
+        let expected = vec![face(Face::B), np(NP::A), face(Face::A)];
+        f.play(&arts_and_quicks()).unwrap();
+        assert_eq!(f.caster.taps(), expected);
+        assert_eq!(f.fallback_logs(), vec![("&?b4a".to_string(), expected)]);
+        assert_eq!(f.can_spam_calls(), 0);
+        let strict = Fixture::new(Options::command("&b4a"));
+        assert!(matches!(
+            strict.play(&arts_and_quicks()),
+            Err(ScriptError::BattleExit(_))
+        ));
+        assert!(strict.caster.taps().is_empty());
+    }
+
+    #[test]
+    fn satisfied_fallback_is_exactly_strict_affinity_selection_and_never_calls_priority_sorter_or_logs()
+     {
+        for code in ["bba", "ba4", "b5a", "4ba", "456"] {
+            let f = Fixture::new(Options::command(&format!("&?{code}")));
+            let mut reversed = hand();
+            reversed.reverse();
+            f.play(&reversed).unwrap();
+            assert_eq!(Some(f.caster.taps()), seq(code).resolve(&hand()));
+            assert_eq!(
+                seq(&format!("?{code}")).resolve_with(&hand(), |_| panic!("Must not sort")),
+                Some(f.caster.taps())
+            );
+            assert!(f.fallback_logs().is_empty());
+        }
+    }
+
+    #[test]
+    fn fallback_uses_shared_card_servant_wave_priorities_only_for_gaps_basic_half() {
+        let cards: Vec<ParsedCard> = hand()
+            .into_iter()
+            .map(|card| ParsedCard {
+                r#type: match card.card {
+                    Face::B => CardTypeEnum::Arts,
+                    Face::E => CardTypeEnum::Quick,
+                    _ => CardTypeEnum::Buster,
+                },
+                affinity: CardAffinityEnum::Normal,
+                ..card
+            })
+            .collect();
+        let priorities = "Q,WQ,RQ,B,WB,RB,A,WA,RA\nB,WB,RB,Q,WQ,RQ,A,WA,RA";
+        for (wave, wanted) in [(0, Face::E), (1, Face::A)] {
+            let mut f = Fixture::new(Options {
+                card_priority: priorities,
+                use_servant_priority: false,
+                ..Options::command("&?aaa")
+            });
+            f.state.command_position = Some(CommandPosition::at(wave, 0));
+            f.click(&cards, &Atk::direct(seq("?aaa")).unwrap().to_np_usage())
+                .unwrap();
+            let taps = f.caster.taps();
+            assert_eq!(taps[0], face(Face::B));
+            assert_eq!(taps[1], face(wanted));
+        }
+        for (priority, wanted) in [("1,2,3,4,5,6", Face::A), ("3,2,1,4,5,6", Face::E)] {
+            let f = Fixture::new(Options {
+                servant_priority: priority,
+                ..Options::command("&?aaa")
+            });
+            f.play(&cards).unwrap();
+            assert_eq!(f.caster.taps()[..2], [face(Face::B), face(wanted)]);
+        }
+    }
+
+    #[test]
+    fn an_unselected_slot_logs_once_and_keeps_brave_chains_rearrange_np_spam_and_later_turns_out() {
+        let f = Fixture::new(Options::command("&?bp4,0"));
+        f.play(&hand()).unwrap();
+        let taps = f.caster.taps();
+        assert_eq!(taps.len(), 3);
+        assert_eq!(taps[0], face(Face::C));
+        assert_eq!(taps[2], np(NP::A));
+        let distinct: std::collections::HashSet<&CommandCard> = taps.iter().collect();
+        assert_eq!(distinct.len(), 3);
+        assert_eq!(f.fallback_logs(), vec![("&?bp4".to_string(), taps)]);
+        assert_eq!(f.can_spam_calls(), 0);
+        assert_eq!(f.execute(0, 1).unwrap(), NPUsage::none());
+    }
+
+    #[test]
+    fn too_few_usable_cards_for_an_unselected_slot_stop_before_any_tap() {
+        let f = Fixture::new(Options::command("&?ppp"));
+        let cards: Vec<ParsedCard> = hand()
+            .into_iter()
+            .map(|card| {
+                if [Face::A, Face::B, Face::C].contains(&card.card) {
+                    ParsedCard {
+                        is_stunned: true,
+                        r#type: CardTypeEnum::Unknown,
+                        ..card
+                    }
+                } else {
+                    card
+                }
+            })
+            .collect();
+        assert_eq!(unavailable(f.play(&cards)), "&?ppp");
+        assert!(f.caster.taps().is_empty());
+        assert!(f.fallback_logs().is_empty());
+    }
+}

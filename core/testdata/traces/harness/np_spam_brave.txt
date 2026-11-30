@@ -1,0 +1,55 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 log ServantEnteredSlot
+40000000 screenshot battle
+80000000 click 162,405 x1
+200000000 click 310,55 x1
+320000000 sleep 250000000
+570000000 screenshot dialog_a
+610000000 click 1130,470 x1
+730000000 sleep 250000000
+980000000 screenshot battle
+1020000000 log ServantEnteredSlot
+1020000000 screenshot battle
+1060000000 click 480,405 x1
+1180000000 click 310,55 x1
+1300000000 sleep 250000000
+1550000000 screenshot dialog_b
+1590000000 click 1130,470 x1
+1710000000 sleep 250000000
+1960000000 screenshot battle
+2000000000 log ServantEnteredSlot
+2000000000 screenshot battle
+2040000000 click 797,405 x1
+2160000000 click 310,55 x1
+2280000000 sleep 250000000
+2530000000 screenshot dialog_c
+2570000000 click 1130,470 x1
+2690000000 sleep 250000000
+= beginTurn A:A B:B C:C
+= nextStage 0
+= nextTurn 0
+= position 0,0,0
+= autoSkill 4:1:-
+2940000000 click 1150,600 x1
+3060000000 screenshot cards
+3100000000 sleep 2000000000
+5100000000 screenshot cards
+5140000000 log FaceCardReadings A/-/A=0.9999998807907104,B=0.0,C=0.0 B/-/A=0.0,B=1.0,C=0.0 C/-/A=0.0,B=1.0,C=0.0 D/-/A=0.0,B=0.0,C=0.9999997615814209 E/-/A=0.9999998807907104,B=0.0,C=0.0
+5140000000 log CardsBelongToServant
+5140000000 log CardsBelongToServant
+5140000000 log CardsBelongToServant
+= open A:Buster:Normal:A:A:false:- B:Arts:Normal:B:B:false:- C:Buster:Weak:B:B:false:- D:Quick:Normal:C:C:false:- E:Arts:Normal:A:A:false:-
+5140000000 log CardDecision
+5140000000 log ClickingCards
+5140000000 click 150,500 x1
+5260000000 log ClickingNPs
+5260000000 click 500,110 x1
+5380000000 click 1130,270 x1
+5500000000 click 650,200 x1
+5620000000 click 1130,270 x1
+5740000000 log ClickingCards
+5740000000 click 1175,500 x1
+5860000000 click 650,500 x1
+= clickCards ok
+= end

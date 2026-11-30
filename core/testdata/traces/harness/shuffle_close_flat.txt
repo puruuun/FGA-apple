@@ -1,0 +1,92 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 log ServantEnteredSlot
+40000000 screenshot battle
+80000000 click 162,405 x1
+200000000 click 310,55 x1
+320000000 sleep 250000000
+570000000 screenshot dialog_a
+610000000 click 1130,470 x1
+730000000 sleep 250000000
+980000000 screenshot battle
+1020000000 log ServantEnteredSlot
+1020000000 screenshot battle
+1060000000 click 480,405 x1
+1180000000 click 310,55 x1
+1300000000 sleep 250000000
+1550000000 screenshot dialog_b
+1590000000 click 1130,470 x1
+1710000000 sleep 250000000
+1960000000 screenshot battle
+2000000000 log ServantEnteredSlot
+2000000000 screenshot battle
+2040000000 click 797,405 x1
+2160000000 click 310,55 x1
+2280000000 sleep 250000000
+2530000000 screenshot dialog_c
+2570000000 click 1130,470 x1
+2690000000 sleep 250000000
+= beginTurn A:A B:B C:C
+= nextStage 0
+= nextTurn 0
+= position 0,0,0
+2940000000 click 74,579 x1
+3060000000 screenshot flat
+3100000000 sleep 290000000
+3390000000 screenshot flat
+3430000000 sleep 290000000
+3720000000 screenshot flat
+3760000000 sleep 290000000
+4050000000 screenshot flat
+4090000000 click 1130,470 x1
+4210000000 screenshot flat
+4250000000 sleep 290000000
+4540000000 screenshot flat
+4580000000 sleep 290000000
+4870000000 screenshot flat
+4910000000 sleep 290000000
+5200000000 screenshot flat
+5240000000 sleep 290000000
+5530000000 screenshot flat
+5570000000 sleep 290000000
+5860000000 screenshot flat
+5900000000 sleep 290000000
+6190000000 screenshot flat
+6230000000 screenshot flat
+6270000000 click 74,579 x1
+6390000000 screenshot near_flat
+6430000000 sleep 290000000
+6720000000 screenshot near_flat
+6760000000 sleep 290000000
+7050000000 screenshot near_flat
+7090000000 sleep 290000000
+7380000000 screenshot near_flat
+7420000000 click 1130,470 x1
+7540000000 screenshot near_flat
+7580000000 sleep 290000000
+7870000000 screenshot near_flat
+7910000000 sleep 290000000
+8200000000 screenshot near_flat
+8240000000 sleep 290000000
+8530000000 screenshot near_flat
+8570000000 sleep 290000000
+8860000000 screenshot near_flat
+8900000000 sleep 290000000
+9190000000 screenshot near_flat
+9230000000 sleep 290000000
+9520000000 screenshot near_flat
+9560000000 screenshot near_flat
+9600000000 click 1150,600 x1
+9720000000 screenshot cards
+9760000000 sleep 2000000000
+11760000000 screenshot cards
+11800000000 log FaceCardReadings A/-/A=0.9999998807907104,B=0.0,C=0.0 B/-/A=0.0,B=1.0,C=0.0 C/-/A=0.0,B=1.0,C=0.0 D/-/A=0.0,B=0.0,C=0.9999997615814209 E/-/A=0.0,B=0.0,C=0.9999997615814209
+11800000000 log CardsBelongToServant
+11800000000 log CardsBelongToServant
+11800000000 log CardsBelongToServant
+11800000000 click 1200,685 x1
+11920000000 screenshot battle
+11960000000 sleep 500000000
+12460000000 log ShuffleUntil
+= autoSkill -:0:-
+= end

@@ -38,19 +38,32 @@ use scripts::locations::support_screen_locations::SupportScreenLocations;
 use scripts::models::battle::battle_state::BattleState;
 use scripts::models::command_card::Face;
 use scripts::models::field_slot::FieldSlot;
+use scripts::models::np_usage::NPUsage;
 use scripts::models::order_change_member::{Starting, Sub};
+use scripts::models::parsed_card::ParsedCard;
+use scripts::models::servant_target::ServantTarget;
 use scripts::models::skill::Master;
 use scripts::models::team_slot::TeamSlot;
+use scripts::modules::apply_brave_chains::ApplyBraveChains;
 use scripts::modules::auto_choose_target::AutoChooseTarget;
+use scripts::modules::auto_skill::AutoSkill;
+use scripts::modules::battle_execution::BattleExecution;
+use scripts::modules::card::{Card, CardContext};
 use scripts::modules::card_parser::CardParser;
 use scripts::modules::card_swap_icon::CardSwapIcon;
+use scripts::modules::caster::{Caster, CasterOps, DEFAULT_ANIMATION_TIMEOUT};
+use scripts::modules::command_hand::CommandHand;
+use scripts::modules::command_start_gate::CommandStartGate;
 use scripts::modules::servant_tracker::ServantTracker;
+use scripts::modules::shuffle_until::{BattleHand, ShuffleUntil};
+use scripts::modules::skill_spam::SkillSpam;
 use scripts::modules::stage_tracker::StageTracker;
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::i_preferences::IPreferences;
 use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
 use scripts::prefs::preferences::{Preferences, PrefsCore};
+use scripts::script_error::ScriptError;
 use vision::{CvPattern, GrayImage};
 
 pub const SCREEN_WIDTH: usize = 1280;
@@ -126,6 +139,7 @@ impl Recipe {
                     other => panic!("rule {other}"),
                 }),
                 "step" => steps.push(line.trim_start_matches("step ").to_string()),
+                "candidates" => assert!(matches!(words[1], "menu" | "close")),
                 other => panic!("recipe line {other}"),
             }
         }
@@ -638,13 +652,80 @@ fn master(name: &str) -> Master {
     }
 }
 
-pub const TRACKER_STEPS: [&str; 5] = [
+pub const TRACKER_STEPS: [&str; 15] = [
     "beginTurn",
     "orderChanged",
     "melusine",
     "groupFaces",
     "parse",
+    "autoSkill",
+    "spam",
+    "open",
+    "read",
+    "back",
+    "battleVisible",
+    "clickCards",
+    "clickCardsNoSpam",
+    "selectTarget",
+    "animation",
 ];
+
+fn error_text(error: &ScriptError) -> String {
+    match error {
+        ScriptError::BattleExit(reason) => variant_name(format!("{reason:?}")),
+        other => other.to_string(),
+    }
+}
+
+fn cards_text(cards: &[ParsedCard]) -> String {
+    let text: Vec<String> = cards
+        .iter()
+        .map(|c| {
+            [
+                face_text(c.card),
+                type_text(c.r#type).to_string(),
+                affinity_text(c.affinity).to_string(),
+                team_text(c.servant).to_string(),
+                c.field_slot.map_or("-", field_text).to_string(),
+                c.is_stunned.to_string(),
+                c.swapped_from.map_or("-", type_text).to_string(),
+            ]
+            .join(":")
+        })
+        .collect();
+    if text.is_empty() {
+        "-".to_string()
+    } else {
+        text.join(" ")
+    }
+}
+
+fn usage_text(usage: &NPUsage) -> String {
+    let nps: String = usage.nps.iter().map(|np| np.auto_skill_code()).collect();
+    format!(
+        "{}:{}:{}",
+        if nps.is_empty() { "-".to_string() } else { nps },
+        usage.cards_before_np,
+        usage
+            .direct_cards
+            .as_ref()
+            .map_or("-".to_string(), ToString::to_string)
+    )
+}
+
+fn servant_target(code: char) -> ServantTarget {
+    match code {
+        '1' => ServantTarget::A,
+        '2' => ServantTarget::B,
+        '3' => ServantTarget::C,
+        '7' => ServantTarget::Left,
+        '8' => ServantTarget::Right,
+        'K' => ServantTarget::Option1,
+        'U' => ServantTarget::Option2,
+        'M' => ServantTarget::Transform,
+        other => panic!("target {other}"),
+    }
+}
 
 fn face_text(face: Face) -> String {
     ["A", "B", "C", "D", "E"][Face::LIST.iter().position(|f| *f == face).unwrap()].to_string()
@@ -709,6 +790,38 @@ fn affinity_text(a: scripts::enums::card_affinity_enum::CardAffinityEnum) -> &'s
 pub struct Modules {
     pub tracker: Option<ServantTracker<VisionPattern>>,
     pub config: BattleConfig,
+    pub caster: Caster,
+    pub execution: Option<BattleExecution>,
+    pub cards: Vec<ParsedCard>,
+    pub usage: NPUsage,
+}
+
+impl Modules {
+    pub fn new(config: BattleConfig) -> Self {
+        Modules {
+            tracker: None,
+            config,
+            caster: Caster::new(),
+            execution: None,
+            cards: Vec::new(),
+            usage: NPUsage::none(),
+        }
+    }
+}
+
+fn ensure_execution(modules: &mut Modules) -> Result<(), String> {
+    if modules.execution.is_none() {
+        modules.execution =
+            Some(BattleExecution::new(&modules.config).map_err(|e| error_text(&e))?);
+    }
+    Ok(())
+}
+
+fn card() -> Card {
+    Card::new(
+        CardParser::new(CardSwapIcon::new()),
+        ApplyBraveChains::new(),
+    )
 }
 
 fn tracker<'m>(
@@ -717,7 +830,7 @@ fn tracker<'m>(
 ) -> Result<&'m mut ServantTracker<VisionPattern>, String> {
     if modules.tracker.is_none() {
         modules.tracker =
-            Some(ServantTracker::new(r.fgo, &modules.config).map_err(|e| e.to_string())?);
+            Some(ServantTracker::new(r.fgo, &modules.config).map_err(|e| error_text(&e))?);
     }
     Ok(modules.tracker.as_mut().unwrap())
 }
@@ -849,6 +962,146 @@ fn run_step(r: &mut Run<'_, '_>, modules: &mut Modules, step: &str) -> Result<St
                 .map_err(|e| err(&e))?;
             r.state.stage().to_string()
         }
+        "nextStage" => {
+            r.state.next_stage();
+            r.state.stage().to_string()
+        }
+        "nextTurn" => {
+            r.state.next_turn();
+            r.state.turn().to_string()
+        }
+        "position" => {
+            let gate = CommandStartGate::new(&modules.config).map_err(|e| format!("{e:?}"))?;
+            r.state.command_position =
+                Some(gate.position(r.state.stage(), r.state.turn(), r.state.run_total_turns()));
+            format!(
+                "{},{},{}",
+                r.state.command_stage(),
+                r.state.command_turn(),
+                r.state.command_total_turn()
+            )
+        }
+        "autoSkill" => {
+            tracker(r, modules)?;
+            ensure_execution(modules)?;
+            let fgo = r.fgo;
+            let state = &mut *r.state;
+            let stage = state.command_stage();
+            let turn = state.command_turn();
+            let Modules {
+                tracker,
+                config,
+                caster,
+                execution,
+                usage,
+                ..
+            } = &mut *modules;
+            let tracker = tracker.as_mut().unwrap();
+            let execution = execution.as_ref().unwrap();
+            let caster = &*caster;
+            let config = &*config;
+            let hand = CommandHand::new(card());
+            let card = card();
+            let mut shuffle =
+                |tracker: &mut ServantTracker<VisionPattern>,
+                 action: &scripts::models::auto_skill_action::ShuffleUntil| {
+                    ShuffleUntil::new().execute(
+                        fgo,
+                        &mut BattleHand {
+                            hand: &hand,
+                            card: &card,
+                            caster,
+                            tracker,
+                            config,
+                        },
+                        &mut *state,
+                        action,
+                    )
+                };
+            *usage = AutoSkill::new()
+                .execute(fgo, execution, caster, tracker, &mut shuffle, stage, turn)
+                .map_err(|e| error_text(&e))?;
+            usage_text(usage)
+        }
+        "spam" => {
+            tracker(r, modules)?;
+            ensure_execution(modules)?;
+            SkillSpam::new()
+                .spam_skills(
+                    r.fgo,
+                    modules.tracker.as_mut().unwrap(),
+                    r.state,
+                    modules.execution.as_ref().unwrap(),
+                    &modules.caster,
+                )
+                .map_err(|e| error_text(&e))?;
+            "ok".to_string()
+        }
+        "open" => {
+            tracker(r, modules)?;
+            modules.cards = CommandHand::new(card())
+                .open(r.fgo, modules.tracker.as_ref().unwrap(), &modules.config)
+                .map_err(|e| error_text(&e))?;
+            cards_text(&modules.cards)
+        }
+        "read" => {
+            tracker(r, modules)?;
+            modules.cards = card()
+                .read_command_cards(r.fgo, modules.tracker.as_ref().unwrap(), &modules.config)
+                .map_err(|e| error_text(&e))?;
+            cards_text(&modules.cards)
+        }
+        "back" => CommandHand::new(card())
+            .back(r.fgo)
+            .map_err(|e| error_text(&e))?
+            .to_string(),
+        "battleVisible" => CommandHand::new(card())
+            .battle_visible(r.fgo)
+            .map_err(|e| error_text(&e))?
+            .to_string(),
+        "clickCards" | "clickCardsNoSpam" => {
+            tracker(r, modules)?;
+            ensure_execution(modules)?;
+            let context = CardContext {
+                deployed: modules.tracker.as_ref().unwrap().deployed(),
+                state: r.state,
+                execution: modules.execution.as_ref().unwrap(),
+            };
+            card()
+                .click_command_cards(
+                    r.fgo,
+                    &context,
+                    &modules.caster,
+                    &modules.cards,
+                    &modules.usage,
+                    w[0] == "clickCards",
+                )
+                .map_err(|e| error_text(&e))?;
+            "ok".to_string()
+        }
+        "selectTarget" => {
+            tracker(r, modules)?;
+            modules
+                .caster
+                .select_skill_target(
+                    r.fgo,
+                    modules.tracker.as_ref().unwrap(),
+                    servant_target(w[1].chars().next().unwrap()),
+                )
+                .map_err(|e| error_text(&e))?;
+            "ok".to_string()
+        }
+        "animation" => {
+            tracker(r, modules)?;
+            CasterOps::wait_for_animation_to_finish(
+                &modules.caster,
+                r.fgo,
+                DEFAULT_ANIMATION_TIMEOUT,
+            )
+            .map_err(|e| error_text(&e))?;
+            "ok".to_string()
+        }
+        "shuffled" => r.state.hakuno_shuffled_this_turn.to_string(),
         other => panic!("step {other}"),
     })
 }
@@ -857,10 +1110,7 @@ pub fn run(recipe_text: &str) -> Vec<String> {
     let host = Host::new(recipe_text);
     with_harness(&host, |mut r| {
         let steps = r.host.recipe.steps.clone();
-        let mut modules = Modules {
-            tracker: None,
-            config: r.host.recipe.battle_config(),
-        };
+        let mut modules = Modules::new(r.host.recipe.battle_config());
         let mut ending = "= end".to_string();
         if steps
             .iter()
@@ -935,24 +1185,45 @@ pub fn parse_candidates(text: &str) -> Candidates {
 }
 
 pub fn battle_menu_candidates(recipe_text: &str) -> Candidates {
+    candidates_in(
+        recipe_text,
+        |r| {
+            r.fgo
+                .locations
+                .battle
+                .master
+                .battle_menu_search_region()
+                .unwrap()
+        },
+        Images::BattleMenu,
+    )
+}
+
+pub fn close_candidates(recipe_text: &str) -> Candidates {
+    candidates_in(
+        recipe_text,
+        |r| r.fgo.locations.battle.shuffle_np_shortage_region,
+        Images::Close,
+    )
+}
+
+fn candidates_in(
+    recipe_text: &str,
+    region: impl Fn(&Run<'_, '_>) -> Region,
+    image: Images,
+) -> Candidates {
     let host = Host::new(recipe_text);
     with_harness(&host, |r| {
-        let search = r
-            .fgo
-            .locations
-            .battle
-            .master
-            .battle_menu_search_region()
-            .unwrap();
-        let image = r.transform.to_image(search).unwrap();
-        let template = r.host.images.get(Images::BattleMenu, None).unwrap();
+        let search = region(&r);
+        let image_region = r.transform.to_image(search).unwrap();
+        let template = r.host.images.get(image, None).unwrap();
         r.host
             .recipe
             .frame_names()
             .into_iter()
             .map(|name| {
                 let frame = r.host.compose(&name).unwrap();
-                let cropped = frame.crop(image).unwrap();
+                let cropped = frame.crop(image_region).unwrap();
                 let list = cropped
                     .find_matches(&template, CANDIDATE_SIMILARITY)
                     .unwrap()
@@ -1228,12 +1499,67 @@ fn same_order_inside_groups(kotlin: &[(String, Vec<char>)], rust: &[(String, Vec
     })
 }
 
-pub fn compare(
+fn click_line(line: &str) -> Option<(&str, &str, &str)> {
+    let (time, rest) = line.split_once(" click ")?;
+    let (at, times) = rest.split_once(' ')?;
+    Some((time, at, times))
+}
+
+pub struct Search<'s> {
+    pub kotlin: &'s Candidates,
+    pub rust: &'s Candidates,
+    pub derive: &'s dyn Fn(&str, &Candidate) -> Option<String>,
+    pub clicks: &'s [&'s str],
+}
+
+pub const MENU_CLICKS: [&str; 4] = [
+    "click masterSkillOpenClick",
+    "click locateMaster A",
+    "click locateMaster B",
+    "click locateMaster C",
+];
+
+pub const CLOSE_CLICKS: [&str; 1] = ["click close"];
+
+fn excused(
+    search: &Search<'_>,
+    frame: Option<&String>,
+    e: &str,
+    a: &str,
+) -> Option<(String, String)> {
+    let lookup = |list: &Candidates| {
+        frame
+            .and_then(|f| list.iter().find(|(n, _)| n == f))
+            .map(|(_, c)| c.clone())
+            .unwrap_or_default()
+    };
+    let kotlin = lookup(search.kotlin);
+    let rust = lookup(search.rust);
+    let (k, r) = chosen_in_band(&kotlin, &rust)?;
+    let derive = search.derive;
+    let tie = match (result_line(e), result_line(a), click_line(e), click_line(a)) {
+        (Some((step_e, value_e)), Some((step_a, value_a)), _, _) => {
+            step_e == step_a
+                && derive(step_e, &k).as_deref() == Some(value_e)
+                && derive(step_a, &r).as_deref() == Some(value_a)
+        }
+        (_, _, Some((time_e, at_e, times_e)), Some((time_a, at_a, times_a))) => {
+            time_e == time_a
+                && times_e == times_a
+                && search.clicks.iter().any(|step| {
+                    derive(step, &k).as_deref() == Some(at_e)
+                        && derive(step, &r).as_deref() == Some(at_a)
+                })
+        }
+        _ => false,
+    };
+    tie.then(|| (describe(&kotlin), describe(&rust)))
+}
+
+pub fn compare_searches(
     expected: &[String],
     actual: &[String],
-    kotlin_candidates: &Candidates,
-    rust_candidates: &Candidates,
-    derive: &dyn Fn(&str, &Candidate) -> Option<String>,
+    searches: &[Search<'_>],
 ) -> Comparison {
     let mut result = Comparison::default();
     if expected.len() != actual.len() {
@@ -1280,33 +1606,13 @@ pub fn compare(
             ));
             continue;
         }
-        let lookup = |list: &Candidates| {
-            frame
-                .as_ref()
-                .and_then(|f| list.iter().find(|(n, _)| n == f))
-                .map(|(_, c)| c.clone())
-                .unwrap_or_default()
-        };
-        let kotlin = lookup(kotlin_candidates);
-        let rust = lookup(rust_candidates);
-        let tie = match (
-            result_line(e),
-            result_line(a),
-            chosen_in_band(&kotlin, &rust),
-        ) {
-            (Some((step_e, value_e)), Some((step_a, value_a)), Some((k, r))) => {
-                step_e == step_a
-                    && derive(step_e, &k).as_deref() == Some(value_e)
-                    && derive(step_a, &r).as_deref() == Some(value_a)
-            }
-            _ => false,
-        };
-        if tie {
+        if let Some((kotlin, rust)) = searches
+            .iter()
+            .find_map(|search| excused(search, frame.as_ref(), e, a))
+        {
             result.ties.push(format!(
-                "tie line {}: kotlin {e:?} [{}] rust {a:?} [{}]",
-                index + 1,
-                describe(&kotlin),
-                describe(&rust)
+                "tie line {}: kotlin {e:?} [{kotlin}] rust {a:?} [{rust}]",
+                index + 1
             ));
             continue;
         }
@@ -1315,6 +1621,25 @@ pub fn compare(
             .push(format!("line {}: kotlin {e:?} rust {a:?}", index + 1));
     }
     result
+}
+
+pub fn compare(
+    expected: &[String],
+    actual: &[String],
+    kotlin_candidates: &Candidates,
+    rust_candidates: &Candidates,
+    derive: &dyn Fn(&str, &Candidate) -> Option<String>,
+) -> Comparison {
+    compare_searches(
+        expected,
+        actual,
+        &[Search {
+            kotlin: kotlin_candidates,
+            rust: rust_candidates,
+            derive,
+            clicks: &MENU_CLICKS,
+        }],
+    )
 }
 
 struct FixedFinder(Match);
@@ -1351,7 +1676,17 @@ pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -
             )
             .ok()?;
             let words: Vec<&str> = step.split(' ').collect();
+            let screen = |l: Location| {
+                r.transform
+                    .to_screen_location(l)
+                    .ok()
+                    .map(|s| format!("{},{}", s.x, s.y))
+            };
             match words.as_slice() {
+                ["click", "locateMaster", skill] => {
+                    screen(master.locate_master(master_of(skill)?).ok()?)
+                }
+                ["click", "masterSkillOpenClick"] => screen(master.master_skill_open_click().ok()?),
                 ["locateMaster", skill] => {
                     let l = master.locate_master(master_of(skill)?).ok()?;
                     Some(format!("{},{}", l.x, l.y))
@@ -1372,6 +1707,29 @@ pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -
                 }
                 _ => None,
             }
+        })
+    }
+}
+
+pub fn close_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -> Option<String> {
+    let host = Host::new(recipe_text);
+    move |step: &str, candidate: &Candidate| {
+        if step != "click close" {
+            return None;
+        }
+        with_harness(&host, |r| {
+            let search = r.fgo.locations.battle.shuffle_np_shortage_region;
+            let template = r.host.images.get(Images::Close, None).ok()?;
+            let in_crop = Region::new(
+                candidate.x,
+                candidate.y,
+                template.width(),
+                template.height(),
+            )
+            .ok()?;
+            let found = r.transform.image_to_script(in_crop).ok()? + search.location();
+            let at = r.transform.to_screen_location(found.center()).ok()?;
+            Some(format!("{},{}", at.x, at.y))
         })
     }
 }

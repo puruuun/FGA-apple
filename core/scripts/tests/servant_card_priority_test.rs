@@ -313,3 +313,95 @@ mod sorting {
         assert_eq!(sorted(&active.priority, &hand(), 0)[0], D);
     }
 }
+
+#[path = "common/fakes.rs"]
+mod fakes;
+
+mod clicking {
+    use super::{INTERLEAVED, battle, fakes, servant_priority};
+    use fakes::{FakeCaster, World};
+    use scripts::enums::brave_chain_enum::BraveChainEnum;
+    use scripts::enums::card_priority_style::CardPriorityStyle;
+    use scripts::enums::card_type_enum::CardTypeEnum;
+    use scripts::models::battle::command_position::CommandPosition;
+    use scripts::models::command_card::CommandCard;
+    use scripts::models::command_card::Face::{self, A, B, C, D, E};
+    use scripts::models::field_slot::FieldSlot;
+    use scripts::models::np_usage::NPUsage;
+    use scripts::models::parsed_card::ParsedCard;
+    use scripts::models::team_slot::TeamSlot;
+    use scripts::modules::battle_execution::BattleExecution;
+    use scripts::prefs::execution_profile::ExecutionProfile;
+
+    fn card(face: Face, slot: FieldSlot, r#type: CardTypeEnum) -> ParsedCard {
+        let servant = match slot {
+            FieldSlot::A => TeamSlot::A,
+            FieldSlot::B => TeamSlot::B,
+            FieldSlot::C => TeamSlot::C,
+        };
+        ParsedCard::new(face, servant, Some(slot), r#type)
+    }
+
+    fn hand() -> Vec<ParsedCard> {
+        vec![
+            card(A, FieldSlot::A, CardTypeEnum::Buster),
+            card(B, FieldSlot::B, CardTypeEnum::Arts),
+            card(C, FieldSlot::A, CardTypeEnum::Arts),
+            card(D, FieldSlot::C, CardTypeEnum::Quick),
+            card(E, FieldSlot::B, CardTypeEnum::Buster),
+        ]
+    }
+
+    fn clicked(profile: ExecutionProfile) -> Vec<CommandCard> {
+        let world = World::basic();
+        let caster = FakeCaster::new();
+        let mut state = fakes::state();
+        state.next_stage();
+        state.command_position = Some(CommandPosition::new(0, 0, 0));
+        let execution = BattleExecution::new(&battle::battle_config(profile)).unwrap();
+        fakes::click_cards(
+            &world,
+            &execution,
+            &fakes::deployed(&[(FieldSlot::A, TeamSlot::A)]),
+            &state,
+            &caster,
+            &hand(),
+            &NPUsage::none(),
+            false,
+        )
+        .unwrap();
+        caster.taps()
+    }
+
+    fn faces(list: &[Face]) -> Vec<CommandCard> {
+        list.iter().map(|f| CommandCard::Face(*f)).collect()
+    }
+
+    #[test]
+    fn servant_style_clicks_exactly_the_sorted_order_despite_brave_chains_and_rearrange() {
+        for chain in BraveChainEnum::ENTRIES.iter().copied() {
+            let p = ExecutionProfile {
+                card_priority_style: CardPriorityStyle::Servant,
+                servant_card_priority: servant_priority(&[INTERLEAVED]),
+                brave_chains: vec![chain],
+                rearrange_cards: vec![true],
+                ..battle::test_execution_profile()
+            };
+
+            assert_eq!(clicked(p), faces(&[A, E, C]));
+        }
+    }
+
+    #[test]
+    fn affinity_style_still_rearranges() {
+        let p = ExecutionProfile {
+            rearrange_cards: vec![true],
+            ..battle::test_execution_profile()
+        };
+
+        let plain = clicked(battle::test_execution_profile());
+        let rearranged = clicked(p);
+
+        assert_eq!(rearranged, vec![plain[0], plain[2], plain[1]]);
+    }
+}

@@ -1,0 +1,111 @@
+screen 1280 720
+server Kr
+config autoskill_cmd "aH{1:13!}"
+frame battle 30
+paste 1096 638 BattleScreen
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 11
+noise 85 593 15 15 0 255 110
+noise 173 593 15 15 0 255 111
+noise 261 593 15 15 0 255 112
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 12
+noise 403 593 15 15 0 255 120
+noise 491 593 15 15 0 255 121
+noise 579 593 15 15 0 255 122
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 13
+noise 720 593 15 15 0 255 130
+noise 808 593 15 15 0 255 131
+noise 896 593 15 15 0 255 132
+frame dialog_a 30
+paste 1096 638 BattleScreen
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 11
+noise 85 593 15 15 0 255 110
+noise 173 593 15 15 0 255 111
+noise 261 593 15 15 0 255 112
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 12
+noise 403 593 15 15 0 255 120
+noise 491 593 15 15 0 255 121
+noise 579 593 15 15 0 255 122
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 13
+noise 720 593 15 15 0 255 130
+noise 808 593 15 15 0 255 131
+noise 896 593 15 15 0 255 132
+noise 298 205 55 30 0 255 21
+frame dialog_b 30
+paste 1096 638 BattleScreen
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 11
+noise 85 593 15 15 0 255 110
+noise 173 593 15 15 0 255 111
+noise 261 593 15 15 0 255 112
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 12
+noise 403 593 15 15 0 255 120
+noise 491 593 15 15 0 255 121
+noise 579 593 15 15 0 255 122
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 13
+noise 720 593 15 15 0 255 130
+noise 808 593 15 15 0 255 131
+noise 896 593 15 15 0 255 132
+noise 298 205 55 30 0 255 22
+frame dialog_c 30
+paste 1096 638 BattleScreen
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 11
+noise 85 593 15 15 0 255 110
+noise 173 593 15 15 0 255 111
+noise 261 593 15 15 0 255 112
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 12
+noise 403 593 15 15 0 255 120
+noise 491 593 15 15 0 255 121
+noise 579 593 15 15 0 255 122
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 13
+noise 720 593 15 15 0 255 130
+noise 808 593 15 15 0 255 131
+noise 896 593 15 15 0 255 132
+noise 298 205 55 30 0 255 23
+frame cards1 20
+noise 100 435 55 30 0 255 21
+noise 357 435 55 30 0 255 22
+noise 612 435 55 30 0 255 22
+noise 869 435 55 30 0 255 23
+noise 1127 435 55 30 0 255 23
+paste 83 567 Buster
+paste 365 563 Arts
+paste 595 567 Buster
+paste 862 565 Quick
+paste 1133 563 Arts
+frame cards2 20
+noise 100 435 55 30 0 255 21
+noise 357 435 55 30 0 255 22
+noise 612 435 55 30 0 255 22
+noise 869 435 55 30 0 255 23
+noise 1127 435 55 30 0 255 21
+paste 94 565 Quick
+paste 365 563 Arts
+paste 595 567 Buster
+paste 862 565 Quick
+paste 1133 563 Arts
+show dialog_a after click 2
+show battle after click 3
+show dialog_b after click 5
+show battle after click 6
+show dialog_c after click 8
+show battle after click 9
+show cards1 after click 10
+show battle after click 11
+show cards2 after click 14
+show battle after click 15
+step beginTurn
+step nextStage
+step nextTurn
+step position
+step autoSkill
