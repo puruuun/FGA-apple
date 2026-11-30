@@ -1,0 +1,11 @@
+screen 1280 720
+server Kr
+frame cards 20
+paste 83 567 Buster
+paste 365 563 Arts
+paste 606 565 Quick
+paste 851 567 Buster
+paste 1133 563 Arts
+paste 207 353 Weak
+paste 438 413 Resist
+step parse

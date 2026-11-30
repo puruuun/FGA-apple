@@ -1,0 +1,99 @@
+screen 1280 720
+server Kr
+config auto_skill_brave_chains "WithNP"
+frame battle 30
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 51
+noise 85 593 15 15 0 255 510
+noise 173 593 15 15 0 255 511
+noise 261 593 15 15 0 255 512
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 52
+noise 403 593 15 15 0 255 520
+noise 491 593 15 15 0 255 521
+noise 579 593 15 15 0 255 522
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 53
+noise 720 593 15 15 0 255 530
+noise 808 593 15 15 0 255 531
+noise 896 593 15 15 0 255 532
+paste 833 384 ServantCheckSupport
+frame dialog_a 30
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 51
+noise 85 593 15 15 0 255 510
+noise 173 593 15 15 0 255 511
+noise 261 593 15 15 0 255 512
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 52
+noise 403 593 15 15 0 255 520
+noise 491 593 15 15 0 255 521
+noise 579 593 15 15 0 255 522
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 53
+noise 720 593 15 15 0 255 530
+noise 808 593 15 15 0 255 531
+noise 896 593 15 15 0 255 532
+paste 833 384 ServantCheckSupport
+noise 298 205 55 30 0 255 601
+frame dialog_b 30
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 51
+noise 85 593 15 15 0 255 510
+noise 173 593 15 15 0 255 511
+noise 261 593 15 15 0 255 512
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 52
+noise 403 593 15 15 0 255 520
+noise 491 593 15 15 0 255 521
+noise 579 593 15 15 0 255 522
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 53
+noise 720 593 15 15 0 255 530
+noise 808 593 15 15 0 255 531
+noise 896 593 15 15 0 255 532
+paste 833 384 ServantCheckSupport
+noise 298 205 55 30 0 255 602
+frame dialog_c 30
+paste 291 636 ServantExist
+noise 172 433 20 40 0 255 51
+noise 85 593 15 15 0 255 510
+noise 173 593 15 15 0 255 511
+noise 261 593 15 15 0 255 512
+paste 609 636 ServantExist
+noise 490 433 20 40 0 255 52
+noise 403 593 15 15 0 255 520
+noise 491 593 15 15 0 255 521
+noise 579 593 15 15 0 255 522
+paste 926 636 ServantExist
+noise 807 433 20 40 0 255 53
+noise 720 593 15 15 0 255 530
+noise 808 593 15 15 0 255 531
+noise 896 593 15 15 0 255 532
+paste 833 384 ServantCheckSupport
+noise 298 205 55 30 0 255 603
+frame cards 20
+noise 100 435 55 30 0 255 601
+fill 100 435 26 30 20
+noise 357 435 55 30 0 255 602
+fill 357 435 28 30 20
+paste 682 402 Support
+fill 682 402 4 12 20
+noise 869 435 55 30 0 255 601
+noise 1127 435 55 30 0 255 602
+paste 83 567 Buster
+paste 365 563 Arts
+paste 606 565 Quick
+paste 851 567 Buster
+paste 1133 563 Arts
+show dialog_a after click 2
+show battle after click 3
+show dialog_b after click 5
+show battle after click 6
+show dialog_c after click 8
+show battle after click 9
+show cards at 10000
+step beginTurn
+step idle 10000
+step groupFaces
+step parse

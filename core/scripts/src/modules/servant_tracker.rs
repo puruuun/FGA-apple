@@ -604,6 +604,8 @@ mod tests {
             let max = kotlin_max(a, b);
             assert!(max == 0.0 && max.is_sign_positive(), "{a} {b} {max}");
         }
+        let both_negative = kotlin_max(-0.0, -0.0);
+        assert!(both_negative == 0.0 && both_negative.is_sign_negative());
         assert_eq!(kotlin_max(1.0, 2.0), 2.0);
         assert_eq!(kotlin_max(2.0, 1.0), 2.0);
     }

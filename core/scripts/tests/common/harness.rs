@@ -1137,7 +1137,7 @@ fn face_tie(
     let mut cards: Vec<char> = owners_k.keys().chain(owners_r.keys()).copied().collect();
     cards.sort_unstable();
     cards.dedup();
-    let mut differs = false;
+    let mut differing: Vec<char> = Vec::new();
     for card in cards {
         let (Some(owner_k), Some(owner_r)) = (owners_k.get(&card), owners_r.get(&card)) else {
             return false;
@@ -1145,8 +1145,7 @@ fn face_tie(
         if owner_k == owner_r {
             continue;
         }
-        differs = true;
-        let mut in_band = false;
+        differing.push(card);
         for (side, own) in [(&kotlin, owner_k), (&rust, owner_r)] {
             let Some(scores) = face_scores(side, card) else {
                 return false;
@@ -1165,13 +1164,68 @@ fn face_tie(
             if scores.iter().any(|(_, score)| *score > s_own) {
                 return false;
             }
-            in_band |= (s_k - s_r).abs() <= TIE_BAND;
-        }
-        if !in_band {
-            return false;
+            if (s_k - s_r).abs() > TIE_BAND {
+                return false;
+            }
         }
     }
-    differs
+    let groups_k = groups(value_e);
+    let groups_r = groups(value_a);
+    !differing.is_empty()
+        && kept(&groups_k, &differing) == kept(&groups_r, &differing)
+        && same_order_inside_groups(&groups_k, &groups_r)
+}
+
+fn groups(value: &str) -> Vec<(String, Vec<char>)> {
+    if value == "-" {
+        return Vec::new();
+    }
+    value
+        .split(' ')
+        .filter_map(|group| group.split_once(':'))
+        .map(|(team, faces)| (team.to_string(), faces.chars().collect()))
+        .collect()
+}
+
+fn kept(groups: &[(String, Vec<char>)], differing: &[char]) -> Vec<String> {
+    groups
+        .iter()
+        .map(|(team, faces)| {
+            let rest: String = faces.iter().filter(|f| !differing.contains(f)).collect();
+            if !faces.is_empty() && rest.is_empty() {
+                "*".to_string()
+            } else {
+                format!("{team}:{rest}")
+            }
+        })
+        .collect()
+}
+
+fn same_order_inside_groups(kotlin: &[(String, Vec<char>)], rust: &[(String, Vec<char>)]) -> bool {
+    let place = |groups: &[(String, Vec<char>)], card: char| {
+        groups
+            .iter()
+            .enumerate()
+            .find_map(|(g, (_, faces))| faces.iter().position(|f| *f == card).map(|i| (g, i)))
+    };
+    let cards: Vec<char> = kotlin.iter().flat_map(|(_, faces)| faces.clone()).collect();
+    cards.iter().all(|x| {
+        cards.iter().all(|y| {
+            match (
+                place(kotlin, *x),
+                place(kotlin, *y),
+                place(rust, *x),
+                place(rust, *y),
+            ) {
+                (Some((gkx, ikx)), Some((gky, iky)), Some((grx, irx)), Some((gry, iry)))
+                    if gkx == gky && grx == gry =>
+                {
+                    (ikx < iky) == (irx < iry)
+                }
+                _ => true,
+            }
+        })
+    })
 }
 
 pub fn compare(

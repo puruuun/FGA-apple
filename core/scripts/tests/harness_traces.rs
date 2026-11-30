@@ -120,6 +120,9 @@ scenarios!(
     stage_tracker_similarity_95,
     stage_tracker_similarity_70,
     card_parser_affinity_edges,
+    card_parser_affinity_outside,
+    stage_tracker_new_threshold,
+    servant_tracker_face_thresholds,
 );
 
 #[test]
@@ -571,16 +574,55 @@ fn a_face_tie_excuses_only_owners_whose_scores_are_inside_the_band() {
             .failures
             .is_empty()
     );
-    let rust_side = compare_lines(&kotlin_apart, &tie.actual);
     assert!(
-        rust_side.failures.is_empty() && rust_side.ties.len() == 1,
-        "{rust_side:?}"
+        !compare_lines(&kotlin_apart, &tie.actual)
+            .failures
+            .is_empty()
     );
-    let kotlin_side = compare_lines(&tie.expected, &rust_apart);
     assert!(
-        kotlin_side.failures.is_empty() && kotlin_side.ties.len() == 1,
-        "{kotlin_side:?}"
+        !compare_lines(&tie.expected, &rust_apart)
+            .failures
+            .is_empty()
     );
+
+    let case = |kotlin: (&str, &str, &str), rust: (&str, &str, &str)| {
+        let side = |lines: &[String], (value, a, b): (&str, &str, &str)| {
+            with_line(
+                &with_line(lines, reading, &with_scores(&lines[reading], a, b)),
+                group,
+                &format!("= groupFaces {value}"),
+            )
+        };
+        compare_lines(&side(&tie.expected, kotlin), &side(&tie.actual, rust))
+    };
+    for (kotlin, rust) in [
+        (("A:ABCDE", "1.0", "0.999997"), ("B:ABCDE", "0.996", "1.0")),
+        (("B:ABCDE", "0.996", "1.0"), ("A:ABCDE", "1.0", "0.999997")),
+        (("A:AB", "1.0", "1.0"), ("B:BA", "1.0", "1.0")),
+        (("A:AC B:B", "1.0", "1.0"), ("B:BC A:A", "1.0", "1.0")),
+        (("A:AC B:BD", "1.0", "1.0"), ("A:A B:DBC", "1.0", "1.0")),
+    ] {
+        let comparison = case(kotlin, rust);
+        assert!(
+            !comparison.failures.is_empty(),
+            "{kotlin:?} {rust:?} was excused"
+        );
+    }
+    for (kotlin, rust) in [
+        (
+            ("A:ABCDE", "1.0", "0.999997"),
+            ("B:ABCDE", "0.999999", "1.0"),
+        ),
+        (("A:AB", "1.0", "1.0"), ("B:AB", "1.0", "1.0")),
+        (("A:AC B:B", "1.0", "1.0"), ("A:A B:BC", "1.0", "1.0")),
+        (("A:AC B:BD", "1.0", "1.0"), ("A:A B:BCD", "1.0", "1.0")),
+    ] {
+        let comparison = case(kotlin, rust);
+        assert!(
+            comparison.failures.is_empty() && comparison.ties.len() == 1,
+            "{kotlin:?} {rust:?} {comparison:?}"
+        );
+    }
 
     let rust_not_its_best = with_line(
         &tie.actual,
