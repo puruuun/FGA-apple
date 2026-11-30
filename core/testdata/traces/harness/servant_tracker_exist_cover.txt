@@ -1,0 +1,10 @@
+0 log FaceCardCheck
+0 screenshot turn1
+40000000 log ServantEnteredSlot
+40000000 screenshot turn1
+80000000 screenshot turn1
+120000000 log ServantEnteredSlot
+120000000 screenshot turn1
+160000000 screenshot turn1
+= beginTurn A:A B:B
+= end

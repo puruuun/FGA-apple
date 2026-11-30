@@ -523,8 +523,31 @@ impl IScriptMessages for Messages<'_> {
     }
 
     fn log(&self, item: ScriptLog) {
-        self.host
-            .record(&format!("log {}", variant_name(format!("{item:?}"))));
+        let detail = match &item {
+            ScriptLog::FaceCardReadings { readings, .. } => readings
+                .iter()
+                .map(|reading| {
+                    format!(
+                        " {}/{}/{}",
+                        face_text(reading.card),
+                        reading
+                            .tag_score
+                            .map_or("-".to_string(), |score| format!("{score:?}")),
+                        reading
+                            .face_scores
+                            .iter()
+                            .map(|(team, score)| format!("{}={score:?}", team_text(*team)))
+                            .collect::<Vec<_>>()
+                            .join(",")
+                    )
+                })
+                .collect::<String>(),
+            _ => String::new(),
+        };
+        self.host.record(&format!(
+            "log {}{detail}",
+            variant_name(format!("{item:?}"))
+        ));
     }
 }
 
@@ -875,7 +898,7 @@ pub fn frame_hashes(recipe_text: &str) -> Vec<String> {
                 hash ^= u64::from(*byte);
                 hash = hash.wrapping_mul(0x0100_0000_01b3);
             }
-            format!("{name} {hash:x}")
+            format!("{name} {hash:016x}")
         })
         .collect()
 }
@@ -1009,6 +1032,148 @@ fn result_line(line: &str) -> Option<(&str, &str)> {
     line.strip_prefix("= ")?.rsplit_once(' ')
 }
 
+const READINGS: &str = " log FaceCardReadings";
+
+type Reading = (String, Option<f64>, Vec<(String, f64)>);
+
+fn readings(line: &str) -> Option<(&str, Vec<Reading>)> {
+    let (at, rest) = line.split_once(READINGS)?;
+    let mut parsed = Vec::new();
+    for item in rest.split(' ').filter(|item| !item.is_empty()) {
+        let mut parts = item.splitn(3, '/');
+        let card = parts.next()?.to_string();
+        let tag = match parts.next()? {
+            "-" => None,
+            score => Some(score.parse::<f64>().ok()?),
+        };
+        let mut scores = Vec::new();
+        for entry in parts.next()?.split(',').filter(|entry| !entry.is_empty()) {
+            let (team, score) = entry.split_once('=')?;
+            scores.push((team.to_string(), score.parse::<f64>().ok()?));
+        }
+        parsed.push((card, tag, scores));
+    }
+    Some((at, parsed))
+}
+
+fn readings_close(expected: &str, actual: &str) -> bool {
+    let (Some((at_e, e)), Some((at_a, a))) = (readings(expected), readings(actual)) else {
+        return false;
+    };
+    let close = |x: f64, y: f64| (x - y).abs() <= SCORE_TOLERANCE;
+    at_e == at_a
+        && e.len() == a.len()
+        && e.iter().zip(&a).all(|((ce, te, se), (ca, ta, sa))| {
+            ce == ca
+                && match (te, ta) {
+                    (None, None) => true,
+                    (Some(x), Some(y)) => close(*x, *y),
+                    _ => false,
+                }
+                && se.len() == sa.len()
+                && se
+                    .iter()
+                    .zip(sa)
+                    .all(|((te, xe), (ta, xa))| te == ta && close(*xe, *xa))
+        })
+}
+
+fn step_readings(lines: &[String], index: usize) -> Option<Vec<Reading>> {
+    lines[..index]
+        .iter()
+        .rev()
+        .take_while(|line| !line.starts_with("= "))
+        .find_map(|line| readings(line).map(|(_, parsed)| parsed))
+}
+
+fn owners(value: &str) -> Option<HashMap<char, String>> {
+    let mut owners = HashMap::new();
+    if value == "-" {
+        return Some(owners);
+    }
+    for group in value.split(' ') {
+        let (team, faces) = group.split_once(':')?;
+        for face in faces.chars() {
+            if owners.insert(face, team.to_string()).is_some() {
+                return None;
+            }
+        }
+    }
+    Some(owners)
+}
+
+fn face_scores(readings: &[Reading], card: char) -> Option<&[(String, f64)]> {
+    readings
+        .iter()
+        .find(|(c, _, _)| c.chars().eq([card]))
+        .map(|(_, _, scores)| scores.as_slice())
+}
+
+fn face_tie(
+    expected: &[String],
+    actual: &[String],
+    index: usize,
+    value_e: &str,
+    value_a: &str,
+) -> bool {
+    let (Some(kotlin), Some(rust), Some(owners_k), Some(owners_r)) = (
+        step_readings(expected, index),
+        step_readings(actual, index),
+        owners(value_e),
+        owners(value_a),
+    ) else {
+        return false;
+    };
+    let empty = |value: &str| -> Vec<String> {
+        value
+            .split(' ')
+            .filter(|group| group.ends_with(':'))
+            .map(str::to_string)
+            .collect()
+    };
+    if empty(value_e) != empty(value_a) {
+        return false;
+    }
+    let mut cards: Vec<char> = owners_k.keys().chain(owners_r.keys()).copied().collect();
+    cards.sort_unstable();
+    cards.dedup();
+    let mut differs = false;
+    for card in cards {
+        let (Some(owner_k), Some(owner_r)) = (owners_k.get(&card), owners_r.get(&card)) else {
+            return false;
+        };
+        if owner_k == owner_r {
+            continue;
+        }
+        differs = true;
+        let mut in_band = false;
+        for (side, own) in [(&kotlin, owner_k), (&rust, owner_r)] {
+            let Some(scores) = face_scores(side, card) else {
+                return false;
+            };
+            let score_of = |team: &String| {
+                scores
+                    .iter()
+                    .find(|(t, _)| t == team)
+                    .map(|(_, score)| *score)
+            };
+            let (Some(s_own), Some(s_k), Some(s_r)) =
+                (score_of(own), score_of(owner_k), score_of(owner_r))
+            else {
+                return false;
+            };
+            if scores.iter().any(|(_, score)| *score > s_own) {
+                return false;
+            }
+            in_band |= (s_k - s_r).abs() <= TIE_BAND;
+        }
+        if !in_band {
+            return false;
+        }
+    }
+    differs
+}
+
 pub fn compare(
     expected: &[String],
     actual: &[String],
@@ -1039,6 +1204,26 @@ pub fn compare(
             && fe == fa
             && (ve - va).abs() <= SCORE_TOLERANCE
         {
+            continue;
+        }
+        if readings_close(e, a) {
+            continue;
+        }
+        if let (Some(value_e), Some(value_a)) = (
+            e.strip_prefix("= groupFaces "),
+            a.strip_prefix("= groupFaces "),
+        ) && face_tie(expected, actual, index, value_e, value_a)
+        {
+            result.ties.push(format!(
+                "face tie line {}: kotlin {e:?} [{}] rust {a:?} [{}]",
+                index + 1,
+                step_readings(expected, index)
+                    .and_then(|r| r.first().map(|(_, _, s)| format!("{s:?}")))
+                    .unwrap_or_default(),
+                step_readings(actual, index)
+                    .and_then(|r| r.first().map(|(_, _, s)| format!("{s:?}")))
+                    .unwrap_or_default()
+            ));
             continue;
         }
         let lookup = |list: &Candidates| {

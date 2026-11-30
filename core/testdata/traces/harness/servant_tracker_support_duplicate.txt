@@ -1,0 +1,113 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 log ServantEnteredSlot
+40000000 screenshot battle
+80000000 click 162,405 x1
+200000000 click 310,55 x1
+320000000 sleep 250000000
+570000000 screenshot dialog_a
+610000000 click 1130,470 x1
+730000000 sleep 250000000
+980000000 screenshot battle
+1020000000 log ServantEnteredSlot
+1020000000 screenshot battle
+1060000000 click 480,405 x1
+1180000000 click 310,55 x1
+1300000000 sleep 250000000
+1550000000 screenshot dialog_b
+1590000000 click 1130,470 x1
+1710000000 sleep 250000000
+1960000000 screenshot battle
+2000000000 log ServantEnteredSlot
+2000000000 screenshot battle
+2040000000 click 797,405 x1
+2160000000 click 310,55 x1
+2280000000 sleep 250000000
+2530000000 screenshot dialog_c
+2570000000 click 1130,470 x1
+2690000000 sleep 250000000
+2940000000 log SupportFaceDecision
+= beginTurn A:A B:B C:C
+= idle 10000 ok
+12940000000 screenshot cards
+12980000000 screenshot cards
+13020000000 screenshot cards
+13060000000 screenshot cards
+13100000000 screenshot cards
+13140000000 screenshot cards
+13180000000 screenshot cards
+13220000000 screenshot cards
+13260000000 screenshot cards
+13300000000 screenshot cards
+13340000000 screenshot cards
+13380000000 screenshot cards
+13420000000 screenshot cards
+13460000000 log FaceCardReadings A/-/A=1.0,B=0.0 B/-/A=0.0,B=0.611511766910553 C/-/A=0.9955260753631592,B=0.0 D/0.6499231457710266/A=0.0,B=0.42265018820762634 E/0.7262920141220093/
+13460000000 log CardsBelongToServant
+13460000000 log CardsBelongToServant
+13460000000 log CardsBelongToServant
+= groupFaces C:E A:AC B:B
+13460000000 screenshot cards
+13500000000 screenshot cards
+13540000000 screenshot cards
+13580000000 screenshot cards
+13620000000 screenshot cards
+13660000000 screenshot cards
+13700000000 screenshot cards
+13740000000 screenshot cards
+13780000000 screenshot cards
+13820000000 screenshot cards
+13860000000 screenshot cards
+13900000000 screenshot cards
+13940000000 screenshot cards
+13980000000 log FaceCardReadings A/-/A=1.0,B=0.0 B/-/A=0.0,B=0.611511766910553 C/-/A=0.9955260753631592,B=0.0 D/0.6499231457710266/A=0.0,B=0.42265018820762634 E/0.7262920141220093/
+13980000000 log CardsBelongToServant
+13980000000 log CardsBelongToServant
+13980000000 log CardsBelongToServant
+13980000000 screenshot cards
+14020000000 screenshot cards
+14060000000 screenshot cards
+14100000000 screenshot cards
+14140000000 screenshot cards
+14180000000 screenshot cards
+14220000000 screenshot cards
+14260000000 screenshot cards
+14300000000 screenshot cards
+14340000000 screenshot cards
+14380000000 screenshot cards
+14420000000 screenshot cards
+14460000000 screenshot cards
+14500000000 screenshot cards
+14540000000 screenshot cards
+14580000000 screenshot cards
+14620000000 screenshot cards
+14660000000 screenshot cards
+14700000000 screenshot cards
+14740000000 screenshot cards
+14780000000 screenshot cards
+14820000000 screenshot cards
+14860000000 screenshot cards
+14900000000 screenshot cards
+14940000000 screenshot cards
+14980000000 screenshot cards
+15020000000 screenshot cards
+15060000000 screenshot cards
+15100000000 screenshot cards
+15140000000 screenshot cards
+15180000000 screenshot cards
+15220000000 screenshot cards
+15260000000 screenshot cards
+15300000000 screenshot cards
+15340000000 screenshot cards
+15380000000 screenshot cards
+15420000000 screenshot cards
+15460000000 screenshot cards
+15500000000 screenshot cards
+15540000000 screenshot cards
+15580000000 screenshot cards
+15620000000 screenshot cards
+15660000000 screenshot cards
+15700000000 screenshot cards
+15740000000 notify FailedToDetermineCards
+= parse A:Buster:Normal:A:A:false:- B:Arts:Normal:B:B:false:- C:Quick:Normal:A:A:false:- D:Buster:Normal:U:-:false:- E:Arts:Normal:C:C:false:-
+= end

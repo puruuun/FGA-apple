@@ -114,6 +114,12 @@ scenarios!(
     servant_tracker_support_change,
     servant_tracker_order,
     stage_tracker_new_dark,
+    servant_tracker_support_duplicate,
+    servant_tracker_exist_cover,
+    stage_tracker_new_snapshot,
+    stage_tracker_similarity_95,
+    stage_tracker_similarity_70,
+    card_parser_affinity_edges,
 );
 
 #[test]
@@ -487,4 +493,177 @@ fn find_battle_menu_returns_the_match_or_none_on_an_error() {
         r.host.fail_screenshots.set(true);
         assert_eq!(finder.find_battle_menu(search), None);
     });
+}
+
+#[test]
+fn servant_tracker_face_tie() {
+    assert_eq!(check("servant_tracker_face_tie").ties.len(), 1);
+}
+
+fn face_tie_inputs() -> (Inputs, usize, usize) {
+    let tie = inputs("servant_tracker_face_tie");
+    let group = tie
+        .actual
+        .iter()
+        .position(|line| line.starts_with("= groupFaces "))
+        .unwrap();
+    let reading = tie
+        .actual
+        .iter()
+        .position(|line| line.contains(" log FaceCardReadings "))
+        .unwrap();
+    (tie, group, reading)
+}
+
+fn compare_lines(expected: &[String], actual: &[String]) -> harness::Comparison {
+    harness::compare(
+        expected,
+        actual,
+        &Vec::new(),
+        &Vec::new(),
+        &harness::no_derivation,
+    )
+}
+
+fn with_scores(line: &str, a: &str, b: &str) -> String {
+    let (at, _) = line.split_once(" log FaceCardReadings ").unwrap();
+    let cards: Vec<String> = ["A", "B", "C", "D", "E"]
+        .iter()
+        .map(|card| format!("{card}/-/A={a},B={b},C=0.0"))
+        .collect();
+    format!("{at} log FaceCardReadings {}", cards.join(" "))
+}
+
+#[test]
+fn a_face_tie_excuses_only_owners_whose_scores_are_inside_the_band() {
+    let (tie, group, reading) = face_tie_inputs();
+    assert_eq!(tie.expected[group], "= groupFaces B:ABCDE");
+    assert_eq!(tie.actual[group], "= groupFaces A:ABCDE");
+    let excused = compare_lines(&tie.expected, &tie.actual);
+    assert!(
+        excused.failures.is_empty() && excused.ties.len() == 1,
+        "{excused:?}"
+    );
+
+    for value in [
+        "= groupFaces C:ABCDE",
+        "= groupFaces A:ABCD",
+        "= groupFaces A:ABCDE B:E",
+        "= groupFaces A:ABCD B:E C:",
+        "= groupFaces -",
+    ] {
+        let comparison = compare_lines(&tie.expected, &with_line(&tie.actual, group, value));
+        assert!(!comparison.failures.is_empty(), "{value} was excused");
+    }
+
+    let kotlin_apart = with_line(
+        &tie.expected,
+        reading,
+        &with_scores(&tie.expected[reading], "0.9998", "1.0"),
+    );
+    let rust_apart = with_line(
+        &tie.actual,
+        reading,
+        &with_scores(&tie.actual[reading], "0.9999999403953552", "0.9998"),
+    );
+    assert!(
+        !compare_lines(&kotlin_apart, &rust_apart)
+            .failures
+            .is_empty()
+    );
+    let rust_side = compare_lines(&kotlin_apart, &tie.actual);
+    assert!(
+        rust_side.failures.is_empty() && rust_side.ties.len() == 1,
+        "{rust_side:?}"
+    );
+    let kotlin_side = compare_lines(&tie.expected, &rust_apart);
+    assert!(
+        kotlin_side.failures.is_empty() && kotlin_side.ties.len() == 1,
+        "{kotlin_side:?}"
+    );
+
+    let rust_not_its_best = with_line(
+        &tie.actual,
+        reading,
+        &with_scores(&tie.actual[reading], "0.9999999403953552", "0.99999995"),
+    );
+    assert!(
+        !compare_lines(&tie.expected, &rust_not_its_best)
+            .failures
+            .is_empty()
+    );
+    let kotlin_not_its_best = with_line(
+        &tie.expected,
+        reading,
+        &with_scores(&tie.expected[reading], "1.0", "0.9999998211860657"),
+    );
+    assert!(
+        !compare_lines(&kotlin_not_its_best, &tie.actual)
+            .failures
+            .is_empty()
+    );
+
+    let belongs = tie
+        .actual
+        .iter()
+        .position(|line| line.ends_with(" log CardsBelongToServant"))
+        .unwrap();
+    let other_line = tie.actual[belongs].replace("CardsBelongToServant", "ServantEnteredSlot");
+    let other = compare_lines(&tie.expected, &with_line(&tie.actual, belongs, &other_line));
+    assert!(
+        other.failures.len() == 1 && other.ties.len() == 1,
+        "{other:?}"
+    );
+
+    let renamed = |lines: &[String]| -> Vec<String> {
+        lines
+            .iter()
+            .map(|line| line.replacen("= groupFaces ", "= parse ", 1))
+            .collect()
+    };
+    assert!(
+        !compare_lines(&renamed(&tie.expected), &renamed(&tie.actual))
+            .failures
+            .is_empty()
+    );
+}
+
+#[test]
+fn face_card_readings_differ_only_by_small_scores() {
+    let base = "5 log FaceCardReadings A/0.8/A=0.9,B=0.1 B/-/A=0.2,B=0.95".to_string();
+    let reported = |line: &str| {
+        !compare_lines(std::slice::from_ref(&base), &[line.to_string()])
+            .failures
+            .is_empty()
+    };
+    assert!(!reported(&base));
+    assert!(!reported(
+        "5 log FaceCardReadings A/0.805/A=0.905,B=0.1 B/-/A=0.2,B=0.95"
+    ));
+    assert!(reported(
+        "5 log FaceCardReadings A/0.8/A=0.92,B=0.1 B/-/A=0.2,B=0.95"
+    ));
+    assert!(reported(
+        "5 log FaceCardReadings A/0.82/A=0.9,B=0.1 B/-/A=0.2,B=0.95"
+    ));
+    assert!(reported(
+        "5 log FaceCardReadings A/-/A=0.9,B=0.1 B/-/A=0.2,B=0.95"
+    ));
+    assert!(reported(
+        "5 log FaceCardReadings A/0.8/B=0.1,A=0.9 B/-/A=0.2,B=0.95"
+    ));
+    assert!(reported(
+        "5 log FaceCardReadings A/0.8/A=0.9 B/-/A=0.2,B=0.95"
+    ));
+    assert!(reported("5 log FaceCardReadings A/0.8/A=0.9,B=0.1"));
+    assert!(reported(
+        "5 log FaceCardReadings A/0.8/A=0.9,C=0.1 B/-/A=0.2,B=0.95"
+    ));
+    assert!(reported(
+        "6 log FaceCardReadings A/0.8/A=0.9,B=0.1 B/-/A=0.2,B=0.95"
+    ));
+    assert!(reported(
+        "5 log FaceCardReadings A/0.8/A=0.9,B=0.1 C/-/A=0.2,B=0.95"
+    ));
+    assert!(reported("5 log CardsBelongToServant"));
 }

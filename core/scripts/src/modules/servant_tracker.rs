@@ -103,8 +103,12 @@ pub struct ServantTracker<P> {
 fn kotlin_max(a: f64, b: f64) -> f64 {
     if a.is_nan() || b.is_nan() {
         f64::NAN
+    } else if a == 0.0 && b == 0.0 && a.is_sign_negative() {
+        b
+    } else if a >= b {
+        a
     } else {
-        a.max(b)
+        b
     }
 }
 
@@ -584,5 +588,23 @@ impl<P: Pattern> ServantTracker<P> {
                 .servant_change_support_check_region(slot)?,
             &*fgo.images.get(Images::ServantCheckSupport, None)?,
         )?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::kotlin_max;
+
+    #[test]
+    fn kotlin_max_follows_kotlin_max_of() {
+        assert!(kotlin_max(f64::NAN, 1.0).is_nan());
+        assert!(kotlin_max(1.0, f64::NAN).is_nan());
+        assert!(kotlin_max(f64::NAN, f64::NAN).is_nan());
+        for (a, b) in [(-0.0, 0.0), (0.0, -0.0)] {
+            let max = kotlin_max(a, b);
+            assert!(max == 0.0 && max.is_sign_positive(), "{a} {b} {max}");
+        }
+        assert_eq!(kotlin_max(1.0, 2.0), 2.0);
+        assert_eq!(kotlin_max(2.0, 1.0), 2.0);
     }
 }

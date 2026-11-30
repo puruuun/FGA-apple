@@ -1,0 +1,14 @@
+screen 1280 720
+server Kr
+pref stage_counter_similarity 70
+frame wave1 40
+noise 812 12 17 27 0 255 141
+frame part 40
+noise 812 12 17 27 0 255 141
+fill 812 12 7 27 128
+show part at 1000
+step checkStage
+step checkStage
+step idle 1000
+step checkStage
+step checkStage
