@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use automata::{
     AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
-    HighlightColor, Location, OcrService, OcrText, Pattern, PlatformImpl, PlatformPrefs,
+    HighlightColor, Location, Match, OcrService, OcrText, Pattern, PlatformImpl, PlatformPrefs,
     RealClicker, RealHighlighter, RealImageMatcher, RealScale, RealTransformer, RealWaiter, Region,
     Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size, Sleep,
     StandardAutomataApi, TextLineOcrOptions, Transformer, VisionPattern,
@@ -30,7 +30,7 @@ use scripts::locations::bond_locations::BondLocations;
 use scripts::locations::fp_locations::FPLocations;
 use scripts::locations::locations::Locations;
 use scripts::locations::lottery_locations::LotteryLocations;
-use scripts::locations::master_locations::MasterLocations;
+use scripts::locations::master_locations::{BattleMenuFinder, MasterLocations};
 use scripts::locations::quest_item_locations::QuestItemLocations;
 use scripts::locations::script_area_transforms::{ScriptAreaTransforms, Transforms};
 use scripts::locations::servant_level_locations::ServantLevelLocations;
@@ -184,6 +184,12 @@ fn read_gray(path: &Path) -> GrayImage {
 
 pub struct HarnessAssets {
     root: PathBuf,
+}
+
+impl HarnessAssets {
+    pub fn at(root: PathBuf) -> Self {
+        Self { root }
+    }
 }
 
 impl TemplateAssets for HarnessAssets {
@@ -492,6 +498,7 @@ pub struct Run<'r, 'a> {
     pub host: &'r Host,
     pub fgo: &'r FgoAutomataApi<'a, Api<'a>>,
     pub transform: &'r dyn Transformer,
+    pub transforms: Transforms,
     pub state: &'r mut BattleState<VisionPattern>,
 }
 
@@ -555,6 +562,7 @@ pub fn with_harness<T>(host: &Rc<Host>, body: impl FnOnce(Run<'_, '_>) -> T) -> 
         host: h,
         fgo: &fgo,
         transform: &transform,
+        transforms: transforms.clone(),
         state: &mut state,
     })
 }
@@ -749,18 +757,22 @@ pub struct Comparison {
     pub ties: Vec<String>,
 }
 
-fn tie_accepted(kotlin: &[Candidate], rust: &[Candidate]) -> bool {
+fn chosen_in_band(kotlin: &[Candidate], rust: &[Candidate]) -> Option<(Candidate, Candidate)> {
     let (Some(k), Some(r)) = (kotlin.first(), rust.first()) else {
-        return false;
+        return None;
     };
     if (k.x, k.y) == (r.x, r.y) {
-        return false;
+        return None;
     }
     let in_band = |list: &[Candidate], top: &Candidate, x: i32, y: i32| {
         list.iter()
             .any(|c| (c.x, c.y) == (x, y) && (c.score - top.score).abs() <= TIE_BAND)
     };
-    in_band(kotlin, k, r.x, r.y) || in_band(rust, r, k.x, k.y)
+    if in_band(kotlin, k, r.x, r.y) || in_band(rust, r, k.x, k.y) {
+        Some((k.clone(), r.clone()))
+    } else {
+        None
+    }
 }
 
 fn describe(list: &[Candidate]) -> String {
@@ -771,11 +783,16 @@ fn describe(list: &[Candidate]) -> String {
         .join(" ")
 }
 
+fn result_line(line: &str) -> Option<(&str, &str)> {
+    line.strip_prefix("= ")?.rsplit_once(' ')
+}
+
 pub fn compare(
     expected: &[String],
     actual: &[String],
     kotlin_candidates: &Candidates,
     rust_candidates: &Candidates,
+    derive: &dyn Fn(&str, &Candidate) -> Option<String>,
 ) -> Comparison {
     let mut result = Comparison::default();
     if expected.len() != actual.len() {
@@ -811,7 +828,19 @@ pub fn compare(
         };
         let kotlin = lookup(kotlin_candidates);
         let rust = lookup(rust_candidates);
-        if e.starts_with("= ") && a.starts_with("= ") && tie_accepted(&kotlin, &rust) {
+        let tie = match (
+            result_line(e),
+            result_line(a),
+            chosen_in_band(&kotlin, &rust),
+        ) {
+            (Some((step_e, value_e)), Some((step_a, value_a)), Some((k, r))) => {
+                step_e == step_a
+                    && derive(step_e, &k).as_deref() == Some(value_e)
+                    && derive(step_a, &r).as_deref() == Some(value_a)
+            }
+            _ => false,
+        };
+        if tie {
             result.ties.push(format!(
                 "tie line {}: kotlin {e:?} [{}] rust {a:?} [{}]",
                 index + 1,
@@ -827,6 +856,73 @@ pub fn compare(
     result
 }
 
+struct FixedFinder(Match);
+
+impl BattleMenuFinder for FixedFinder {
+    fn find_battle_menu(&self, _search: Region) -> Option<Match> {
+        Some(self.0)
+    }
+}
+
+pub fn battle_menu_derivations(recipe_text: &str) -> impl Fn(&str, &Candidate) -> Option<String> {
+    let host = Host::new(recipe_text);
+    move |step: &str, candidate: &Candidate| {
+        with_harness(&host, |r| {
+            let search = r
+                .fgo
+                .locations
+                .battle
+                .master
+                .battle_menu_search_region()
+                .ok()?;
+            let template = r.host.images.get(Images::BattleMenu, None).ok()?;
+            let in_crop = Region::new(
+                candidate.x,
+                candidate.y,
+                template.width(),
+                template.height(),
+            )
+            .ok()?;
+            let found = r.transform.image_to_script(in_crop).ok()? + search.location();
+            let master = MasterLocations::new(
+                r.transforms.clone(),
+                Box::new(FixedFinder(Match::new(found, candidate.score))),
+            )
+            .ok()?;
+            let words: Vec<&str> = step.split(' ').collect();
+            match words[0] {
+                "locateMaster" => {
+                    let l = master.locate_master(master_of(words[1])).ok()?;
+                    Some(format!("{},{}", l.x, l.y))
+                }
+                "stageCountRegion" => {
+                    let region = master.stage_count_region().ok()?;
+                    Some(format!(
+                        "{},{},{},{}",
+                        region.x(),
+                        region.y(),
+                        region.width(),
+                        region.height()
+                    ))
+                }
+                "masterSkillOpenClick" => {
+                    let l = master.master_skill_open_click().ok()?;
+                    Some(format!("{},{}", l.x, l.y))
+                }
+                _ => None,
+            }
+        })
+    }
+}
+
+fn master_of(name: &str) -> Master {
+    master(name)
+}
+
+pub fn no_derivation(_step: &str, _candidate: &Candidate) -> Option<String> {
+    None
+}
+
 pub fn differences(expected: &[String], actual: &[String]) -> Vec<String> {
-    compare(expected, actual, &Vec::new(), &Vec::new()).failures
+    compare(expected, actual, &Vec::new(), &Vec::new(), &no_derivation).failures
 }

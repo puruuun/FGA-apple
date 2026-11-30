@@ -74,10 +74,14 @@ The Rust test requires every line to be equal, with two exceptions. `= swapScore
 
 Two candidates of one search can score within about 1e-6 of each other, and the order they come out in then depends on OpenCV's 32-bit arithmetic against the exact value in Rust; the two sides may pick different positions. The harness does not hide this. For every scenario with a `.candidates` file, the Rust side computes its own candidates on the same frames: the frame cropped to `battleMenuSearchRegion` in image coordinates, `findMatches(BattleMenu, 0.5)`, the first three, positions relative to the crop. Kotlin's file has one line per frame: `<frame> x,y@score ...` in the order `findMatches` returned them.
 
-When a result line differs, the frame of the last screenshot before it is looked up. The line is reported as `tie`, with the first two candidates and scores of each side, instead of failing, only if all of these hold:
+When a line differs, the frame of the last screenshot before it is looked up. The line is reported as `tie`, with the first two candidates and scores of each side, instead of failing, only if all of these hold:
 
-- the two sides' first candidates are at different positions;
-- the position one side chose is a candidate of the other side within 1e-5 of that side's best score (so that side's first two candidates are within 1e-5).
+- both lines are result lines `= <step> <value>` with the same `<step>` (the step name and its arguments, for example `locateMaster A`);
+- the step's value is derived from the battle-menu match: `locateMaster <skill>`, `stageCountRegion` and `masterSkillOpenClick`, the only steps whose value depends on where the button was found;
+- the two sides' first candidates are at different positions, and the position one side chose is a candidate of the other side within 1e-5 of that side's best score (so that side's first two candidates are within 1e-5);
+- Kotlin's value is exactly the value derived from Kotlin's first candidate, and Rust's value exactly the value derived from Rust's first candidate.
+
+The derivation is the production code itself: the candidate's region (its position in the crop and the template's size) goes through `Transformer::image_to_script` and is moved by the search region's origin, exactly as `RealImageMatcher::find_all` maps a match; that match is handed to a new `MasterLocations` through a fixed `BattleMenuFinder`, and the step is evaluated on it (centre x, y set to 0 as the offset, then the skill location, the stage-count region or the menu click). So a wrong skill, a wrong size, an off-by-one offset, an error line or any change to another line is not excused, on either side. Because Kotlin's value is checked against the Rust derivation, a fault in the Rust derivation itself (an offset of `center().x + 1`, a stage-count width of 34) fails the tie scenarios too.
 
 Every other difference fails. `v_tie_tiny_20_1_f` and `v_tie_tiny_20_2_f` hold two battle menus 20 px apart, the first with its centre pixel raised by 1 or 2. In `_2` Kotlin picks the raised copy (both score 0.9999993443 in float), Rust the untouched one (1.0 against 0.9999993): reported as a tie. In `_1` both pick the same.
 

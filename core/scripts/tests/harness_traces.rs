@@ -3,18 +3,25 @@
 #[path = "common/harness.rs"]
 mod harness;
 
-use automata::{AutomataError, ScriptAbortException};
-use harness::{Candidate, Host};
+use automata::{AutomataError, Match, ScriptAbortException};
+use harness::{Candidate, Candidates, HarnessAssets, Host};
+use scripts::enums::game_server_enum::GameServer;
+use scripts::image_loader::ImageLoader;
+use scripts::locations::api_battle_menu_finder::ApiBattleMenuFinder;
 use scripts::locations::location_error::LocationError;
+use scripts::locations::master_locations::{BattleMenuFinder, MasterLocations};
 use scripts::models::skill::Master;
 
-fn check(name: &str) -> harness::Comparison {
+struct Inputs {
+    expected: Vec<String>,
+    actual: Vec<String>,
+    kotlin: Candidates,
+    rust: Candidates,
+    recipe: String,
+}
+
+fn inputs(name: &str) -> Inputs {
     let (recipe, expected) = harness::scenario(name);
-    assert_eq!(
-        harness::frame_hashes(&recipe),
-        harness::expected_hashes(name),
-        "{name}: composed frames differ from Kotlin's"
-    );
     let actual = harness::run(&recipe);
     let (kotlin, rust) = match harness::read_file(name, "candidates") {
         Some(text) => (
@@ -23,7 +30,35 @@ fn check(name: &str) -> harness::Comparison {
         ),
         None => (Vec::new(), Vec::new()),
     };
-    let comparison = harness::compare(&expected, &actual, &kotlin, &rust);
+    Inputs {
+        expected,
+        actual,
+        kotlin,
+        rust,
+        recipe,
+    }
+}
+
+fn compare_with(inputs: &Inputs, actual: &[String]) -> harness::Comparison {
+    let derive = harness::battle_menu_derivations(&inputs.recipe);
+    harness::compare(
+        &inputs.expected,
+        actual,
+        &inputs.kotlin,
+        &inputs.rust,
+        &derive,
+    )
+}
+
+fn check(name: &str) -> harness::Comparison {
+    let (recipe, _) = harness::scenario(name);
+    assert_eq!(
+        harness::frame_hashes(&recipe),
+        harness::expected_hashes(name),
+        "{name}: composed frames differ from Kotlin's"
+    );
+    let inputs = inputs(name);
+    let comparison = compare_with(&inputs, &inputs.actual);
     for tie in &comparison.ties {
         println!("{name}: {tie}");
     }
@@ -32,7 +67,7 @@ fn check(name: &str) -> harness::Comparison {
         "{name}: {} differences\n{}\nrust trace:\n{}",
         comparison.failures.len(),
         comparison.failures.join("\n"),
-        actual.join("\n")
+        inputs.actual.join("\n")
     );
     comparison
 }
@@ -74,7 +109,7 @@ fn v_tie_tiny_20_1_f() {
 
 #[test]
 fn v_tie_tiny_20_2_f() {
-    assert!(!check("v_tie_tiny_20_2_f").ties.is_empty());
+    assert_eq!(check("v_tie_tiny_20_2_f").ties.len(), 2);
 }
 
 fn base() -> Vec<String> {
@@ -117,52 +152,219 @@ fn the_comparator_reports_every_change_except_a_small_score_difference() {
     assert!(reported(changed(|l| l[6] = "= swapScore A 0.92".into())));
     assert!(!reported(changed(|l| l[6] = "= swapScore A 0.905".into())));
     assert!(reported(changed(|l| l[5] = "= choose 3".into())));
+    assert!(reported(changed(|l| {
+        l.pop();
+    })));
+    assert!(reported(changed(|l| l.push("= end".into()))));
+}
+
+fn tie_inputs() -> Inputs {
+    inputs("v_tie_tiny_20_2_f")
+}
+
+fn with_line(lines: &[String], index: usize, line: &str) -> Vec<String> {
+    let mut changed = lines.to_vec();
+    changed[index] = line.to_string();
+    changed
+}
+
+#[test]
+fn inside_a_tie_only_the_value_derived_from_the_other_candidate_is_excused() {
+    let tie = tie_inputs();
+    assert_eq!(tie.actual[1], "= locateMaster A 1818,620");
+    assert!(compare_with(&tie, &tie.actual).failures.is_empty());
+
+    for (index, line) in [
+        (1, "= locateMaster A 5,5"),
+        (1, "= locateMaster A 1819,620"),
+        (1, "= locateMaster B 1818,620"),
+        (1, "= error boom"),
+        (2, "= stageCountRegion 1742,23,34,53"),
+        (2, "= stageCountRegion 1743,23,33,53"),
+    ] {
+        let comparison = compare_with(&tie, &with_line(&tie.actual, index, line));
+        assert!(!comparison.failures.is_empty(), "{line} was excused");
+    }
+
+    for (index, line) in [
+        (1, "= locateMaster A 5,5"),
+        (2, "= stageCountRegion 1622,23,34,53"),
+    ] {
+        let expected = with_line(&tie.expected, index, line);
+        let derive = harness::battle_menu_derivations(&tie.recipe);
+        let comparison = harness::compare(&expected, &tie.actual, &tie.kotlin, &tie.rust, &derive);
+        assert!(!comparison.failures.is_empty(), "kotlin {line} was excused");
+    }
+
+    let mut extra_expected = tie.expected.clone();
+    let mut extra_actual = tie.actual.clone();
+    let end = extra_expected.len() - 1;
+    for (e, a) in [
+        ("= choose 2", "= choose 3"),
+        ("= swapScore A 0.9", "= swapScore A 0.5"),
+        ("= swapPresent A true", "= swapPresent A false"),
+    ] {
+        extra_expected.insert(end, e.to_string());
+        extra_actual.insert(end, a.to_string());
+    }
+    let derive = harness::battle_menu_derivations(&tie.recipe);
+    let comparison = harness::compare(
+        &extra_expected,
+        &extra_actual,
+        &tie.kotlin,
+        &tie.rust,
+        &derive,
+    );
+    assert_eq!(comparison.failures.len(), 3, "{comparison:?}");
 }
 
 fn candidate(x: i32, score: f64) -> Candidate {
     Candidate { x, y: 9, score }
 }
 
+fn locate(x: i32) -> String {
+    format!("= locateMaster A {x},620")
+}
+
+fn simple_derive(step: &str, c: &Candidate) -> Option<String> {
+    (step == "locateMaster A").then(|| format!("{},620", c.x))
+}
+
 #[test]
-fn a_differing_position_is_a_tie_only_inside_the_band() {
-    let expected = vec![
-        "0 screenshot f".to_string(),
-        "= locateMaster A 1798,620".to_string(),
-    ];
-    let actual = vec![
-        "0 screenshot f".to_string(),
-        "= locateMaster A 1900,620".to_string(),
-    ];
+fn a_tie_needs_different_choices_inside_the_band_on_at_least_one_side() {
+    let expected = vec!["0 screenshot f".to_string(), locate(20)];
+    let actual = vec!["0 screenshot f".to_string(), locate(80)];
     let frame = |list: Vec<Candidate>| vec![("f".to_string(), list)];
+    let compare = |kotlin: Vec<Candidate>, rust: Vec<Candidate>| {
+        harness::compare(
+            &expected,
+            &actual,
+            &frame(kotlin),
+            &frame(rust),
+            &simple_derive,
+        )
+    };
 
-    let tie = harness::compare(
-        &expected,
-        &actual,
-        &frame(vec![candidate(20, 0.999_999), candidate(80, 0.999_998)]),
-        &frame(vec![candidate(80, 0.999_999), candidate(20, 0.999_998)]),
+    let both = compare(
+        vec![candidate(20, 0.999_999), candidate(80, 0.999_998)],
+        vec![candidate(80, 0.999_999), candidate(20, 0.999_998)],
     );
-    assert!(tie.failures.is_empty(), "{tie:?}");
-    assert_eq!(tie.ties.len(), 1);
+    assert!(both.failures.is_empty() && both.ties.len() == 1, "{both:?}");
 
-    let apart = harness::compare(
-        &expected,
-        &actual,
-        &frame(vec![candidate(20, 0.99), candidate(80, 0.95)]),
-        &frame(vec![candidate(80, 0.99), candidate(20, 0.95)]),
+    let kotlin_side_only = compare(
+        vec![candidate(20, 0.999_999), candidate(80, 0.999_995)],
+        vec![candidate(80, 1.0), candidate(20, 0.98)],
+    );
+    assert!(
+        kotlin_side_only.failures.is_empty() && kotlin_side_only.ties.len() == 1,
+        "{kotlin_side_only:?}"
+    );
+
+    let rust_side_only = compare(
+        vec![candidate(20, 1.0), candidate(80, 0.98)],
+        vec![candidate(80, 0.999_999), candidate(20, 0.999_995)],
+    );
+    assert!(
+        rust_side_only.failures.is_empty() && rust_side_only.ties.len() == 1,
+        "{rust_side_only:?}"
+    );
+
+    let apart = compare(
+        vec![candidate(20, 0.99), candidate(80, 0.95)],
+        vec![candidate(80, 0.99), candidate(20, 0.95)],
     );
     assert_eq!(apart.failures.len(), 1);
-    assert!(apart.ties.is_empty());
 
-    let same_position = harness::compare(
-        &expected,
-        &actual,
-        &frame(vec![candidate(20, 0.999_999), candidate(80, 0.999_998)]),
-        &frame(vec![candidate(20, 0.999_999), candidate(80, 0.999_998)]),
+    let same_position = compare(
+        vec![candidate(20, 0.999_999), candidate(80, 0.999_998)],
+        vec![candidate(20, 0.999_999), candidate(80, 0.999_998)],
     );
     assert_eq!(same_position.failures.len(), 1);
 }
 
-fn finder_failure(fail: impl Fn(&Host, bool)) -> (LocationError, u32) {
+#[test]
+fn a_tie_is_judged_on_the_frame_of_the_last_screenshot() {
+    let expected = vec![
+        "0 screenshot a".to_string(),
+        "40000000 screenshot f".to_string(),
+        locate(20),
+    ];
+    let actual = vec![
+        "0 screenshot a".to_string(),
+        "40000000 screenshot f".to_string(),
+        locate(80),
+    ];
+    let candidates = |tied: Vec<Candidate>| {
+        vec![
+            (
+                "a".to_string(),
+                vec![candidate(50, 0.99), candidate(51, 0.6)],
+            ),
+            ("f".to_string(), tied),
+        ]
+    };
+    let comparison = harness::compare(
+        &expected,
+        &actual,
+        &candidates(vec![candidate(20, 0.999_999), candidate(80, 0.999_998)]),
+        &candidates(vec![candidate(80, 0.999_999), candidate(20, 0.999_998)]),
+        &simple_derive,
+    );
+    assert!(comparison.failures.is_empty(), "{comparison:?}");
+    assert_eq!(comparison.ties.len(), 1);
+}
+
+#[test]
+fn a_non_result_line_inside_a_tie_frame_always_fails() {
+    let expected = vec!["0 screenshot f".to_string(), "40000000 log 20".to_string()];
+    let actual = vec!["0 screenshot f".to_string(), "40000000 log 80".to_string()];
+    let frame = |list: Vec<Candidate>| vec![("f".to_string(), list)];
+    let comparison = harness::compare(
+        &expected,
+        &actual,
+        &frame(vec![candidate(20, 0.999_999), candidate(80, 0.999_998)]),
+        &frame(vec![candidate(80, 0.999_999), candidate(20, 0.999_998)]),
+        &|_: &str, c: &Candidate| Some(format!("{}", c.x)),
+    );
+    assert_eq!(comparison.failures.len(), 1);
+}
+
+#[test]
+fn rust_candidates_are_kotlins_positions_with_close_scores() {
+    for name in [
+        "battle_menu_found",
+        "battle_menu_shifted",
+        "battle_menu_partly_covered",
+        "battle_menu_more_covered",
+        "battle_menu_two_candidates",
+        "battle_menu_below_similarity",
+        "battle_menu_not_found",
+        "battle_menu_near_flat",
+        "v_tie_tiny_20_1_f",
+        "v_tie_tiny_20_2_f",
+    ] {
+        let i = inputs(name);
+        assert_eq!(i.kotlin.len(), i.rust.len(), "{name}");
+        for ((kf, kl), (rf, rl)) in i.kotlin.iter().zip(&i.rust) {
+            assert_eq!(kf, rf, "{name}");
+            assert_eq!(kl.len(), rl.len(), "{name} {kf}");
+            let mut k: Vec<(i32, i32)> = kl.iter().map(|c| (c.x, c.y)).collect();
+            let mut r: Vec<(i32, i32)> = rl.iter().map(|c| (c.x, c.y)).collect();
+            k.sort_unstable();
+            r.sort_unstable();
+            assert_eq!(k, r, "{name} {kf}");
+            for c in kl {
+                let other = rl.iter().find(|o| (o.x, o.y) == (c.x, c.y)).unwrap();
+                assert!(
+                    (c.score - other.score).abs() <= harness::SCORE_TOLERANCE,
+                    "{name}"
+                );
+            }
+        }
+    }
+}
+
+fn finder_failure(fail: impl Fn(&Host, bool)) -> LocationError {
     let (recipe, _) = harness::scenario("battle_menu_found");
     let host = Host::new(&recipe);
     harness::with_harness(&host, |r| {
@@ -177,24 +379,66 @@ fn finder_failure(fail: impl Fn(&Host, bool)) -> (LocationError, u32) {
         let after = r.host.screenshots.get();
         master.locate_master(Master::C).unwrap();
         assert_eq!(r.host.screenshots.get(), after);
-        (error, before)
+        error
     })
 }
 
 #[test]
 fn a_failed_screenshot_in_the_real_finder_reaches_master_locations_and_is_searched_again() {
-    let (error, _) = finder_failure(|host, on| host.fail_screenshots.set(on));
     assert_eq!(
-        error,
+        finder_failure(|host, on| host.fail_screenshots.set(on)),
         LocationError::Automata(AutomataError::Platform("screenshot failed".to_string()))
     );
 }
 
 #[test]
 fn an_exit_in_the_real_finder_reaches_master_locations_and_is_searched_again() {
-    let (error, _) = finder_failure(|host, on| host.exit_requested.set(on));
     assert_eq!(
-        error,
+        finder_failure(|host, on| host.exit_requested.set(on)),
         LocationError::Automata(AutomataError::ScriptAbort(ScriptAbortException))
     );
+}
+
+#[test]
+fn a_missing_battle_menu_template_reaches_master_locations() {
+    let (recipe, _) = harness::scenario("battle_menu_found");
+    let host = Host::new(&recipe);
+    harness::with_harness(&host, |r| {
+        let empty = ImageLoader::new(
+            HarnessAssets::at(harness::core_dir().join("testdata/synthetic/harness/missing")),
+            || GameServer::Kr,
+            || false,
+        );
+        let master = MasterLocations::new(
+            r.transforms.clone(),
+            Box::new(ApiBattleMenuFinder::new(r.fgo.api, &empty, r.fgo.messages)),
+        )
+        .unwrap();
+        assert!(matches!(
+            master.locate_master(Master::A),
+            Err(LocationError::Automata(AutomataError::Platform(_)))
+        ));
+    });
+}
+
+#[test]
+fn find_battle_menu_returns_the_match_or_none_on_an_error() {
+    let (recipe, _) = harness::scenario("battle_menu_found");
+    let host = Host::new(&recipe);
+    harness::with_harness(&host, |r| {
+        let finder = ApiBattleMenuFinder::new(r.fgo.api, &r.host.images, r.fgo.messages);
+        let search = r
+            .fgo
+            .locations
+            .battle
+            .master
+            .battle_menu_search_region()
+            .unwrap();
+        let tried: Option<Match> = finder.try_find_battle_menu(search).unwrap();
+        let found = finder.find_battle_menu(search);
+        assert!(found.is_some());
+        assert_eq!(found, tried);
+        r.host.fail_screenshots.set(true);
+        assert_eq!(finder.find_battle_menu(search), None);
+    });
 }
