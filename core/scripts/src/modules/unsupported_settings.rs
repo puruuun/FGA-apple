@@ -34,7 +34,10 @@ pub fn refuse_unsupported_support(support: &SupportPreferences) -> Result<(), Ex
     if !preferred_reachable {
         return Ok(());
     }
+    refuse_preferred_features(support)
+}
 
+pub fn refuse_preferred_features(support: &SupportPreferences) -> Result<(), ExitReason> {
     let refuse = |setting| Err(ExitReason::UnsupportedSetting(setting));
     let append_enabled = support.append_skill_check
         && !support.preferred_servants.is_empty()

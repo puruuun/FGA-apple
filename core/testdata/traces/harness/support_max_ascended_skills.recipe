@@ -1,0 +1,32 @@
+screen 1280 720
+server Kr
+config support_pref_servant_list ["Alpha"]
+config support_max_ascended true
+config support_skill_max_1 true
+config support_skill_max_3 true
+frame list1 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Alpha/0.png
+paste 854 338 SkillTen
+paste 944 338 SkillTen
+pasteSupport 40 395 servant/Alpha/1.png
+paste 188 405 LimitBroken
+paste 854 553 SkillTen
+frame list2 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Alpha/0.png
+paste 188 190 LimitBroken
+paste 854 338 SkillTen
+paste 944 338 SkillTen
+frame party 90
+show list2 after click 2
+show party after click 3
+step bounds
+step servantCheck 0
+step servantCheck 1
+step selectSupport

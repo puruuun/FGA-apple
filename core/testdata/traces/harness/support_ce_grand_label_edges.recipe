@@ -1,0 +1,15 @@
+screen 1280 720
+server Kr
+config support_pref_ce_list ["Tea.png"]
+frame list 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+paste 215 190 GrandCeLabel
+pasteSupport 225 230 ce/Tea.png
+paste 228 417 GrandCeLabel
+pasteSupport 225 537 ce/Tea.png
+step bounds
+step ceCheck 0
+step ceCheck 1

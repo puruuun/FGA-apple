@@ -62,6 +62,7 @@ use scripts::modules::servant_tracker::ServantTracker;
 use scripts::modules::shuffle_until::{BattleHand, ShuffleUntil};
 use scripts::modules::skill_spam::SkillSpam;
 use scripts::modules::stage_tracker::StageTracker;
+use scripts::modules::support::Support;
 use scripts::modules::support_class_picker::SupportClassPicker;
 use scripts::modules::support_screen::{RealSupportScreen, SupportScreen};
 use scripts::modules::support_screen_refresher::SupportScreenRefresher;
@@ -73,8 +74,12 @@ use scripts::prefs::i_preferences::IPreferences;
 use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
 use scripts::prefs::preferences::{Preferences, PrefsCore};
 use scripts::script_error::{ScriptError, ScriptResult};
+use scripts::support_selection::ce_selection::CESelection;
 use scripts::support_selection::first_support_selection::FirstSupportSelection;
+use scripts::support_selection::friend_selection::FriendSelection;
 use scripts::support_selection::manual_support_selection::ManualSupportSelection;
+use scripts::support_selection::preferred_support_selection::PreferredSupportSelection;
+use scripts::support_selection::servant_selection::ServantSelection;
 use scripts::support_selection::support_bounds_finder::{SupportBounds, SupportBoundsFinder};
 use scripts::support_selection::support_friend_checker::SupportFriendChecker;
 use scripts::support_selection::support_selection_grand_checker::SupportSelectionGrandChecker;
@@ -103,6 +108,7 @@ struct Rule {
     frame: String,
     after_clicks: Option<u32>,
     at_ns: Option<u64>,
+    after_swipes: Option<u32>,
 }
 
 pub struct Recipe {
@@ -164,17 +170,27 @@ impl Recipe {
                     stop_after_at = Some(words[2].parse::<u64>().unwrap() * 1_000_000);
                 }
                 "frame" => frames.push((words[1].to_string(), vec![line.to_string()])),
-                "fill" | "noise" | "paste" => frames.last_mut().unwrap().1.push(line.to_string()),
+                "fill" | "noise" | "paste" | "pasteSupport" => {
+                    frames.last_mut().unwrap().1.push(line.to_string())
+                }
                 "show" => rules.push(match words[2] {
+                    "after" if words[3] == "swipe" => Rule {
+                        frame: words[1].to_string(),
+                        after_clicks: None,
+                        at_ns: None,
+                        after_swipes: Some(words[4].parse().unwrap()),
+                    },
                     "after" => Rule {
                         frame: words[1].to_string(),
                         after_clicks: Some(words[4].parse().unwrap()),
                         at_ns: None,
+                        after_swipes: None,
                     },
                     "at" => Rule {
                         frame: words[1].to_string(),
                         after_clicks: None,
                         at_ns: Some(words[3].parse::<u64>().unwrap() * 1_000_000),
+                        after_swipes: None,
                     },
                     other => panic!("rule {other}"),
                 }),
@@ -381,6 +397,7 @@ pub struct Host {
     pub prefs: Preferences,
     now: Cell<u64>,
     clicks: Cell<u32>,
+    swipes: Cell<u32>,
     trace: RefCell<Vec<String>>,
     frames: RefCell<HashMap<String, VisionPattern>>,
     pub fail_screenshots: Cell<bool>,
@@ -417,6 +434,7 @@ impl Host {
             prefs,
             now: Cell::new(0),
             clicks: Cell::new(0),
+            swipes: Cell::new(0),
             trace: RefCell::new(Vec::new()),
             frames: RefCell::new(HashMap::new()),
             fail_screenshots: Cell::new(false),
@@ -464,7 +482,8 @@ impl Host {
         let mut frame = self.recipe.frames[0].0.clone();
         for rule in &self.recipe.rules {
             let fired = rule.after_clicks.is_some_and(|n| self.clicks.get() >= n)
-                || rule.at_ns.is_some_and(|t| self.now.get() >= t);
+                || rule.at_ns.is_some_and(|t| self.now.get() >= t)
+                || rule.after_swipes.is_some_and(|n| self.swipes.get() >= n);
             if fired {
                 frame.clone_from(&rule.frame);
             }
@@ -521,6 +540,20 @@ impl Host {
                         }
                     }
                 }
+                "pasteSupport" => {
+                    let image = read_gray(
+                        &core_dir()
+                            .join("testdata/synthetic/harness/support")
+                            .join(w[3]),
+                    );
+                    for ty in 0..image.height() {
+                        for tx in 0..image.width() {
+                            let x = n(1) as usize + tx;
+                            let y = n(2) as usize + ty;
+                            pixels[y * SCREEN_WIDTH + x] = image.pixels()[ty * image.width() + tx];
+                        }
+                    }
+                }
                 other => panic!("op {other}"),
             }
         }
@@ -563,6 +596,7 @@ impl GestureService for Host {
             start.x, start.y, end.x, end.y
         ));
         self.advance(SWIPE_NS);
+        self.swipes.set(self.swipes.get() + 1);
         Ok(())
     }
 
@@ -688,6 +722,15 @@ impl IScriptMessages for Messages<'_> {
                     support.map_or("-", team_text)
                 )))
                 .collect::<String>(),
+            ScriptLog::MaxSkills {
+                need_maxed_skills,
+                is_skill_maxed,
+            } => {
+                let flags = |list: &[bool]| -> String {
+                    list.iter().map(|v| if *v { 'T' } else { 'F' }).collect()
+                };
+                format!(" {}/{}", flags(need_maxed_skills), flags(is_skill_maxed))
+            }
             _ => String::new(),
         };
         self.host.record(&format!(
@@ -1392,7 +1435,12 @@ pub fn run(recipe_text: &str) -> Vec<String> {
     host.trace()
 }
 
-pub const SUPPORT_STEPS: [&str; 22] = [
+pub const SUPPORT_STEPS: [&str; 27] = [
+    "selectSupport",
+    "preferred",
+    "servantCheck",
+    "ceCheck",
+    "friendNameCheck",
     "isInSupport",
     "refreshAvailable",
     "dialog",
@@ -1426,10 +1474,11 @@ fn parse_region(text: &str) -> Region {
     Region::new(n[0], n[1], n[2], n[3]).unwrap()
 }
 
-fn support_step(
-    r: &Run<'_, '_>,
+fn support_step<'a>(
+    r: &Run<'_, 'a>,
+    supported: SupportedConfig<'_>,
     screen: &dyn SupportScreen,
-    refresher: &SupportScreenRefresher<'_, Api<'_>>,
+    refresher: &SupportScreenRefresher<'_, Api<'a>>,
     picker: SupportClassPicker<'_>,
     bounds: &mut Vec<SupportBounds>,
     step: &str,
@@ -1521,6 +1570,37 @@ fn support_step(
             r.host.idle(w[1].parse::<u64>().unwrap() * 1_000_000);
             "ok".to_string()
         }
+        "selectSupport" => {
+            Support::new(r.fgo, supported, screen, refresher).select_support()?;
+            "ok".to_string()
+        }
+        "preferred" => format!(
+            "{:?}",
+            PreferredSupportSelection::new(r.fgo, supported).select()?
+        ),
+        "servantCheck" => ServantSelection::new()
+            .check(
+                r.fgo,
+                &supported.config().support,
+                &supported.config().support.preferred_servants,
+                bounds[w[1].parse::<usize>().unwrap()],
+            )?
+            .to_string(),
+        "ceCheck" => CESelection::new()
+            .check(
+                r.fgo,
+                &supported.config().support,
+                &supported.config().support.preferred_ces,
+                bounds[w[1].parse::<usize>().unwrap()],
+            )?
+            .to_string(),
+        "friendNameCheck" => FriendSelection::new()
+            .check(
+                r.fgo,
+                &supported.config().support.friend_names,
+                bounds[w[1].parse::<usize>().unwrap()],
+            )?
+            .to_string(),
         other => panic!("support step {other}"),
     })
 }
@@ -1541,7 +1621,7 @@ fn run_support(r: &Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
         SupportScreenRefresher::new(r.fgo, &screen, ConnectionRetry::new(), picker, clock);
     let mut bounds = Vec::new();
     for step in steps {
-        match support_step(r, &screen, &refresher, picker, &mut bounds, step) {
+        match support_step(r, supported, &screen, &refresher, picker, &mut bounds, step) {
             Ok(value) => r.host.push(format!("= {step} {value}")),
             Err(error) => {
                 r.host.push(ending_of(&error));

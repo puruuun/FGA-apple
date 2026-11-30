@@ -1,0 +1,25 @@
+screen 1280 720
+server Kr
+config support_pref_servant_list ["Alpha"]
+candidates bounds
+frame flat 128
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+pasteSupport 40 395 servant/Alpha/0.png
+frame near_flat 128
+noise 0 0 1280 720 127 128 17
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+pasteSupport 40 395 servant/Alpha/0.png
+show near_flat at 3000
+step bounds
+step servantCheck 0
+step servantCheck 1
+step idle 3000
+step bounds
+step servantCheck 0
+step servantCheck 1

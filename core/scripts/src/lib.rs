@@ -62,6 +62,7 @@ pub mod modules {
     pub mod stage_tracker;
     pub mod support;
     pub mod support_class_picker;
+    pub mod support_mode_decider;
     pub mod support_screen;
     pub mod support_screen_refresher;
     pub mod support_selection_loop;

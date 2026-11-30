@@ -1,0 +1,21 @@
+0 screenshot list
+= bounds 76,340,2356,428 76,770,2356,428
+40000000 screenshot list
+80000000 screenshot list
+120000000 screenshot list
+160000000 screenshot list
+= ceCheck 0 true
+200000000 screenshot list
+240000000 screenshot list
+280000000 screenshot list
+320000000 screenshot list
+= ceCheck 1 false
+360000000 screenshot list
+400000000 screenshot list
+440000000 screenshot list
+480000000 sleep 500000000
+980000000 screenshot list
+1020000000 screenshot list
+1060000000 click 627,277 x1
+= selectSupport ok
+= end

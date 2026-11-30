@@ -1,0 +1,25 @@
+screen 1280 720
+server Kr
+config support_pref_servant_list ["Alpha"]
+config support_friends_only true
+config support_friend_names_list ["Pal.png"]
+frame strangers 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Alpha/0.png
+frame friends 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Alpha/0.png
+paste 1132 250 Friend
+pasteSupport 400 230 friend/Rival.png
+pasteSupport 40 395 servant/Alpha/1.png
+paste 1136 465 Follow
+pasteSupport 400 445 friend/Pal.png
+frame party 90
+show friends after click 2
+show party after click 3
+step selectSupport

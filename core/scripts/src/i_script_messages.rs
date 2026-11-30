@@ -25,6 +25,10 @@ pub struct FaceCardReading {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScriptLog {
+    MaxSkills {
+        need_maxed_skills: Vec<bool>,
+        is_skill_maxed: Vec<bool>,
+    },
     ShuffleUntil(String),
     FaceCardCheck(String),
     DefaultMasterOffset,

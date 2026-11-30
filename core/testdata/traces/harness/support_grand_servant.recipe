@@ -1,0 +1,18 @@
+screen 1280 720
+server Kr
+config support_pref_servant_list ["Alpha"]
+config support_grand_servant true
+frame list 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Alpha/0.png
+pasteSupport 40 395 servant/Alpha/0.png
+paste 220 352 GrandCeLabel
+frame party 90
+show party after click 1
+step bounds
+step servantCheck 0
+step servantCheck 1
+step selectSupport

@@ -1,0 +1,25 @@
+0 screenshot not_found
+40000000 screenshot not_found
+80000000 screenshot not_found
+120000000 sleep 500000000
+620000000 screenshot not_found
+660000000 screenshot not_found
+700000000 notify SupportListUpdatingIn
+700000000 sleep 9420000000
+10120000000 click 933,130 x1
+10240000000 sleep 1000000000
+11240000000 click 740,555 x1
+11360000000 screenshot not_found
+11400000000 screenshot not_found
+11440000000 screenshot not_found
+11480000000 screenshot not_found
+11520000000 click 1240,180 x1
+11640000000 screenshot list
+11680000000 screenshot list
+11720000000 screenshot list
+11760000000 sleep 500000000
+12260000000 screenshot list
+12300000000 screenshot list
+12340000000 click 627,277 x1
+= selectSupport ok
+= end

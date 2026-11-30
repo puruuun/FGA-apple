@@ -1,0 +1,11 @@
+0 screenshot list
+= bounds 76,340,2356,428 76,770,2356,428
+40000000 screenshot list
+80000000 screenshot list
+120000000 screenshot list
+= servantCheck 0 true
+160000000 screenshot list
+200000000 screenshot list
+240000000 screenshot list
+= servantCheck 1 true
+= end

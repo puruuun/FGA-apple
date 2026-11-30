@@ -1,0 +1,6 @@
+0 screenshot below
+= isInSupport false
+= idle 1000 ok
+1040000000 screenshot above
+= isInSupport true
+= end

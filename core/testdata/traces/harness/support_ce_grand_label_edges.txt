@@ -1,0 +1,9 @@
+0 screenshot list
+= bounds 76,340,2356,428 76,770,2356,428
+40000000 screenshot list
+80000000 screenshot list
+= ceCheck 0 true
+120000000 screenshot list
+160000000 screenshot list
+= ceCheck 1 true
+= end

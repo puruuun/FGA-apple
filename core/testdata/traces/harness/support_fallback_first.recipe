@@ -1,0 +1,15 @@
+screen 1280 720
+server Kr
+config support_pref_servant_list ["Alpha"]
+pref support_swipes_per_update_x 0
+pref support_max_updates_x 0
+config support_fallback "First"
+frame list 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Beta/0.png
+paste 1249 171 SupportScrollBarTop
+frame party 90
+show party after click 2
+step selectSupport

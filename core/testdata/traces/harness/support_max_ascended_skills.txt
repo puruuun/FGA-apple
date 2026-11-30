@@ -1,0 +1,35 @@
+0 screenshot list1
+= bounds 76,340,2356,428 76,770,2356,428
+40000000 screenshot list1
+80000000 screenshot list1
+120000000 screenshot list1
+= servantCheck 0 false
+160000000 screenshot list1
+200000000 screenshot list1
+240000000 screenshot list1
+280000000 screenshot list1
+320000000 screenshot list1
+360000000 screenshot list1
+400000000 log MaxSkills TFT/TTF
+= servantCheck 1 false
+400000000 screenshot list1
+440000000 screenshot list1
+480000000 screenshot list1
+520000000 sleep 500000000
+1020000000 screenshot list1
+1060000000 screenshot list1
+1100000000 log MaxSkills TFT/TTF
+1100000000 screenshot list1
+1140000000 notify SupportListUpdatingIn
+1140000000 sleep 9380000000
+10520000000 click 933,130 x1
+10640000000 sleep 1000000000
+11640000000 click 740,555 x1
+11760000000 screenshot list2
+11800000000 screenshot list2
+11840000000 screenshot list2
+11880000000 screenshot list2
+11920000000 log MaxSkills TFT/TTT
+11920000000 click 627,277 x1
+= selectSupport ok
+= end

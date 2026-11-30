@@ -33,6 +33,7 @@ pub enum ExitReason {
     UnsupportedSetting(UnsupportedSetting),
     TurnLimitRetreatStreak(i32),
     SupportSelectionManual,
+    SupportSelectionPreferredNotSet,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -127,6 +128,9 @@ impl fmt::Display for ExitReason {
             }
             ExitReason::SupportSelectionManual => {
                 f.write_str("support selection set to manual: pick the support yourself")
+            }
+            ExitReason::SupportSelectionPreferredNotSet => {
+                f.write_str("preferred support selection has no servant or craft essence set")
             }
         }
     }

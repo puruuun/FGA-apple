@@ -1,0 +1,20 @@
+screen 1280 720
+server Kr
+config support_pref_ce_list ["Tea.png"]
+config support_pref_ce_mlb true
+frame list 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+paste 220 196 GrandCeLabel
+pasteSupport 225 322 ce/Tea.png
+paste 220 411 GrandCeLabel
+pasteSupport 225 445 ce/Tea.png
+paste 358 455 LimitBroken
+frame party 90
+show party after click 1
+step bounds
+step ceCheck 0
+step ceCheck 1
+step selectSupport
