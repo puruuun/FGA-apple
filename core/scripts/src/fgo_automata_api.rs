@@ -9,7 +9,7 @@ pub struct FgoAutomataApi<'a, A: AutomataApi> {
     pub api: &'a A,
     pub prefs: &'a dyn IPreferences,
     pub images: &'a dyn IImageLoader<Pattern = A::Pattern>,
-    pub locations: &'a Locations,
+    pub locations: &'a Locations<'a>,
     pub messages: &'a dyn IScriptMessages,
 }
 
@@ -18,7 +18,7 @@ impl<'a, A: AutomataApi> FgoAutomataApi<'a, A> {
         api: &'a A,
         prefs: &'a dyn IPreferences,
         images: &'a dyn IImageLoader<Pattern = A::Pattern>,
-        locations: &'a Locations,
+        locations: &'a Locations<'a>,
         messages: &'a dyn IScriptMessages,
     ) -> Self {
         Self {

@@ -279,7 +279,7 @@ fn lift<T>(result: LocationResult<T>) -> Result<T, String> {
 }
 
 struct Env {
-    locations: Locations,
+    locations: Locations<'static>,
     ce_enhance: CEEnhanceLocations,
     fp_sell: FpSellLocations,
     quest_panel: QuestPanelLocations,

@@ -16,13 +16,13 @@ use super::support_screen_locations::SupportScreenLocations;
 use crate::enums::refill_resource_enum::RefillResourceEnum;
 use crate::models::boost_item::Enabled;
 
-pub struct Locations {
+pub struct Locations<'a> {
     transforms: Transforms,
     pub fp: FPLocations,
     pub lottery: LotteryLocations,
     pub support: SupportScreenLocations,
     pub attack: AttackScreenLocations,
-    pub battle: BattleScreenLocations,
+    pub battle: BattleScreenLocations<'a>,
     pub servant: ServantLevelLocations,
     pub quest_items: QuestItemLocations,
     pub bond: BondLocations,
@@ -82,9 +82,9 @@ pub struct Locations {
     pub temp_servant_enhancement_location: Location,
 }
 
-delegate_script_area_transforms!(Locations, transforms);
+delegate_script_area_transforms!(Locations<'_>, transforms);
 
-impl Locations {
+impl<'a> Locations<'a> {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         transforms: Transforms,
@@ -92,7 +92,7 @@ impl Locations {
         lottery: LotteryLocations,
         support: SupportScreenLocations,
         attack: AttackScreenLocations,
-        battle: BattleScreenLocations,
+        battle: BattleScreenLocations<'a>,
         servant: ServantLevelLocations,
         quest_items: QuestItemLocations,
         bond: BondLocations,

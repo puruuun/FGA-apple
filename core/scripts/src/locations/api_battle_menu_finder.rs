@@ -5,17 +5,17 @@ use crate::i_image_loader::IImageLoader;
 use crate::i_script_messages::{IScriptMessages, ScriptLog};
 use crate::images::Images;
 
-pub struct ApiBattleMenuFinder<A: AutomataApi + 'static> {
-    api: &'static A,
-    images: &'static dyn IImageLoader<Pattern = A::Pattern>,
-    messages: &'static dyn IScriptMessages,
+pub struct ApiBattleMenuFinder<'a, A: AutomataApi> {
+    api: &'a A,
+    images: &'a dyn IImageLoader<Pattern = A::Pattern>,
+    messages: &'a dyn IScriptMessages,
 }
 
-impl<A: AutomataApi + 'static> ApiBattleMenuFinder<A> {
+impl<'a, A: AutomataApi> ApiBattleMenuFinder<'a, A> {
     pub fn new(
-        api: &'static A,
-        images: &'static dyn IImageLoader<Pattern = A::Pattern>,
-        messages: &'static dyn IScriptMessages,
+        api: &'a A,
+        images: &'a dyn IImageLoader<Pattern = A::Pattern>,
+        messages: &'a dyn IScriptMessages,
     ) -> Self {
         Self {
             api,
@@ -25,7 +25,7 @@ impl<A: AutomataApi + 'static> ApiBattleMenuFinder<A> {
     }
 }
 
-impl<A: AutomataApi + 'static> BattleMenuFinder for ApiBattleMenuFinder<A> {
+impl<A: AutomataApi> BattleMenuFinder for ApiBattleMenuFinder<'_, A> {
     fn find_battle_menu(&self, search: Region) -> Option<Match> {
         self.try_find_battle_menu(search).ok().flatten()
     }

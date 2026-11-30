@@ -11,10 +11,10 @@ use std::time::Duration;
 
 use automata::{
     AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
-    HighlightColor, Location, OcrService, OcrText, PlatformImpl, PlatformPrefs, RealClicker,
-    RealHighlighter, RealImageMatcher, RealScale, RealTransformer, RealWaiter, Region, Screenshot,
-    ScreenshotManager, ScreenshotService, ScriptControl, Size, Sleep, StandardAutomataApi,
-    TextLineOcrOptions, VisionPattern,
+    HighlightColor, Location, OcrService, OcrText, Pattern, PlatformImpl, PlatformPrefs,
+    RealClicker, RealHighlighter, RealImageMatcher, RealScale, RealTransformer, RealWaiter, Region,
+    Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size, Sleep,
+    StandardAutomataApi, TextLineOcrOptions, Transformer, VisionPattern,
 };
 use scripts::enums::game_server_enum::GameServer;
 use scripts::fgo_automata_api::FgoAutomataApi;
@@ -40,9 +40,9 @@ use scripts::models::command_card::Face;
 use scripts::models::skill::Master;
 use scripts::modules::auto_choose_target::AutoChooseTarget;
 use scripts::modules::card_swap_icon::CardSwapIcon;
+use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::i_preferences::IPreferences;
 use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
-use scripts::prefs::pref_maker::PrefStore;
 use scripts::prefs::preferences::{Preferences, PrefsCore};
 use vision::{CvPattern, GrayImage};
 
@@ -50,6 +50,10 @@ pub const SCREEN_WIDTH: usize = 1280;
 pub const SCREEN_HEIGHT: usize = 720;
 const SCREENSHOT_NS: u64 = 40_000_000;
 const CLICK_NS: u64 = 120_000_000;
+pub const TIE_BAND: f64 = 1e-5;
+pub const SCORE_TOLERANCE: f64 = 0.01;
+const CANDIDATE_SIMILARITY: f64 = 0.5;
+const CANDIDATES: usize = 3;
 
 pub fn core_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -65,6 +69,7 @@ pub struct Recipe {
     frames: Vec<(String, Vec<String>)>,
     rules: Vec<Rule>,
     pub steps: Vec<String>,
+    prefs: Vec<(String, i64)>,
 }
 
 impl Recipe {
@@ -72,6 +77,7 @@ impl Recipe {
         let mut frames: Vec<(String, Vec<String>)> = Vec::new();
         let mut rules = Vec::new();
         let mut steps = Vec::new();
+        let mut prefs = Vec::new();
         for raw in text.lines() {
             let line = raw.trim();
             if line.is_empty() {
@@ -84,6 +90,7 @@ impl Recipe {
                     assert_eq!(words[2].parse::<usize>().unwrap(), SCREEN_HEIGHT);
                 }
                 "server" => assert_eq!(words[1], "Kr"),
+                "pref" => prefs.push((words[1].to_string(), words[2].parse().unwrap())),
                 "frame" => frames.push((words[1].to_string(), vec![line.to_string()])),
                 "fill" | "noise" | "paste" => frames.last_mut().unwrap().1.push(line.to_string()),
                 "show" => rules.push(match words[2] {
@@ -107,7 +114,30 @@ impl Recipe {
             frames,
             rules,
             steps,
+            prefs,
         }
+    }
+
+    pub fn frame_names(&self) -> Vec<String> {
+        self.frames.iter().map(|(name, _)| name.clone()).collect()
+    }
+
+    fn preferences(&self) -> Preferences {
+        let json: serde_json::Map<String, serde_json::Value> = self
+            .prefs
+            .iter()
+            .map(|(k, v)| (k.clone(), serde_json::Value::from(*v)))
+            .collect();
+        let store = BattleConfigFile::decode_with(
+            &serde_json::Value::Object(json).to_string(),
+            PrefsCore::pref_types(),
+        )
+        .unwrap();
+        Preferences::new(
+            PrefsCore::from_store(&store),
+            GameServer::Kr,
+            PerServerConfigPrefs::default(),
+        )
     }
 }
 
@@ -196,13 +226,17 @@ impl TemplateAssets for HarnessAssets {
 pub type Loader = ImageLoader<HarnessAssets>;
 
 pub struct Host {
-    recipe: Recipe,
-    images: &'static Loader,
-    prefs: &'static Preferences,
+    pub recipe: Recipe,
+    pub color: Rc<ColorManager>,
+    pub images: Loader,
+    pub prefs: Preferences,
     now: Cell<u64>,
     clicks: Cell<u32>,
     trace: RefCell<Vec<String>>,
     frames: RefCell<HashMap<String, VisionPattern>>,
+    pub fail_screenshots: Cell<bool>,
+    pub exit_requested: Cell<bool>,
+    pub screenshots: Cell<u32>,
 }
 
 fn image_by_name(name: &str) -> Images {
@@ -213,6 +247,33 @@ fn image_by_name(name: &str) -> Images {
 }
 
 impl Host {
+    pub fn new(recipe_text: &str) -> Rc<Host> {
+        let recipe = Recipe::parse(recipe_text);
+        let prefs = recipe.preferences();
+        let color = Rc::new(ColorManager::new());
+        let for_loader = Rc::clone(&color);
+        let images = ImageLoader::new(
+            HarnessAssets {
+                root: core_dir().join("testdata/synthetic/harness"),
+            },
+            || GameServer::Kr,
+            move || for_loader.is_color(),
+        );
+        Rc::new(Host {
+            recipe,
+            color,
+            images,
+            prefs,
+            now: Cell::new(0),
+            clicks: Cell::new(0),
+            trace: RefCell::new(Vec::new()),
+            frames: RefCell::new(HashMap::new()),
+            fail_screenshots: Cell::new(false),
+            exit_requested: Cell::new(false),
+            screenshots: Cell::new(0),
+        })
+    }
+
     pub fn record(&self, event: &str) {
         self.trace
             .borrow_mut()
@@ -221,6 +282,10 @@ impl Host {
 
     pub fn push(&self, line: String) {
         self.trace.borrow_mut().push(line);
+    }
+
+    pub fn trace(&self) -> Vec<String> {
+        self.trace.borrow().clone()
     }
 
     fn current_frame(&self) -> String {
@@ -235,7 +300,7 @@ impl Host {
         frame
     }
 
-    fn compose(&self, name: &str) -> AutomataResult<VisionPattern> {
+    pub fn compose(&self, name: &str) -> AutomataResult<VisionPattern> {
         if let Some(found) = self.frames.borrow().get(name) {
             return Ok(found.clone());
         }
@@ -300,6 +365,10 @@ impl Host {
 
 impl ScreenshotService<VisionPattern> for Host {
     fn take_screenshot(&self) -> AutomataResult<Screenshot<'_, VisionPattern>> {
+        self.screenshots.set(self.screenshots.get() + 1);
+        if self.fail_screenshots.get() {
+            return Err(AutomataError::Platform("screenshot failed".to_string()));
+        }
         let name = self.current_frame();
         let frame = self.compose(&name)?;
         self.record(&format!("screenshot {name}"));
@@ -340,7 +409,7 @@ impl Clock for Host {
 
 impl ScriptControl for Host {
     fn is_exit_requested(&self) -> bool {
-        false
+        self.exit_requested.get()
     }
 
     fn is_paused(&self) -> bool {
@@ -393,8 +462,8 @@ impl OcrService<VisionPattern> for Host {
     }
 }
 
-pub struct Messages {
-    host: &'static Host,
+pub struct Messages<'a> {
+    host: &'a Host,
 }
 
 fn variant_name(debug: String) -> String {
@@ -405,7 +474,7 @@ fn variant_name(debug: String) -> String {
         .to_string()
 }
 
-impl IScriptMessages for Messages {
+impl IScriptMessages for Messages<'_> {
     fn notify(&self, action: ScriptNotify) {
         self.host
             .record(&format!("notify {}", variant_name(format!("{action:?}"))));
@@ -417,111 +486,77 @@ impl IScriptMessages for Messages {
     }
 }
 
-struct HostClock(&'static Host);
+pub type Api<'a> = StandardAutomataApi<'a, VisionPattern>;
 
-impl Clock for HostClock {
-    fn now(&self) -> Duration {
-        self.0.now()
-    }
-
-    fn sleep(&self, duration: Duration) -> AutomataResult<Sleep> {
-        self.0.sleep(duration)
-    }
+pub struct Run<'r, 'a> {
+    pub host: &'r Host,
+    pub fgo: &'r FgoAutomataApi<'a, Api<'a>>,
+    pub transform: &'r dyn Transformer,
+    pub state: &'r mut BattleState<VisionPattern>,
 }
 
-fn leak<T>(value: T) -> &'static T {
-    Box::leak(Box::new(value))
-}
-
-pub type Api = StandardAutomataApi<'static, VisionPattern>;
-
-pub struct Harness {
-    pub host: &'static Host,
-    pub fgo: FgoAutomataApi<'static, Api>,
-    pub state: BattleState<VisionPattern>,
-}
-
-pub fn build(recipe_text: &str) -> Harness {
-    let color: &'static ColorManager = leak(ColorManager::new());
-    let images: &'static Loader = leak(ImageLoader::new(
-        HarnessAssets {
-            root: core_dir().join("testdata/synthetic/harness"),
-        },
-        || GameServer::Kr,
-        move || color.is_color(),
-    ));
-    let prefs: &'static Preferences = leak(Preferences::new(
-        PrefsCore::from_store(&PrefStore::new()),
-        GameServer::Kr,
-        PerServerConfigPrefs::default(),
-    ));
-    let host: &'static Host = leak(Host {
-        recipe: Recipe::parse(recipe_text),
-        images,
-        prefs,
-        now: Cell::new(0),
-        clicks: Cell::new(0),
-        trace: RefCell::new(Vec::new()),
-        frames: RefCell::new(HashMap::new()),
-    });
-    let game_area = leak(
-        FgoGameAreaManager::new(
-            Size::new(SCREEN_WIDTH as i32, SCREEN_HEIGHT as i32).unwrap(),
-            Location::default,
-        )
-        .unwrap(),
-    );
-    let scale = leak(RealScale::new(game_area));
-    let transform = leak(RealTransformer::new(game_area, scale));
-    let exit_manager = leak(ExitManager::new(host, host));
-    let screenshot_manager = leak(ScreenshotManager::new(game_area, host, scale));
-    let highlight = leak(RealHighlighter::new(exit_manager, host, transform));
-    let wait = leak(RealWaiter::new(host, exit_manager));
-    let click = leak(RealClicker::new(host, exit_manager, transform));
-    let matcher = leak(RealImageMatcher::new(
-        exit_manager,
-        screenshot_manager,
-        host,
-        wait,
-        highlight,
-        transform,
-        host,
-    ));
-    let api: &'static Api = leak(StandardAutomataApi::new(
-        screenshot_manager,
-        highlight,
-        click,
-        matcher,
-        transform,
-        color,
-        wait,
-        host,
-    ));
-    let messages: &'static Messages = leak(Messages { host });
-    let transforms: Transforms =
-        Arc::new(ScriptAreaTransforms::new(scale, game_area, GameServer::Kr, true).unwrap());
-    let master = MasterLocations::new(
-        transforms.clone(),
-        Box::new(ApiBattleMenuFinder::new(api, images, messages)),
+pub fn with_harness<T>(host: &Rc<Host>, body: impl FnOnce(Run<'_, '_>) -> T) -> T {
+    let h: &Host = host;
+    let game_area = FgoGameAreaManager::new(
+        Size::new(SCREEN_WIDTH as i32, SCREEN_HEIGHT as i32).unwrap(),
+        Location::default,
     )
     .unwrap();
-    let locations: &'static Locations = leak(
-        Locations::new(
-            transforms.clone(),
-            FPLocations::new(transforms.clone()).unwrap(),
-            LotteryLocations::new(transforms.clone()).unwrap(),
-            SupportScreenLocations::new(transforms.clone()).unwrap(),
-            AttackScreenLocations::new(transforms.clone()),
-            BattleScreenLocations::new(transforms.clone(), master).unwrap(),
-            ServantLevelLocations::new(transforms.clone()).unwrap(),
-            QuestItemLocations::new(transforms.clone()).unwrap(),
-            BondLocations::new(transforms.clone()).unwrap(),
-        )
-        .unwrap(),
+    let scale = RealScale::new(&game_area);
+    let transform = RealTransformer::new(&game_area, &scale);
+    let exit_manager = ExitManager::new(h, h);
+    let screenshot_manager = ScreenshotManager::new(&game_area, h, &scale);
+    let highlight = RealHighlighter::new(&exit_manager, h, &transform);
+    let wait = RealWaiter::new(h, &exit_manager);
+    let click = RealClicker::new(h, &exit_manager, &transform);
+    let matcher = RealImageMatcher::new(
+        &exit_manager,
+        &screenshot_manager,
+        h,
+        &wait,
+        &highlight,
+        &transform,
+        h,
     );
-    let fgo = FgoAutomataApi::new(api, prefs, images, locations, messages);
-    let state = BattleState::new(Rc::new(HostClock(host)));
-    Harness { host, fgo, state }
+    let api: Api<'_> = StandardAutomataApi::new(
+        &screenshot_manager,
+        &highlight,
+        &click,
+        &matcher,
+        &transform,
+        &h.color,
+        &wait,
+        h,
+    );
+    let messages = Messages { host: h };
+    let transforms: Transforms =
+        Arc::new(ScriptAreaTransforms::new(&scale, &game_area, GameServer::Kr, true).unwrap());
+    let master = MasterLocations::new(
+        transforms.clone(),
+        Box::new(ApiBattleMenuFinder::new(&api, &h.images, &messages)),
+    )
+    .unwrap();
+    let locations = Locations::new(
+        transforms.clone(),
+        FPLocations::new(transforms.clone()).unwrap(),
+        LotteryLocations::new(transforms.clone()).unwrap(),
+        SupportScreenLocations::new(transforms.clone()).unwrap(),
+        AttackScreenLocations::new(transforms.clone()),
+        BattleScreenLocations::new(transforms.clone(), master).unwrap(),
+        ServantLevelLocations::new(transforms.clone()).unwrap(),
+        QuestItemLocations::new(transforms.clone()).unwrap(),
+        BondLocations::new(transforms.clone()).unwrap(),
+    )
+    .unwrap();
+    let fgo = FgoAutomataApi::new(&api, &h.prefs, &h.images, &locations, &messages);
+    let clock: Rc<dyn Clock> = Rc::clone(host) as Rc<dyn Clock>;
+    let mut state = BattleState::new(clock);
+    body(Run {
+        host: h,
+        fgo: &fgo,
+        transform: &transform,
+        state: &mut state,
+    })
 }
 
 fn face(name: &str) -> Face {
@@ -536,27 +571,27 @@ fn master(name: &str) -> Master {
     }
 }
 
-fn run_step(h: &mut Harness, step: &str) -> Result<String, String> {
+fn run_step(r: &mut Run<'_, '_>, step: &str) -> Result<String, String> {
     let w: Vec<&str> = step.split(' ').collect();
     let err = |e: &dyn std::fmt::Display| e.to_string();
-    let master_locations = &h.fgo.locations.battle.master;
+    let master_locations = &r.fgo.locations.battle.master;
     Ok(match w[0] {
         "choose" => {
             AutoChooseTarget::new()
-                .choose(&h.fgo, &mut h.state)
+                .choose(r.fgo, r.state)
                 .map_err(|e| err(&e))?;
-            h.state
+            r.state
                 .chosen_target()
                 .map_or("-".to_string(), |t| t.auto_skill_code().to_string())
         }
         "swapPresent" => CardSwapIcon::new()
-            .is_present(&h.fgo, face(w[1]))
+            .is_present(r.fgo, face(w[1]))
             .map_err(|e| err(&e))?
             .to_string(),
         "swapScore" => format!(
             "{:?}",
             CardSwapIcon::new()
-                .score(&h.fgo, face(w[1]))
+                .score(r.fgo, face(w[1]))
                 .map_err(|e| err(&e))?
         ),
         "locateMaster" => {
@@ -580,44 +615,31 @@ fn run_step(h: &mut Harness, step: &str) -> Result<String, String> {
 }
 
 pub fn run(recipe_text: &str) -> Vec<String> {
-    let mut h = build(recipe_text);
-    let steps = h.host.recipe.steps.clone();
-    let mut ending = "= end".to_string();
-    for step in steps {
-        match run_step(&mut h, &step) {
-            Ok(value) => h.host.push(format!("= {step} {value}")),
-            Err(error) => {
-                ending = format!("= error {error}");
-                break;
+    let host = Host::new(recipe_text);
+    with_harness(&host, |mut r| {
+        let steps = r.host.recipe.steps.clone();
+        let mut ending = "= end".to_string();
+        for step in steps {
+            match run_step(&mut r, &step) {
+                Ok(value) => r.host.push(format!("= {step} {value}")),
+                Err(error) => {
+                    ending = format!("= error {error}");
+                    break;
+                }
             }
         }
-    }
-    h.host.push(ending);
-    h.host.trace.borrow().clone()
-}
-
-pub fn scenario(name: &str) -> (String, Vec<String>) {
-    let dir = core_dir().join("testdata/traces/harness");
-    let recipe = fs::read_to_string(dir.join(format!("{name}.recipe")))
-        .unwrap()
-        .replace("\r\n", "\n");
-    let expected = fs::read_to_string(dir.join(format!("{name}.txt")))
-        .unwrap()
-        .replace("\r\n", "\n")
-        .lines()
-        .map(str::to_string)
-        .collect();
-    (recipe, expected)
+        r.host.push(ending);
+    });
+    host.trace()
 }
 
 pub fn frame_hashes(recipe_text: &str) -> Vec<String> {
-    let h = build(recipe_text);
-    h.host
-        .recipe
-        .frames
+    let host = Host::new(recipe_text);
+    host.recipe
+        .frame_names()
         .iter()
-        .map(|(name, _)| {
-            let frame = h.host.compose(name).unwrap();
+        .map(|name| {
+            let frame = host.compose(name).unwrap();
             let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
             for byte in frame.pattern().image().pixels() {
                 hash ^= u64::from(*byte);
@@ -628,23 +650,144 @@ pub fn frame_hashes(recipe_text: &str) -> Vec<String> {
         .collect()
 }
 
-pub fn expected_hashes(name: &str) -> Vec<String> {
-    fs::read_to_string(core_dir().join(format!("testdata/traces/harness/{name}.frames")))
+#[derive(Debug, Clone, PartialEq)]
+pub struct Candidate {
+    pub x: i32,
+    pub y: i32,
+    pub score: f64,
+}
+
+pub type Candidates = Vec<(String, Vec<Candidate>)>;
+
+pub fn parse_candidates(text: &str) -> Candidates {
+    text.lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| {
+            let mut words = line.split(' ');
+            let frame = words.next().unwrap().to_string();
+            let list = words
+                .map(|item| {
+                    let (at, score) = item.split_once('@').unwrap();
+                    let (x, y) = at.split_once(',').unwrap();
+                    Candidate {
+                        x: x.parse().unwrap(),
+                        y: y.parse().unwrap(),
+                        score: score.parse().unwrap(),
+                    }
+                })
+                .collect();
+            (frame, list)
+        })
+        .collect()
+}
+
+pub fn battle_menu_candidates(recipe_text: &str) -> Candidates {
+    let host = Host::new(recipe_text);
+    with_harness(&host, |r| {
+        let search = r
+            .fgo
+            .locations
+            .battle
+            .master
+            .battle_menu_search_region()
+            .unwrap();
+        let image = r.transform.to_image(search).unwrap();
+        let template = r.host.images.get(Images::BattleMenu, None).unwrap();
+        r.host
+            .recipe
+            .frame_names()
+            .into_iter()
+            .map(|name| {
+                let frame = r.host.compose(&name).unwrap();
+                let cropped = frame.crop(image).unwrap();
+                let list = cropped
+                    .find_matches(&template, CANDIDATE_SIMILARITY)
+                    .unwrap()
+                    .take(CANDIDATES)
+                    .map(|found| {
+                        let found = found.unwrap();
+                        Candidate {
+                            x: found.region.x(),
+                            y: found.region.y(),
+                            score: found.score,
+                        }
+                    })
+                    .collect();
+                (name, list)
+            })
+            .collect()
+    })
+}
+
+pub fn read_file(name: &str, extension: &str) -> Option<String> {
+    fs::read_to_string(core_dir().join(format!("testdata/traces/harness/{name}.{extension}")))
+        .ok()
+        .map(|text| text.replace("\r\n", "\n"))
+}
+
+pub fn scenario(name: &str) -> (String, Vec<String>) {
+    let recipe = read_file(name, "recipe").unwrap();
+    let expected = read_file(name, "txt")
         .unwrap()
-        .replace("\r\n", "\n")
+        .lines()
+        .map(str::to_string)
+        .collect();
+    (recipe, expected)
+}
+
+pub fn expected_hashes(name: &str) -> Vec<String> {
+    read_file(name, "frames")
+        .unwrap()
         .lines()
         .map(str::to_string)
         .collect()
 }
 
-pub const SCORE_TOLERANCE: f64 = 0.01;
+#[derive(Debug, Default, PartialEq)]
+pub struct Comparison {
+    pub failures: Vec<String>,
+    pub ties: Vec<String>,
+}
 
-pub fn differences(expected: &[String], actual: &[String]) -> Vec<String> {
-    let mut found = Vec::new();
-    if expected.len() != actual.len() {
-        found.push(format!("length {} != {}", expected.len(), actual.len()));
+fn tie_accepted(kotlin: &[Candidate], rust: &[Candidate]) -> bool {
+    let (Some(k), Some(r)) = (kotlin.first(), rust.first()) else {
+        return false;
+    };
+    if (k.x, k.y) == (r.x, r.y) {
+        return false;
     }
+    let in_band = |list: &[Candidate], top: &Candidate, x: i32, y: i32| {
+        list.iter()
+            .any(|c| (c.x, c.y) == (x, y) && (c.score - top.score).abs() <= TIE_BAND)
+    };
+    in_band(kotlin, k, r.x, r.y) || in_band(rust, r, k.x, k.y)
+}
+
+fn describe(list: &[Candidate]) -> String {
+    list.iter()
+        .take(2)
+        .map(|c| format!("{},{}@{:?}", c.x, c.y, c.score))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+pub fn compare(
+    expected: &[String],
+    actual: &[String],
+    kotlin_candidates: &Candidates,
+    rust_candidates: &Candidates,
+) -> Comparison {
+    let mut result = Comparison::default();
+    if expected.len() != actual.len() {
+        result
+            .failures
+            .push(format!("length {} != {}", expected.len(), actual.len()));
+    }
+    let mut frame: Option<String> = None;
     for (index, (e, a)) in expected.iter().zip(actual).enumerate() {
+        if let Some(name) = e.split_once(" screenshot ").map(|(_, name)| name) {
+            frame = Some(name.to_string());
+        }
         if e == a {
             continue;
         }
@@ -659,7 +802,31 @@ pub fn differences(expected: &[String], actual: &[String]) -> Vec<String> {
         {
             continue;
         }
-        found.push(format!("line {}: kotlin {e:?} rust {a:?}", index + 1));
+        let lookup = |list: &Candidates| {
+            frame
+                .as_ref()
+                .and_then(|f| list.iter().find(|(n, _)| n == f))
+                .map(|(_, c)| c.clone())
+                .unwrap_or_default()
+        };
+        let kotlin = lookup(kotlin_candidates);
+        let rust = lookup(rust_candidates);
+        if e.starts_with("= ") && a.starts_with("= ") && tie_accepted(&kotlin, &rust) {
+            result.ties.push(format!(
+                "tie line {}: kotlin {e:?} [{}] rust {a:?} [{}]",
+                index + 1,
+                describe(&kotlin),
+                describe(&rust)
+            ));
+            continue;
+        }
+        result
+            .failures
+            .push(format!("line {}: kotlin {e:?} rust {a:?}", index + 1));
     }
-    found
+    result
+}
+
+pub fn differences(expected: &[String], actual: &[String]) -> Vec<String> {
+    compare(expected, actual, &Vec::new(), &Vec::new()).failures
 }

@@ -1,0 +1,8 @@
+screen 1280 720
+server Kr
+frame two 0
+paste 1100 189 BattleMenu
+fill 1120 189 6 7 255
+paste 1200 189 BattleMenu
+step locateMaster A
+step stageCountRegion

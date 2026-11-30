@@ -295,7 +295,7 @@ impl IScriptMessages for Silent {
     fn log(&self, _item: ScriptLog) {}
 }
 
-fn locations(transforms: &Transforms) -> Locations {
+fn locations(transforms: &Transforms) -> Locations<'static> {
     let master = MasterLocations::new(transforms.clone(), Box::new(Never)).unwrap();
     Locations::new(
         transforms.clone(),

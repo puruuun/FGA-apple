@@ -1,0 +1,4 @@
+0 screenshot two
+= locateMaster A 1878,620
+= stageCountRegion 1802,23,33,53
+= end
