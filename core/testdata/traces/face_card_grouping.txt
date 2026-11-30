@@ -1,0 +1,2000 @@
+case 0
+cards DACE support D tagged E owned BDA usable false
+scores D:0.9,0.99,0.9,0.99 A:1.0,0.9,1.0,0.3 C:0.9,0.3,0.3,0.7 E:0.3,1.0,1.0,0.99
+= calls DB DA AB AA CB CA
+= groups D:E B:D A:AC
+case 1
+cards CEAD support - tagged D owned - usable false
+scores C:0.7,0.3,0.7,0.7 E:0.0,0.5,0.3,0.5 A:0.3,0.9,0.0,0.7 D:0.99,0.5,0.7,1.0
+= calls -
+= groups -
+case 2
+cards DAECB support B tagged ACD owned AD usable false
+scores D:0.7,0.49,0.5,0.3 A:0.3,0.5,0.0,0.49 E:0.9,0.3,0.49,0.7 C:0.99,0.49,0.3,0.3 B:0.0,0.99,0.9,0.9
+= calls EA ED BA BD
+= groups B:DAC A:E D:B
+case 3
+cards EDBCA support C tagged E owned - usable true
+scores E:0.7,0.99,0.0,1.0 D:0.5,0.7,0.9,0.0 B:0.3,0.7,0.3,0.5 C:0.3,0.5,0.5,0.9 A:0.0,0.7,0.7,0.3
+= calls DC BC CC AC
+= groups C:EDCA
+case 4
+cards BAD support C tagged CE owned - usable true
+scores B:0.5,0.5,0.49,1.0 A:0.0,1.0,0.49,0.49 D:0.49,0.49,0.49,0.5
+= calls BC AC DC
+= groups C:
+case 5
+cards EDACB support C tagged AB owned BAC usable false
+scores E:0.5,1.0,0.9,1.0 D:0.49,0.0,0.99,0.9 A:0.7,0.5,1.0,0.5 C:0.7,0.3,1.0,1.0 B:1.0,0.49,0.49,0.7
+= calls EB EA DB DA CB CA
+= groups C:AB B:E A:C
+case 6
+cards DAEB support D tagged A owned AB usable true
+scores D:0.49,0.7,0.3,0.9 A:0.49,0.7,0.0,0.0 E:0.9,0.9,0.7,0.99 B:0.3,0.3,0.3,0.0
+= calls DA DB DD EA EB ED BA BB BD
+= groups D:ADE
+case 7
+cards DCBE support B tagged - owned DA usable true
+scores D:0.5,1.0,0.3,0.49 C:0.5,0.49,0.99,0.3 B:0.7,0.49,0.0,0.9 E:0.0,0.99,0.49,0.5
+= calls DD DA DB CD CA CB BD BA BB ED EA EB
+= groups B:DE A:C D:B
+case 8
+cards DBAEC support D tagged D owned DCA usable false
+scores D:0.0,0.5,0.7,0.7 B:0.99,0.49,0.9,0.9 A:0.5,0.7,0.99,0.7 E:0.99,1.0,0.3,0.9 C:0.49,0.0,0.3,0.5
+= calls BC BA AC AA EC EA CC CA
+= groups D:D A:BE C:A
+case 9
+cards ADEB support B tagged A owned BC usable false
+scores A:0.0,0.9,0.7,1.0 D:1.0,0.3,0.0,0.7 E:0.49,0.0,0.7,0.99 B:1.0,0.49,1.0,0.3
+= calls DC EC BC
+= groups B:A C:EB
+case 10
+cards DBAE support - tagged B owned BC usable true
+scores D:0.49,0.7,0.5,0.49 B:0.0,0.0,0.7,0.3 A:0.49,0.0,0.9,0.9 E:0.0,0.5,0.0,0.7
+= calls DB DC BB BC AB AC EB EC
+= groups B:DE C:BA
+case 11
+cards DBAEC support - tagged C owned DBC usable false
+scores D:0.3,0.3,0.5,0.5 B:0.0,0.5,0.0,1.0 A:0.7,0.99,0.0,0.5 E:0.9,0.99,0.99,1.0 C:0.49,0.0,0.5,0.9
+= calls DD DB DC BD BB BC AD AB AC ED EB EC CD CB CC
+= groups D:DBEC B:A
+case 12
+cards CDEAB support A tagged - owned D usable true
+scores C:0.3,0.49,0.49,0.9 D:0.3,1.0,0.99,0.3 E:0.9,0.0,0.9,0.99 A:0.99,0.9,0.0,0.3 B:0.5,0.7,0.3,0.9
+= calls CD CA DD DA ED EA AD AA BD BA
+= groups A:A D:CEB
+case 13
+cards ACD support D tagged A owned ACB usable false
+scores A:1.0,0.49,0.7,0.3 C:0.49,1.0,1.0,0.3 D:0.0,0.9,0.7,0.7
+= calls CA CC CB DA DC DB
+= groups D:A C:C B:D
+case 14
+cards BAED support C tagged A owned CAB usable true
+scores B:0.0,0.9,0.7,0.0 A:0.49,0.0,0.0,0.5 E:0.0,0.49,0.49,0.99 D:0.99,0.49,0.0,0.0
+= calls BA BB BC EA EB EC DA DB DC
+= groups C:A B:B A:D
+case 15
+cards EACDB support - tagged BCDE owned - usable false
+scores E:0.5,0.3,0.3,0.99 A:0.5,0.7,0.9,1.0 C:0.5,0.5,0.3,1.0 D:0.49,0.49,0.7,0.7 B:0.99,0.7,0.5,1.0
+= calls -
+= groups -
+case 16
+cards ACDEB support C tagged BCD owned D usable true
+scores A:0.49,0.0,0.49,0.9 C:0.9,0.49,0.99,0.5 D:0.99,0.3,0.9,1.0 E:0.99,0.0,0.0,0.9 B:0.3,0.7,0.9,1.0
+= calls AD AC ED EC
+= groups C:CDB D:AE
+case 17
+cards DAE support - tagged ACE owned - usable false
+scores D:0.99,1.0,1.0,0.0 A:1.0,1.0,0.9,0.7 E:0.49,0.5,0.99,0.99
+= calls -
+= groups -
+case 18
+cards EDABC support B tagged C owned - usable true
+scores E:0.5,0.9,0.7,0.5 D:0.99,0.3,0.0,0.7 A:1.0,0.0,0.99,0.9 B:0.49,0.49,0.3,1.0 C:0.49,0.99,0.7,0.5
+= calls EB DB AB BB
+= groups B:CE
+case 19
+cards ECADB support D tagged - owned BA usable false
+scores E:0.99,0.49,0.99,0.9 C:0.9,0.7,0.0,0.9 A:1.0,0.5,0.9,0.7 D:0.3,0.0,0.0,1.0 B:0.0,0.7,1.0,0.7
+= calls EB EA CB CA AB AA DB DA BB BA
+= groups D: A:ECA B:B
+case 20
+cards DCBA support C tagged AC owned C usable true
+scores D:0.49,0.99,0.7,0.49 C:0.99,0.99,0.9,0.99 B:0.49,0.0,0.5,0.9 A:0.0,0.3,0.99,0.3
+= calls DC BC
+= groups C:CADB
+case 21
+cards AEBC support B tagged A owned AC usable true
+scores A:0.5,0.3,0.99,0.99 E:1.0,0.7,0.99,0.5 B:1.0,0.49,0.7,0.3 C:0.9,0.7,0.49,1.0
+= calls EA EC EB BA BC BB CA CC CB
+= groups B:A A:EBC
+case 22
+cards CDBE support B tagged - owned AD usable true
+scores C:0.9,0.5,0.5,0.5 D:0.5,0.7,1.0,0.9 B:0.3,0.99,0.7,0.5 E:0.49,0.3,0.0,0.9
+= calls CA CD CB DA DD DB BA BD BB EA ED EB
+= groups B:B A:C D:DE
+case 23
+cards DEC support D tagged AB owned A usable true
+scores D:0.7,0.3,0.5,0.49 E:0.99,0.7,0.5,0.0 C:1.0,0.5,0.7,0.3
+= calls DA DD EA ED CA CD
+= groups D: A:DEC
+case 24
+cards DCBE support A tagged AB owned C usable false
+scores D:0.99,0.99,0.99,0.3 C:0.3,0.3,1.0,0.7 B:0.3,0.0,0.99,0.49 E:0.99,0.99,0.9,0.49
+= calls DC CC EC
+= groups A:B C:DCE
+case 25
+cards DCBAE support - tagged AB owned - usable false
+scores D:0.5,0.7,1.0,0.99 C:0.9,0.99,0.99,0.0 B:0.9,0.9,0.5,0.49 A:0.5,1.0,0.3,0.0 E:0.9,0.7,0.99,1.0
+= calls -
+= groups -
+case 26
+cards BECD support - tagged E owned D usable false
+scores B:1.0,0.0,0.9,0.0 E:0.3,0.7,0.49,0.0 C:0.5,0.49,0.0,0.9 D:0.0,0.99,1.0,0.5
+= calls BD ED CD DD
+= groups D:CD
+case 27
+cards CBEAD support B tagged E owned B usable false
+scores C:0.9,0.5,0.49,1.0 B:0.5,0.3,0.5,0.49 E:0.0,0.0,0.5,1.0 A:0.0,0.9,0.0,0.99 D:0.9,0.0,1.0,1.0
+= calls -
+= groups B:E
+case 28
+cards ECDBA support C tagged ABCD owned A usable false
+scores E:0.9,0.9,0.3,0.49 C:1.0,0.99,0.49,0.3 D:0.49,0.5,0.5,0.9 B:0.5,0.5,1.0,0.0 A:0.9,0.0,0.0,0.99
+= calls EA
+= groups C:CDBA A:E
+case 29
+cards ADC support A tagged CE owned CBA usable false
+scores A:0.99,0.5,0.5,1.0 D:0.0,0.9,0.49,0.3 C:1.0,0.0,0.3,0.5
+= calls AC AB DC DB
+= groups A:C C:A B:D
+case 30
+cards EDA support - tagged C owned - usable false
+scores E:0.0,0.99,0.0,1.0 D:0.9,0.7,0.99,0.5 A:0.7,0.7,0.49,0.3
+= calls -
+= groups -
+case 31
+cards ADEB support D tagged - owned - usable false
+scores A:0.99,0.0,0.7,0.9 D:0.49,0.0,0.5,0.49 E:0.9,0.99,0.3,1.0 B:0.7,0.7,0.99,0.5
+= calls -
+= groups D:
+case 32
+cards ABDE support - tagged - owned - usable true
+scores A:0.0,0.7,0.0,0.3 B:0.99,0.0,0.5,0.3 D:0.3,0.3,0.7,0.7 E:0.5,0.5,1.0,0.5
+= calls -
+= groups -
+case 33
+cards ADBEC support - tagged - owned ACD usable true
+scores A:0.9,0.7,0.5,0.7 D:0.5,0.49,0.9,0.5 B:1.0,0.0,0.0,1.0 E:0.0,0.9,1.0,0.99 C:0.7,0.3,0.3,0.9
+= calls AA AC AD DA DC DD BA BC BD EA EC ED CA CC CD
+= groups A:AB C:DE D:C
+case 34
+cards CBADE support - tagged E owned B usable true
+scores C:0.9,0.49,0.3,0.0 B:0.99,0.99,1.0,0.99 A:0.0,1.0,0.49,0.99 D:0.7,0.49,0.0,0.5 E:0.99,0.49,0.99,0.9
+= calls CB BB AB DB EB
+= groups B:BA
+case 35
+cards DBE support C tagged B owned D usable false
+scores D:0.7,0.0,0.9,0.9 B:0.0,0.0,1.0,0.0 E:0.99,0.0,0.49,0.5
+= calls DD ED
+= groups C:B D:DE
+case 36
+cards BCDA support C tagged D owned - usable false
+scores B:0.5,0.7,0.3,0.3 C:0.99,0.0,0.7,0.9 D:0.5,0.9,0.3,0.49 A:1.0,0.0,0.49,0.99
+= calls -
+= groups C:D
+case 37
+cards BCED support D tagged - owned ACB usable true
+scores B:0.9,0.49,0.49,0.3 C:0.5,0.9,0.99,0.7 E:0.9,0.5,0.49,0.49 D:0.99,0.5,0.3,0.7
+= calls BA BC BB BD CA CC CB CD EA EC EB ED DA DC DB DD
+= groups D: A:BED C:C
+case 38
+cards BCDA support - tagged A owned D usable false
+scores B:0.99,0.99,0.99,0.7 C:0.49,0.3,0.7,0.0 D:0.7,0.49,0.5,0.5 A:0.9,0.0,0.99,0.0
+= calls BD CD DD AD
+= groups D:BD
+case 39
+cards BDCA support - tagged C owned BDA usable false
+scores B:0.3,0.5,0.9,0.0 D:0.0,1.0,0.49,0.49 C:0.3,0.99,0.49,0.49 A:0.99,0.9,0.99,0.9
+= calls BB BD BA DB DD DA CB CD CA AB AD AA
+= groups B:BDC A:A
+case 40
+cards DBCAE support - tagged - owned D usable true
+scores D:0.3,0.7,0.3,0.49 B:0.7,0.49,0.5,0.0 C:0.49,0.3,0.3,0.99 A:0.3,0.49,1.0,0.99 E:0.7,0.9,0.99,0.7
+= calls DD BD CD AD ED
+= groups D:CAE
+case 41
+cards BEAC support D tagged BE owned - usable true
+scores B:0.49,0.49,0.49,0.99 E:0.9,0.3,0.7,0.5 A:0.49,0.49,0.5,0.0 C:1.0,0.49,0.5,0.5
+= calls AD CD
+= groups D:BEC
+case 42
+cards BADC support - tagged C owned ABD usable false
+scores B:0.5,0.49,0.99,0.9 A:0.3,0.5,0.99,0.7 D:0.49,0.49,0.99,0.9 C:0.9,0.7,1.0,0.3
+= calls BA BB BD AA AB AD DA DB DD CA CB CD
+= groups D:BAD A:C
+case 43
+cards CEBAD support D tagged - owned BC usable true
+scores C:1.0,0.3,0.9,0.9 E:0.9,0.99,1.0,0.3 B:0.3,0.7,0.49,1.0 A:0.99,1.0,0.5,0.9 D:0.3,0.9,0.9,0.99
+= calls CB CC CD EB EC ED BB BC BD AB AC AD DB DC DD
+= groups D:BD C:CE B:A
+case 44
+cards EADBC support - tagged - owned DBC usable false
+scores E:0.9,1.0,0.49,1.0 A:0.3,0.0,0.0,0.5 D:0.49,1.0,1.0,0.5 B:0.49,1.0,0.7,0.7 C:0.3,1.0,0.3,1.0
+= calls ED EB EC AD AB AC DD DB DC BD BB BC CD CB CC
+= groups D:EAC B:DB
+case 45
+cards CEABD support B tagged AB owned - usable false
+scores C:0.3,0.99,1.0,0.0 E:0.5,0.3,0.7,0.0 A:0.0,0.3,0.3,0.99 B:0.3,1.0,1.0,0.49 D:1.0,0.0,0.99,0.99
+= calls -
+= groups B:AB
+case 46
+cards CDB support - tagged - owned ADC usable false
+scores C:0.7,1.0,0.3,0.99 D:0.7,0.0,0.7,0.49 B:0.9,0.7,0.5,0.7
+= calls CA CD CC DA DD DC BA BD BC
+= groups D:C A:DB
+case 47
+cards BADC support D tagged BD owned A usable false
+scores B:1.0,0.0,0.7,0.9 A:0.5,0.9,0.49,0.49 D:0.49,0.5,0.9,0.49 C:0.0,0.3,0.99,0.49
+= calls AA CA
+= groups D:BD A:A
+case 48
+cards CADBE support A tagged - owned BCA usable true
+scores C:0.9,0.9,0.9,0.49 A:0.49,0.7,0.7,0.49 D:1.0,0.5,0.7,1.0 B:1.0,0.49,0.0,0.0 E:0.3,0.3,1.0,0.99
+= calls CB CC CA AB AC AA DB DC DA BB BC BA EB EC EA
+= groups A:DB B:CA C:E
+case 49
+cards DBAC support C tagged ABCD owned DCB usable false
+scores D:0.49,0.5,1.0,0.49 B:0.7,0.5,0.9,0.7 A:0.9,1.0,0.0,0.7 C:0.49,0.49,0.99,0.99
+= calls -
+= groups C:DBAC
+case 50
+cards CDEBA support B tagged B owned - usable true
+scores C:0.5,0.3,0.5,0.99 D:0.7,0.0,0.9,0.3 E:0.9,0.5,0.3,0.9 B:0.3,0.49,0.7,0.0 A:0.0,0.0,0.99,0.0
+= calls CB DB EB AB
+= groups B:BE
+case 51
+cards AEDBC support D tagged B owned BC usable true
+scores A:0.99,0.0,0.3,0.5 E:0.49,0.7,0.7,0.99 D:1.0,0.0,0.0,0.49 B:0.0,0.49,0.7,1.0 C:0.9,1.0,0.0,0.5
+= calls AB AC AD EB EC ED DB DC DD CB CC CD
+= groups D:BAE B:C
+case 52
+cards ADE support - tagged A owned - usable true
+scores A:0.99,0.9,0.0,1.0 D:0.5,0.49,0.99,0.0 E:0.49,0.7,0.3,0.5
+= calls -
+= groups -
+case 53
+cards EAB support A tagged - owned - usable false
+scores E:0.0,0.99,0.7,0.5 A:0.99,0.49,0.5,0.7 B:0.49,0.49,0.9,0.9
+= calls -
+= groups A:
+case 54
+cards EDAC support D tagged - owned BCA usable false
+scores E:1.0,1.0,0.9,0.49 D:0.49,0.7,0.5,0.3 A:1.0,0.9,0.0,0.0 C:0.7,0.9,0.99,0.5
+= calls EB EC EA DB DC DA AB AC AA CB CC CA
+= groups D: B:ED A:A C:C
+case 55
+cards AEBDC support B tagged C owned BD usable true
+scores A:0.0,0.0,0.9,0.0 E:0.3,0.5,0.9,0.99 B:0.7,0.3,0.9,0.0 D:0.49,0.49,0.0,0.0 C:1.0,0.99,0.99,1.0
+= calls AD AB ED EB BD BB DD DB
+= groups B:C D:E
+case 56
+cards ABCD support D tagged E owned BC usable true
+scores A:0.49,0.5,0.9,0.7 B:0.0,0.7,0.9,0.9 C:0.7,0.9,0.49,0.5 D:0.3,1.0,0.0,0.99
+= calls AB AC AD BB BC BD CB CC CD DB DC DD
+= groups D: C:AB B:CD
+case 57
+cards CDE support - tagged BE owned - usable false
+scores C:0.9,0.3,0.9,1.0 D:0.7,1.0,0.9,0.49 E:0.49,0.99,0.0,0.49
+= calls -
+= groups -
+case 58
+cards ABDCE support D tagged - owned C usable true
+scores A:0.0,0.5,0.3,0.0 B:0.9,0.0,0.0,0.99 D:0.5,0.3,0.5,0.99 C:0.5,1.0,0.9,0.9 E:0.9,0.5,0.3,0.0
+= calls AC AD BC BD DC DD CC CD EC ED
+= groups D:BD C:C
+case 59
+cards BADEC support - tagged C owned DCA usable true
+scores B:0.3,0.7,0.7,0.3 A:0.5,0.5,0.9,1.0 D:0.49,0.49,0.49,0.49 E:0.99,0.5,0.5,0.9 C:0.9,0.9,1.0,0.0
+= calls BD BC BA AD AC AA DD DC DA ED EC EA CD CC CA
+= groups C:BC D:A A:E
+case 60
+cards BCEA support - tagged - owned B usable false
+scores B:0.0,0.3,0.0,0.7 C:0.5,0.49,0.9,0.7 E:0.5,0.49,0.49,0.5 A:0.9,0.49,0.0,1.0
+= calls BB CB EB AB
+= groups -
+case 61
+cards ACEB support B tagged - owned - usable false
+scores A:0.7,1.0,0.49,0.7 C:0.3,0.49,1.0,1.0 E:0.5,0.5,1.0,0.3 B:0.3,0.49,0.49,0.49
+= calls -
+= groups B:
+case 62
+cards DBCA support A tagged A owned CB usable true
+scores D:0.9,0.5,0.99,0.0 B:0.3,0.0,0.0,1.0 C:0.99,0.7,0.99,0.99 A:0.9,0.99,0.3,1.0
+= calls DC DB DA BC BB BA CC CB CA
+= groups A:A C:DC
+case 63
+cards DCE support A tagged - owned - usable false
+scores D:0.9,0.49,0.49,0.9 C:0.9,1.0,0.49,1.0 E:0.7,0.49,0.5,0.0
+= calls -
+= groups A:
+case 64
+cards EABDC support A tagged - owned - usable true
+scores E:0.7,0.99,0.5,0.99 A:0.49,1.0,0.99,0.99 B:0.49,0.9,0.0,0.99 D:0.99,0.9,0.99,0.99 C:0.3,0.49,0.5,0.7
+= calls EA AA BA DA CA
+= groups A:ED
+case 65
+cards AEBD support - tagged B owned CA usable true
+scores A:0.7,1.0,0.99,0.3 E:0.3,0.99,0.49,0.0 B:0.5,0.9,0.49,0.5 D:0.99,0.7,0.9,0.0
+= calls AC AA EC EA BC BA DC DA
+= groups C:A A:BD
+case 66
+cards CAEB support B tagged D owned ACB usable false
+scores C:0.9,0.5,0.49,0.5 A:0.7,0.0,0.9,0.49 E:0.0,0.99,0.9,0.99 B:0.9,0.7,0.9,1.0
+= calls CA CC AA AC EA EC BA BC
+= groups B: A:CB C:AE
+case 67
+cards ABEDC support A tagged - owned CBD usable false
+scores A:0.3,0.0,0.49,0.0 B:0.99,0.49,0.99,0.7 E:0.3,1.0,1.0,0.5 D:0.7,0.49,0.0,0.9 C:0.3,0.5,0.7,0.7
+= calls AC AB AD BC BB BD EC EB ED DC DB DD CC CB CD
+= groups A: C:BEC D:D
+case 68
+cards ADC support C tagged E owned A usable true
+scores A:0.99,0.9,0.7,0.0 D:0.9,0.49,0.7,0.0 C:0.0,0.49,0.99,0.9
+= calls AA AC DA DC CA CC
+= groups C:C A:AD
+case 69
+cards BCEAD support C tagged BDE owned - usable false
+scores B:0.99,0.5,0.49,0.7 C:0.3,1.0,0.99,0.99 E:1.0,0.49,1.0,0.3 A:0.7,0.5,0.0,0.3 D:0.7,0.0,0.3,0.9
+= calls -
+= groups C:BED
+case 70
+cards DBAC support A tagged C owned BAD usable false
+scores D:0.7,0.3,0.7,0.0 B:1.0,0.3,0.5,0.9 A:0.5,0.49,0.5,1.0 C:0.99,0.3,1.0,1.0
+= calls DB DD BB BD AB AD
+= groups A:C D:BA
+case 71
+cards CABED support - tagged - owned BD usable false
+scores C:0.9,1.0,0.0,1.0 A:0.5,0.99,0.7,1.0 B:0.9,0.9,1.0,0.9 E:0.3,0.0,0.3,0.5 D:0.5,1.0,0.49,0.5
+= calls CB CD AB AD BB BD EB ED DB DD
+= groups B:CBD D:AE
+case 72
+cards ABECD support A tagged D owned - usable false
+scores A:1.0,0.5,0.99,0.9 B:0.49,0.7,0.9,0.99 E:0.3,0.0,0.5,0.0 C:0.99,0.0,0.49,0.5 D:1.0,0.9,0.7,0.99
+= calls -
+= groups A:D
+case 73
+cards CADEB support - tagged C owned - usable false
+scores C:0.0,0.99,0.3,1.0 A:0.99,0.9,0.99,0.99 D:0.99,0.0,0.3,0.7 E:1.0,0.9,0.7,0.99 B:0.7,0.99,0.5,0.99
+= calls -
+= groups -
+case 74
+cards ECBAD support - tagged A owned D usable true
+scores E:0.7,0.5,0.7,0.7 C:0.3,0.99,0.49,1.0 B:0.9,0.3,1.0,1.0 A:0.9,0.5,0.3,0.5 D:0.99,0.9,0.5,1.0
+= calls ED CD BD AD DD
+= groups D:ECBAD
+case 75
+cards DCEB support A tagged B owned - usable false
+scores D:1.0,0.5,0.5,0.49 C:0.7,0.9,0.0,0.49 E:0.99,0.49,0.49,0.0 B:0.99,0.49,1.0,1.0
+= calls -
+= groups A:B
+case 76
+cards DBEC support - tagged - owned CD usable false
+scores D:1.0,0.9,0.7,0.9 B:0.5,0.99,0.3,0.99 E:0.49,0.99,0.7,0.3 C:0.49,0.5,0.7,0.99
+= calls DC DD BC BD EC ED CC CD
+= groups D:DBC C:E
+case 77
+cards BDA support C tagged BD owned ADC usable false
+scores B:0.5,1.0,0.49,0.49 D:0.49,0.9,0.3,0.7 A:0.5,0.3,0.7,0.7
+= calls AA AD
+= groups C:BD D:A
+case 78
+cards DBACE support D tagged CE owned - usable true
+scores D:1.0,0.9,0.99,0.3 B:0.7,0.99,0.99,0.49 A:0.9,0.0,1.0,0.0 C:1.0,0.0,0.99,0.99 E:0.9,0.49,0.49,0.99
+= calls DD BD AD
+= groups D:CE
+case 79
+cards EBADC support B tagged DE owned DAC usable false
+scores E:0.3,0.0,0.0,0.49 B:0.0,0.49,0.5,0.5 A:1.0,0.99,0.0,0.99 D:0.3,0.3,0.49,0.3 C:0.5,0.99,0.99,0.9
+= calls BD BA BC AD AA AC CD CA CC
+= groups B:ED D:B A:A C:C
+case 80
+cards BDCAE support A tagged BD owned BA usable false
+scores B:0.0,0.3,0.0,0.5 D:0.99,1.0,0.99,0.9 C:1.0,0.3,0.99,0.3 A:1.0,0.0,0.99,0.3 E:0.7,0.9,0.99,0.49
+= calls CB AB EB
+= groups A:BD B:E
+case 81
+cards CEABD support D tagged - owned - usable false
+scores C:1.0,0.5,0.99,0.0 E:0.7,0.5,0.9,0.49 A:0.49,0.9,0.3,0.7 B:0.9,0.49,0.5,0.99 D:0.49,0.49,0.9,0.5
+= calls -
+= groups D:
+case 82
+cards DAB support B tagged BC owned B usable false
+scores D:0.49,0.9,0.99,0.9 A:0.9,0.3,0.49,0.99 B:1.0,1.0,0.9,0.5
+= calls -
+= groups B:B
+case 83
+cards CED support C tagged E owned C usable false
+scores C:0.7,0.9,0.7,1.0 E:0.3,0.7,0.49,0.3 D:0.49,1.0,0.7,0.0
+= calls -
+= groups C:E
+case 84
+cards ACBED support D tagged - owned DCB usable false
+scores A:0.7,0.5,0.0,0.7 C:0.49,0.7,0.49,1.0 B:0.0,0.9,0.0,0.3 E:0.9,0.3,0.49,1.0 D:0.9,0.99,0.7,0.0
+= calls AC AB CC CB BC BB EC EB DC DB
+= groups D: B:ACBD
+case 85
+cards DCA support D tagged - owned CDB usable false
+scores D:0.5,0.7,0.5,0.0 C:1.0,0.99,0.0,0.3 A:0.0,0.3,0.99,0.3
+= calls DC DB CC CB AC AB
+= groups D: B:DC C:A
+case 86
+cards EBC support - tagged - owned C usable true
+scores E:0.9,0.49,1.0,0.99 B:0.99,0.49,0.49,0.3 C:0.3,0.0,0.7,0.49
+= calls EC BC CC
+= groups C:EC
+case 87
+cards CADBE support A tagged - owned A usable false
+scores C:1.0,0.7,0.0,0.0 A:1.0,0.5,1.0,1.0 D:0.7,0.49,0.7,0.0 B:0.7,0.7,0.9,0.5 E:0.5,0.9,0.49,0.0
+= calls -
+= groups A:
+case 88
+cards CAD support D tagged - owned A usable true
+scores C:0.0,0.7,0.49,0.0 A:0.0,0.5,0.49,0.9 D:1.0,0.9,0.99,1.0
+= calls CA CD AA AD DA DD
+= groups D:A A:D
+case 89
+cards ABD support B tagged - owned DBA usable true
+scores A:0.99,0.5,0.49,0.99 B:0.3,0.99,0.0,0.5 D:0.3,1.0,0.3,0.5
+= calls AD AA AB BD BA BB DD DA DB
+= groups B:BD D:A
+case 90
+cards EDCAB support A tagged AB owned BAD usable true
+scores E:0.7,0.9,0.0,0.7 D:0.49,0.5,1.0,1.0 C:0.5,0.5,0.9,1.0 A:0.0,0.5,0.9,0.9 B:0.99,0.7,0.0,0.0
+= calls EB ED EA DB DD DA CB CD CA
+= groups A:AB B:E D:DC
+case 91
+cards DAC support - tagged BCD owned B usable true
+scores D:0.7,0.49,1.0,0.7 A:0.9,0.7,1.0,0.0 C:0.0,0.49,1.0,0.0
+= calls DB AB CB
+= groups B:A
+case 92
+cards BCD support D tagged C owned - usable false
+scores B:0.0,1.0,0.49,0.9 C:0.99,0.99,0.3,0.49 D:1.0,0.3,0.7,1.0
+= calls -
+= groups D:C
+case 93
+cards BEA support B tagged C owned DBA usable false
+scores B:0.7,0.99,0.3,0.5 E:0.49,1.0,0.7,1.0 A:0.0,0.9,0.99,0.49
+= calls BD BA ED EA AD AA
+= groups B: A:B D:E
+case 94
+cards CDA support - tagged - owned - usable true
+scores C:0.49,1.0,0.9,0.49 D:0.99,0.99,1.0,0.99 A:1.0,0.0,0.49,0.9
+= calls -
+= groups -
+case 95
+cards BAC support - tagged B owned DCA usable true
+scores B:0.3,0.3,0.49,0.5 A:0.5,0.9,0.49,0.0 C:0.0,0.3,0.3,1.0
+= calls BD BC BA AD AC AA CD CC CA
+= groups D:BC A:A
+case 96
+cards EDCBA support B tagged - owned - usable false
+scores E:1.0,0.49,0.7,0.0 D:0.99,0.7,0.99,0.99 C:1.0,1.0,1.0,1.0 B:0.0,0.99,0.3,0.9 A:0.99,0.0,1.0,0.0
+= calls -
+= groups B:
+case 97
+cards CEBDA support - tagged DE owned CD usable true
+scores C:0.99,1.0,1.0,0.5 E:0.99,0.5,0.0,0.9 B:0.0,0.3,0.99,0.99 D:0.9,0.7,1.0,0.7 A:0.3,0.9,1.0,0.7
+= calls CC CD EC ED BC BD DC DD AC AD
+= groups C:CBDA D:E
+case 98
+cards ECB support C tagged BCE owned C usable true
+scores E:0.9,0.7,0.99,0.5 C:0.0,0.5,0.99,0.99 B:1.0,0.0,0.7,0.3
+= calls -
+= groups C:ECB
+case 99
+cards EBCD support - tagged BC owned AB usable true
+scores E:0.7,0.49,0.99,0.5 B:0.5,0.5,1.0,0.7 C:0.9,0.3,1.0,0.99 D:0.9,0.9,0.9,1.0
+= calls EA EB BA BB CA CB DA DB
+= groups A:EBCD
+case 100
+cards ACDB support - tagged - owned - usable true
+scores A:0.9,1.0,0.5,0.0 C:0.7,0.49,0.0,0.5 D:0.9,0.3,0.49,0.0 B:0.7,1.0,0.9,0.0
+= calls -
+= groups -
+case 101
+cards EDCAB support A tagged BC owned - usable false
+scores E:0.99,0.7,0.99,0.3 D:1.0,1.0,0.5,0.49 C:1.0,0.0,0.3,0.7 A:0.5,0.49,0.99,0.5 B:0.5,0.49,0.49,0.3
+= calls -
+= groups A:CB
+case 102
+cards DBAEC support - tagged A owned CD usable true
+scores D:1.0,0.49,0.9,1.0 B:0.49,0.7,0.99,0.7 A:0.49,0.3,1.0,0.9 E:0.99,0.5,0.3,0.5 C:0.5,0.9,0.9,0.49
+= calls DC DD BC BD AC AD EC ED CC CD
+= groups D:DE C:BAC
+case 103
+cards DCA support - tagged D owned CDB usable true
+scores D:0.7,0.99,0.0,0.7 C:0.3,0.9,1.0,1.0 A:0.9,0.0,0.0,0.9
+= calls DC DD DB CC CD CB AC AD AB
+= groups B:D C:C D:A
+case 104
+cards DEACB support A tagged E owned BC usable false
+scores D:0.7,0.3,0.9,1.0 E:0.0,0.5,0.0,0.7 A:0.49,0.0,1.0,0.49 C:0.99,0.5,0.3,0.99 B:0.0,0.9,0.9,0.9
+= calls DB DC AB AC CB CC BB BC
+= groups A:E C:DA B:CB
+case 105
+cards DCEA support - tagged CD owned - usable true
+scores D:0.3,0.49,0.9,1.0 C:0.49,0.9,0.99,0.0 E:0.9,0.9,1.0,1.0 A:0.0,0.9,0.9,0.0
+= calls -
+= groups -
+case 106
+cards CBD support - tagged - owned B usable true
+scores C:1.0,0.0,0.3,0.5 B:0.99,0.3,0.0,0.5 D:0.99,0.3,0.9,0.7
+= calls CB BB DB
+= groups -
+case 107
+cards BEC support A tagged - owned B usable true
+scores B:1.0,0.49,1.0,0.9 E:0.5,0.0,0.9,0.3 C:1.0,0.9,1.0,0.49
+= calls BB BA EB EA CB CA
+= groups A:BEC
+case 108
+cards ADB support B tagged BC owned DA usable true
+scores A:0.3,0.5,0.5,0.9 D:0.5,0.49,0.49,0.3 B:0.7,0.0,1.0,0.9
+= calls AD AA AB DD DA DB
+= groups B:B D:A A:D
+case 109
+cards CEB support D tagged CE owned C usable true
+scores C:0.5,0.3,0.0,0.3 E:0.9,0.5,0.7,0.7 B:0.5,0.9,0.99,0.99
+= calls BC BD
+= groups D:CE C:B
+case 110
+cards CDAEB support D tagged DE owned DBA usable true
+scores C:0.99,1.0,0.99,1.0 D:0.5,0.0,0.5,0.0 A:0.99,1.0,0.3,0.99 E:0.99,0.49,0.9,0.0 B:0.9,0.9,0.0,1.0
+= calls CB CA CD AB AA AD BB BA BD
+= groups D:DEB B:CA
+case 111
+cards ADC support C tagged AC owned - usable false
+scores A:0.7,0.9,0.3,0.5 D:0.99,0.99,0.5,0.7 C:0.99,0.3,1.0,0.0
+= calls -
+= groups C:AC
+case 112
+cards CEAD support D tagged A owned ABD usable false
+scores C:0.99,0.0,0.9,1.0 E:1.0,0.9,0.99,1.0 A:0.99,0.99,0.7,0.99 D:1.0,1.0,0.99,0.0
+= calls CA CB EA EB DA DB
+= groups D:A A:CED
+case 113
+cards ACED support D tagged E owned CAD usable false
+scores A:0.0,0.99,0.3,0.5 C:0.49,0.99,0.99,0.9 E:0.49,1.0,1.0,1.0 D:0.3,0.5,1.0,0.49
+= calls AC AA CC CA DC DA
+= groups D:E C:CD
+case 114
+cards ECBD support C tagged - owned - usable true
+scores E:0.3,0.5,0.0,0.99 C:0.99,1.0,0.9,0.49 B:0.7,0.0,0.0,0.7 D:0.3,0.49,0.9,0.99
+= calls EC CC BC DC
+= groups C:CD
+case 115
+cards ABCD support - tagged B owned C usable true
+scores A:0.0,0.9,0.5,1.0 B:0.5,0.9,0.3,0.0 C:0.49,0.99,0.99,0.9 D:0.0,0.49,0.99,0.99
+= calls AC BC CC DC
+= groups C:ACD
+case 116
+cards EBDCA support D tagged B owned ACD usable false
+scores E:0.7,1.0,0.9,0.7 B:0.3,1.0,0.49,0.49 D:0.3,0.9,0.99,0.7 C:0.3,1.0,0.0,0.5 A:0.3,1.0,0.3,0.7
+= calls EA EC DA DC CA CC AA AC
+= groups D:B C:ED
+case 117
+cards DAEC support - tagged BC owned AB usable false
+scores D:0.5,0.3,0.49,1.0 A:1.0,0.0,0.0,0.3 E:0.5,0.49,0.3,0.3 C:0.7,0.3,0.5,1.0
+= calls DA DB AA AB EA EB CA CB
+= groups A:DAEC
+case 118
+cards BCA support D tagged ACE owned ABD usable false
+scores B:0.3,0.0,0.49,0.0 C:0.0,0.7,0.3,0.99 A:0.9,0.49,0.99,0.5
+= calls BA BB
+= groups D:CA
+case 119
+cards BCA support - tagged - owned - usable false
+scores B:0.0,0.5,0.99,0.0 C:0.9,0.7,0.9,0.3 A:0.0,1.0,0.5,0.5
+= calls -
+= groups -
+case 120
+cards DECA support D tagged E owned BAC usable true
+scores D:0.49,1.0,0.5,1.0 E:0.7,0.7,0.5,0.49 C:0.49,1.0,0.3,0.5 A:0.3,0.3,1.0,1.0
+= calls DB DA DC DD CB CA CC CD AB AA AC AD
+= groups D:E B:DC C:A
+case 121
+cards CADEB support - tagged AE owned - usable false
+scores C:0.9,0.9,0.99,1.0 A:0.9,0.5,0.49,0.9 D:1.0,0.7,0.3,0.9 E:0.99,0.9,0.7,0.7 B:0.99,0.3,0.0,0.5
+= calls -
+= groups -
+case 122
+cards DBCAE support C tagged - owned BD usable true
+scores D:1.0,0.7,0.9,0.0 B:0.7,0.7,1.0,0.7 C:0.7,0.9,0.0,0.3 A:0.5,0.99,0.0,0.99 E:0.9,0.49,0.49,1.0
+= calls DB DD DC BB BD BC CB CD CC AB AD AC EB ED EC
+= groups C:DB B:CA D:E
+case 123
+cards EACB support - tagged ABC owned DB usable false
+scores E:0.99,0.5,0.0,0.99 A:0.49,0.5,0.9,0.0 C:0.49,0.7,0.49,1.0 B:0.5,0.9,0.0,0.0
+= calls ED EB AD AB CD CB BD BB
+= groups D:EC B:AB
+case 124
+cards ABDCE support - tagged E owned - usable false
+scores A:0.5,0.7,0.5,0.3 B:0.5,1.0,0.49,0.49 D:0.49,0.99,0.3,1.0 C:0.7,1.0,0.7,0.3 E:0.3,0.49,0.49,0.7
+= calls -
+= groups -
+case 125
+cards BCAE support C tagged CE owned - usable true
+scores B:0.9,0.5,0.9,0.7 C:0.9,0.7,0.0,0.9 A:0.5,0.49,0.99,0.5 E:0.5,0.7,1.0,0.7
+= calls BC AC
+= groups C:CEBA
+case 126
+cards DBCE support - tagged B owned BA usable false
+scores D:1.0,0.7,1.0,0.49 B:0.7,0.0,1.0,0.49 C:0.7,1.0,0.7,1.0 E:0.0,0.9,0.5,0.9
+= calls DB DA BB BA CB CA EB EA
+= groups A:DB B:CE
+case 127
+cards BAE support D tagged - owned B usable true
+scores B:0.3,0.49,0.0,0.9 A:0.5,0.7,0.3,0.49 E:0.3,0.0,0.99,0.99
+= calls BB BD AB AD EB ED
+= groups D:BE B:A
+case 128
+cards DACB support - tagged E owned CA usable false
+scores D:0.99,0.0,0.3,0.0 A:1.0,0.3,0.3,0.99 C:0.49,0.3,0.5,0.0 B:0.0,0.0,0.49,0.5
+= calls DC DA AC AA CC CA BC BA
+= groups A:DA C:C
+case 129
+cards CABE support D tagged C owned A usable false
+scores C:0.49,0.7,0.7,0.9 A:0.0,0.0,0.0,0.0 B:0.3,0.0,0.5,0.5 E:0.5,0.99,0.99,0.99
+= calls AA BA EA
+= groups D:C A:E
+case 130
+cards DEABC support - tagged E owned ADB usable false
+scores D:0.3,1.0,0.99,0.9 E:1.0,0.5,0.0,0.0 A:1.0,0.9,0.99,0.9 B:0.49,0.99,0.3,0.5 C:0.49,0.0,0.0,1.0
+= calls DA DD DB EA ED EB AA AD AB BA BD BB CA CD CB
+= groups B:DB A:EA D:C
+case 131
+cards ADECB support - tagged - owned B usable true
+scores A:0.5,0.99,0.49,0.3 D:0.3,0.49,0.99,0.5 E:0.99,0.99,0.7,0.5 C:0.3,0.5,0.5,0.5 B:0.7,0.9,0.7,0.99
+= calls AB DB EB CB BB
+= groups B:AECB
+case 132
+cards CEDBA support D tagged B owned ACB usable false
+scores C:0.0,0.9,0.49,0.3 E:0.49,0.3,0.9,0.49 D:0.3,1.0,0.5,0.5 B:1.0,0.3,0.7,0.7 A:0.49,0.5,0.0,0.49
+= calls CA CC CB EA EC EB DA DC DB AA AC AB
+= groups D:B B:CDA C:E
+case 133
+cards BCAD support B tagged DE owned - usable false
+scores B:0.7,0.49,0.49,0.99 C:0.49,0.7,0.3,1.0 A:1.0,1.0,0.7,0.99 D:0.7,0.0,0.99,0.99
+= calls -
+= groups B:D
+case 134
+cards DBEA support A tagged A owned - usable true
+scores D:0.3,0.7,0.9,0.3 B:0.3,0.7,0.7,1.0 E:0.99,0.99,0.5,0.99 A:0.99,1.0,0.99,0.7
+= calls DA BA EA
+= groups A:AE
+case 135
+cards ADCB support A tagged A owned B usable false
+scores A:0.9,0.3,0.9,0.3 D:0.99,1.0,0.9,0.49 C:0.9,0.5,0.3,0.5 B:1.0,0.9,0.3,0.9
+= calls DB CB BB
+= groups A:A B:DCB
+case 136
+cards BEC support A tagged - owned CDA usable true
+scores B:0.7,1.0,0.9,1.0 E:0.99,0.9,0.49,0.7 C:0.0,0.5,0.49,0.3
+= calls BC BD BA EC ED EA CC CD CA
+= groups A:E D:B
+case 137
+cards BAECD support B tagged DE owned C usable true
+scores B:0.49,0.5,0.49,0.7 A:0.5,0.49,0.9,0.99 E:0.5,0.7,1.0,0.7 C:0.3,0.3,1.0,0.9 D:0.9,0.3,0.5,0.9
+= calls BC BB AC AB CC CB
+= groups B:EDB C:AC
+case 138
+cards ACBED support B tagged CE owned AB usable true
+scores A:0.5,0.9,0.5,0.3 C:1.0,1.0,0.49,0.5 B:0.3,0.49,0.0,0.0 E:0.9,0.0,0.99,1.0 D:0.7,1.0,0.99,0.9
+= calls AA AB BA BB DA DB
+= groups B:CEAD
+case 139
+cards EBAC support D tagged D owned BC usable true
+scores E:0.3,0.7,1.0,0.0 B:0.7,0.5,0.9,0.7 A:0.99,0.7,1.0,1.0 C:0.9,0.7,0.3,0.99
+= calls EB EC ED BB BC BD AB AC AD CB CC CD
+= groups D:C C:EBA
+case 140
+cards BCE support B tagged C owned - usable false
+scores B:0.49,0.99,1.0,0.99 C:0.5,0.0,0.7,1.0 E:0.7,1.0,0.99,0.49
+= calls -
+= groups B:C
+case 141
+cards ADBEC support B tagged BE owned - usable true
+scores A:0.5,0.5,0.9,0.3 D:0.49,1.0,0.0,0.5 B:0.9,0.5,1.0,0.49 E:0.7,0.3,0.49,0.9 C:0.3,0.3,0.0,0.7
+= calls AB DB CB
+= groups B:BEAD
+case 142
+cards BCA support D tagged D owned BC usable false
+scores B:0.7,0.3,0.3,0.3 C:0.49,0.99,0.9,0.5 A:0.0,0.7,0.7,0.5
+= calls BB BC CB CC AB AC
+= groups D: B:CA
+case 143
+cards DAB support - tagged C owned - usable true
+scores D:0.99,0.3,1.0,0.9 A:1.0,0.7,0.9,0.5 B:0.5,0.99,0.9,0.49
+= calls -
+= groups -
+case 144
+cards DEAB support - tagged AB owned A usable true
+scores D:0.49,0.7,1.0,0.7 E:0.5,0.5,1.0,0.3 A:0.9,0.5,0.3,0.7 B:0.5,0.5,1.0,0.5
+= calls DA EA AA BA
+= groups A:EAB
+case 145
+cards DCABE support B tagged - owned - usable false
+scores D:0.5,0.3,0.3,0.49 C:0.9,0.3,0.0,0.5 A:0.3,0.3,0.9,1.0 B:0.9,0.49,0.49,0.0 E:0.5,0.3,0.0,0.0
+= calls -
+= groups B:
+case 146
+cards DEA support - tagged BD owned DAC usable false
+scores D:0.9,0.0,0.3,0.3 E:0.0,0.9,0.3,0.0 A:1.0,1.0,0.7,0.99
+= calls DD DA DC ED EA EC AD AA AC
+= groups A:DA
+case 147
+cards EBA support D tagged A owned DA usable true
+scores E:0.3,0.7,0.99,0.49 B:0.9,0.49,0.99,1.0 A:1.0,0.99,0.99,0.7
+= calls EA ED BA BD
+= groups D:AB
+case 148
+cards ABDC support A tagged B owned - usable true
+scores A:0.5,0.0,0.5,0.49 B:0.0,1.0,0.5,0.5 D:0.49,0.9,0.7,0.49 C:0.7,0.0,0.5,0.5
+= calls AA DA CA
+= groups A:BAC
+case 149
+cards ACB support B tagged - owned BAD usable true
+scores A:0.7,0.49,0.49,0.99 C:0.0,0.3,0.0,0.7 B:0.7,0.5,0.9,0.7
+= calls AA AD AB CA CD CB BA BD BB
+= groups B: D:AC A:B
+case 150
+cards DCBAE support - tagged C owned BA usable false
+scores D:0.99,1.0,0.5,0.7 C:1.0,0.3,0.9,0.3 B:0.9,0.5,0.3,0.3 A:1.0,0.99,1.0,0.5 E:0.49,0.5,0.3,0.9
+= calls DB DA CB CA BB BA AB AA EB EA
+= groups B:DE A:CBA
+case 151
+cards ECAD support C tagged E owned - usable false
+scores E:0.99,0.3,0.49,0.49 C:0.99,0.0,0.3,0.3 A:0.5,1.0,0.99,0.3 D:0.5,0.5,0.99,1.0
+= calls -
+= groups C:E
+case 152
+cards CBAE support - tagged AE owned DCA usable true
+scores C:1.0,0.49,0.7,0.99 B:0.3,0.3,1.0,0.5 A:0.7,0.5,0.99,0.3 E:0.3,0.3,0.9,0.3
+= calls CD CC CA BD BC BA AD AC AA ED EC EA
+= groups A:C C:BAE
+case 153
+cards CEDAB support B tagged CE owned - usable false
+scores C:1.0,0.5,0.7,0.7 E:0.9,0.7,0.99,0.3 D:0.9,0.0,1.0,1.0 A:0.5,0.9,0.99,0.9 B:0.5,0.5,0.0,0.0
+= calls -
+= groups B:CE
+case 154
+cards AED support B tagged E owned - usable false
+scores A:0.9,0.49,0.3,0.99 E:1.0,0.7,0.5,0.3 D:0.7,0.7,0.49,0.7
+= calls -
+= groups B:E
+case 155
+cards BDE support - tagged ACD owned C usable false
+scores B:0.49,1.0,0.7,0.5 D:0.7,0.49,0.9,0.9 E:0.0,0.5,0.0,0.49
+= calls BC DC EC
+= groups C:BD
+case 156
+cards CED support - tagged D owned A usable false
+scores C:0.3,0.7,0.99,0.5 E:0.9,0.0,0.5,0.49 D:0.9,1.0,0.5,0.99
+= calls CA EA DA
+= groups A:ED
+case 157
+cards DACE support D tagged C owned D usable false
+scores D:0.0,0.49,0.9,0.9 A:0.99,1.0,0.5,1.0 C:0.3,0.9,0.5,0.3 E:0.9,0.0,0.9,0.9
+= calls -
+= groups D:C
+case 158
+cards DCEA support B tagged CDE owned - usable true
+scores D:0.7,0.9,0.5,1.0 C:0.99,0.49,1.0,0.7 E:0.9,0.99,0.7,0.5 A:0.99,0.99,0.49,0.49
+= calls AB
+= groups B:DCEA
+case 159
+cards DBC support - tagged DE owned - usable true
+scores D:0.49,1.0,1.0,0.49 B:0.9,0.3,1.0,0.7 C:0.99,0.0,0.99,0.99
+= calls -
+= groups -
+case 160
+cards BAEC support - tagged CD owned C usable true
+scores B:0.0,0.5,0.3,0.49 A:0.0,0.5,0.0,0.49 E:0.5,1.0,0.0,0.5 C:0.99,0.9,0.49,0.0
+= calls BC AC EC CC
+= groups -
+case 161
+cards BCDEA support A tagged AB owned BCA usable false
+scores B:0.49,0.9,0.99,0.5 C:0.99,0.3,0.9,0.49 D:0.0,0.7,0.99,0.5 E:0.49,0.99,0.7,0.0 A:0.9,0.49,0.49,0.5
+= calls CB CC DB DC EB EC
+= groups A:BA C:CD B:E
+case 162
+cards DEA support C tagged BCE owned CDA usable false
+scores D:0.9,0.49,0.99,0.9 E:0.49,0.99,0.0,0.3 A:0.49,0.3,1.0,1.0
+= calls DD DA AD AA
+= groups C:E D:DA
+case 163
+cards DCA support B tagged - owned - usable true
+scores D:0.9,0.9,0.5,0.7 C:0.0,0.7,0.99,0.0 A:0.7,0.5,1.0,0.7
+= calls DB CB AB
+= groups B:DCA
+case 164
+cards BAC support D tagged A owned - usable false
+scores B:0.9,0.49,0.0,0.99 A:0.9,0.49,0.49,0.99 C:0.5,0.5,0.99,1.0
+= calls -
+= groups D:A
+case 165
+cards CEA support C tagged BD owned A usable false
+scores C:0.99,0.3,1.0,0.0 E:0.9,0.7,0.0,0.7 A:0.3,0.99,0.7,0.9
+= calls CA EA AA
+= groups C: A:CE
+case 166
+cards CAED support B tagged - owned BCA usable true
+scores C:0.5,0.7,0.3,0.0 A:0.7,0.9,0.9,0.3 E:0.3,0.5,0.0,0.99 D:0.99,0.99,0.3,0.0
+= calls CC CA CB AC AA AB EC EA EB DC DA DB
+= groups B:CE C:A A:D
+case 167
+cards CBAE support C tagged B owned BA usable false
+scores C:0.9,0.99,0.9,0.3 B:1.0,0.0,0.7,0.7 A:0.3,0.49,0.7,0.7 E:0.0,0.99,0.99,0.3
+= calls CB CA AB AA EB EA
+= groups C:B B:CE
+case 168
+cards ACE support B tagged - owned - usable true
+scores A:1.0,1.0,0.7,0.3 C:0.5,0.7,0.9,0.99 E:0.49,0.7,1.0,0.9
+= calls AB CB EB
+= groups B:ACE
+case 169
+cards EAB support D tagged CE owned C usable false
+scores E:0.9,1.0,0.49,0.49 A:0.3,0.5,0.9,0.0 B:0.0,0.49,0.5,0.99
+= calls AC BC
+= groups D:E C:AB
+case 170
+cards CAB support - tagged E owned D usable true
+scores C:0.0,0.99,0.99,0.49 A:0.3,0.5,0.3,0.9 B:0.99,0.99,1.0,0.99
+= calls CD AD BD
+= groups D:AB
+case 171
+cards BCAE support C tagged E owned - usable false
+scores B:0.5,0.0,0.99,0.49 C:0.99,0.3,0.0,0.49 A:0.5,0.7,0.3,0.99 E:0.7,0.3,0.7,0.0
+= calls -
+= groups C:E
+case 172
+cards ECBA support D tagged E owned - usable false
+scores E:1.0,0.9,0.9,0.0 C:0.0,0.3,0.5,0.49 B:0.3,0.0,0.9,0.9 A:0.9,0.49,1.0,0.5
+= calls -
+= groups D:E
+case 173
+cards ABED support - tagged - owned D usable false
+scores A:0.9,0.9,1.0,0.5 B:0.7,0.49,0.49,0.5 E:0.7,1.0,0.3,0.0 D:0.5,1.0,0.99,1.0
+= calls AD BD ED DD
+= groups D:ABD
+case 174
+cards ADECB support C tagged D owned ADC usable false
+scores A:0.7,0.0,1.0,0.49 D:0.3,1.0,0.3,0.9 E:0.0,1.0,0.5,0.3 C:0.7,0.3,0.99,0.9 B:0.49,0.49,0.99,0.7
+= calls AA AD EA ED CA CD BA BD
+= groups C:D A:A D:CB
+case 175
+cards EBDC support C tagged A owned CDA usable false
+scores E:0.49,1.0,0.0,0.9 B:0.9,0.9,0.5,0.5 D:0.9,0.9,0.7,1.0 C:0.49,0.99,0.99,0.99
+= calls ED EA BD BA DD DA CD CA
+= groups C: D:EDC A:B
+case 176
+cards ABD support - tagged C owned DA usable true
+scores A:0.3,1.0,0.9,0.49 B:0.3,0.7,1.0,0.5 D:0.7,1.0,0.5,1.0
+= calls AD AA BD BA DD DA
+= groups D:BD
+case 177
+cards ADCBE support - tagged BCE owned A usable true
+scores A:0.0,0.0,0.49,0.49 D:0.99,0.7,1.0,0.49 C:0.5,0.99,0.5,0.9 B:0.3,0.49,0.7,0.9 E:0.0,0.5,0.9,0.3
+= calls AA DA CA BA EA
+= groups A:DC
+case 178
+cards DBC support B tagged AC owned - usable false
+scores D:0.49,0.5,0.0,0.49 B:0.49,0.49,0.0,0.3 C:0.49,0.99,1.0,0.99
+= calls -
+= groups B:C
+case 179
+cards ABC support B tagged BE owned - usable false
+scores A:0.49,0.3,0.49,0.0 B:0.5,0.0,0.0,0.0 C:0.99,0.9,0.49,1.0
+= calls -
+= groups B:B
+case 180
+cards CEAD support - tagged - owned DC usable false
+scores C:1.0,0.9,1.0,1.0 E:0.99,0.49,0.7,0.0 A:0.7,0.49,0.9,0.3 D:0.49,0.49,0.0,0.99
+= calls CD CC ED EC AD AC DD DC
+= groups D:CD C:EA
+case 181
+cards EACD support - tagged C owned BD usable true
+scores E:0.7,0.7,0.5,0.5 A:0.7,0.49,0.99,0.3 C:0.7,0.3,0.7,0.99 D:0.7,0.49,0.9,0.49
+= calls EB ED AB AD CB CD DB DD
+= groups B:E D:C
+case 182
+cards CEDBA support - tagged - owned CB usable true
+scores C:0.5,0.99,0.9,0.49 E:0.5,0.99,0.99,0.3 D:0.99,0.99,0.49,1.0 B:1.0,0.49,0.9,0.49 A:0.49,0.7,0.7,1.0
+= calls CC CB EC EB DC DB BC BB AC AB
+= groups B:CD C:EBA
+case 183
+cards BAC support C tagged - owned D usable false
+scores B:0.3,0.5,0.99,0.0 A:0.49,1.0,0.7,0.99 C:0.0,0.7,0.49,0.49
+= calls BD AD CD
+= groups C: D:A
+case 184
+cards DABCE support - tagged D owned DAC usable false
+scores D:0.3,0.99,1.0,0.5 A:0.9,0.5,0.0,0.3 B:0.9,0.49,0.7,1.0 C:0.0,0.99,0.49,0.9 E:0.9,0.3,0.5,0.9
+= calls DD DA DC AD AA AC BD BA BC CD CA CC ED EA EC
+= groups C:D A:A D:BCE
+case 185
+cards ECA support - tagged A owned A usable false
+scores E:0.0,0.49,0.49,0.99 C:0.7,0.7,0.0,0.99 A:0.3,0.7,0.5,0.5
+= calls EA CA AA
+= groups A:C
+case 186
+cards EDAB support B tagged CD owned DCB usable true
+scores E:0.49,0.0,1.0,0.5 D:0.0,0.5,0.9,0.7 A:0.5,0.5,0.49,0.49 B:0.5,0.7,0.7,0.7
+= calls ED EC EB AD AC AB BD BC BB
+= groups B:DA C:E D:B
+case 187
+cards BEA support B tagged C owned C usable true
+scores B:0.9,0.9,0.9,0.0 E:0.7,0.49,1.0,0.0 A:0.9,0.7,1.0,1.0
+= calls BC BB EC EB AC AB
+= groups B: C:BEA
+case 188
+cards BACD support C tagged ABCDE owned - usable true
+scores B:0.0,0.0,0.49,0.99 A:0.7,0.99,0.49,0.0 C:0.5,0.3,0.3,0.99 D:0.9,1.0,0.7,0.9
+= calls -
+= groups C:BACD
+case 189
+cards DACB support C tagged B owned AC usable false
+scores D:0.5,0.9,0.49,0.49 A:0.5,0.0,0.0,0.5 C:0.99,0.3,0.7,0.3 B:1.0,0.9,0.5,0.49
+= calls DA AA CA
+= groups C:B A:DAC
+case 190
+cards EBAD support B tagged - owned - usable false
+scores E:0.99,0.5,0.99,0.7 B:0.9,0.7,0.9,0.49 A:0.99,0.7,0.3,0.7 D:0.99,0.49,0.3,0.7
+= calls -
+= groups B:
+case 191
+cards BDA support B tagged ABCE owned DAC usable false
+scores B:0.99,0.9,0.3,1.0 D:0.99,0.5,0.3,0.99 A:0.7,1.0,1.0,0.0
+= calls DD DA DC
+= groups B:BA D:D
+case 192
+cards BCAD support - tagged - owned DCA usable true
+scores B:0.3,0.99,0.0,0.49 C:0.3,0.5,0.7,0.99 A:0.0,0.49,0.9,0.49 D:0.7,0.9,0.7,0.9
+= calls BD BC BA CD CC CA AD AC AA DD DC DA
+= groups D:CD C:A
+case 193
+cards EACB support C tagged C owned B usable true
+scores E:0.9,0.49,0.0,0.0 A:1.0,1.0,0.0,0.99 C:0.5,0.5,0.49,0.0 B:0.0,1.0,0.7,0.9
+= calls EB EC AB AC BB BC
+= groups C:C B:AB
+case 194
+cards DCBA support D tagged AB owned BDA usable false
+scores D:0.49,0.7,0.99,1.0 C:0.0,0.7,0.49,1.0 B:0.3,0.3,1.0,0.7 A:1.0,0.49,0.7,1.0
+= calls DB DA CB CA
+= groups D:BA B:DC
+case 195
+cards ABDE support C tagged BC owned - usable true
+scores A:0.9,0.3,0.7,0.49 B:0.3,1.0,0.9,1.0 D:0.5,0.7,0.7,0.5 E:0.99,0.5,0.3,0.3
+= calls AC DC EC
+= groups C:BAD
+case 196
+cards CBA support - tagged E owned A usable false
+scores C:0.9,1.0,0.5,0.49 B:0.49,0.5,0.7,0.49 A:0.49,0.3,1.0,0.0
+= calls CA BA AA
+= groups A:C
+case 197
+cards DAB support A tagged - owned D usable false
+scores D:0.9,0.3,0.99,0.0 A:0.5,0.0,0.5,0.3 B:0.49,0.3,0.5,0.3
+= calls DD AD BD
+= groups A:
+case 198
+cards DBEAC support - tagged - owned DB usable false
+scores D:0.9,0.99,1.0,1.0 B:0.7,0.0,0.7,0.5 E:0.9,0.7,0.99,1.0 A:0.7,0.49,0.7,0.7 C:0.49,0.49,0.99,0.7
+= calls DD DB BD BB ED EB AD AB CD CB
+= groups D:DBEAC
+case 199
+cards BEDA support - tagged - owned D usable true
+scores B:1.0,0.9,0.9,0.7 E:0.3,0.5,0.99,0.9 D:1.0,0.0,1.0,0.9 A:0.5,0.3,0.9,1.0
+= calls BD ED DD AD
+= groups D:BEDA
+case 200
+cards DCAEB support B tagged DE owned CAD usable true
+scores D:0.0,1.0,0.0,0.0 C:1.0,0.5,0.9,0.99 A:0.5,0.49,0.49,0.9 E:1.0,0.3,0.5,0.49 B:0.5,0.49,0.99,0.99
+= calls CC CA CD CB AC AA AD AB BC BA BD BB
+= groups B:DE A:C D:A C:B
+case 201
+cards DEABC support D tagged B owned C usable false
+scores D:0.5,0.3,1.0,0.0 E:0.49,0.0,1.0,0.99 A:0.5,0.3,0.3,0.5 B:1.0,0.49,0.0,0.0 C:0.3,0.9,0.3,0.99
+= calls DC EC AC CC
+= groups D:B C:DE
+case 202
+cards ACEDB support D tagged ABC owned - usable false
+scores A:0.9,0.49,0.3,0.3 C:0.99,0.0,0.99,0.5 E:0.7,0.3,0.0,0.99 D:0.7,0.5,0.9,0.49 B:0.9,0.7,0.5,0.99
+= calls -
+= groups D:ACB
+case 203
+cards DEA support - tagged E owned AC usable false
+scores D:0.9,0.7,0.5,0.5 E:0.7,1.0,0.9,0.49 A:0.0,1.0,0.3,0.5
+= calls DA DC EA EC AA AC
+= groups A:D C:E
+case 204
+cards BECDA support C tagged CE owned BCA usable true
+scores B:0.99,0.9,0.99,0.3 E:0.9,0.99,0.49,0.5 C:0.3,0.99,1.0,0.49 D:0.5,0.7,0.3,0.5 A:0.7,0.5,0.0,0.0
+= calls BB BA BC DB DA DC AB AA AC
+= groups C:EC A:BA B:D
+case 205
+cards CDB support D tagged C owned CB usable true
+scores C:0.49,1.0,0.3,0.49 D:0.49,0.9,1.0,0.99 B:0.99,0.99,0.5,0.0
+= calls DC DB DD BC BB BD
+= groups D:C C:D B:B
+case 206
+cards DCBA support A tagged B owned BD usable false
+scores D:0.49,1.0,0.99,0.7 C:0.5,0.0,1.0,0.7 B:0.0,0.49,0.0,0.9 A:0.49,0.99,0.7,1.0
+= calls DB DD CB CD AB AD
+= groups A:B B:D D:CA
+case 207
+cards BCAE support B tagged - owned ABC usable true
+scores B:0.7,0.7,0.0,0.99 C:0.7,0.99,0.0,0.5 A:0.7,0.7,1.0,0.5 E:0.5,0.3,0.9,0.5
+= calls BA BC BB CA CC CB AA AC AB EA EC EB
+= groups B:C A:B C:AE
+case 208
+cards BCE support D tagged - owned CBA usable true
+scores B:0.3,0.49,0.9,0.9 C:0.7,0.99,1.0,0.7 E:0.9,1.0,0.49,0.3
+= calls BC BB BA BD CC CB CA CD EC EB EA ED
+= groups D: C:BC B:E
+case 209
+cards BCDAE support C tagged D owned CD usable true
+scores B:0.99,0.9,0.99,0.5 C:0.3,0.49,0.49,0.3 D:0.99,0.3,0.3,1.0 A:0.99,0.49,0.49,0.9 E:0.3,0.5,0.9,0.3
+= calls BD BC CD CC AD AC ED EC
+= groups C:DBE D:A
+case 210
+cards DBECA support - tagged CD owned BC usable true
+scores D:0.3,0.3,0.99,0.5 B:0.9,0.99,0.9,0.3 E:0.3,0.7,1.0,0.5 C:0.5,0.99,0.9,0.7 A:0.49,0.49,0.99,0.5
+= calls DB DC BB BC EB EC CB CC AB AC
+= groups C:DEA B:BC
+case 211
+cards BECDA support B tagged B owned - usable true
+scores B:0.99,0.0,0.9,0.49 E:0.49,0.0,1.0,0.7 C:0.99,1.0,0.7,1.0 D:0.5,0.49,0.3,0.9 A:0.99,0.9,0.7,0.3
+= calls EB CB DB AB
+= groups B:BCA
+case 212
+cards BDC support B tagged A owned - usable true
+scores B:0.49,1.0,0.3,0.7 D:0.7,0.99,0.49,0.7 C:0.0,0.7,0.49,0.9
+= calls BB DB CB
+= groups B:BDC
+case 213
+cards EBAC support B tagged ACE owned CAB usable false
+scores E:1.0,0.7,0.99,0.5 B:0.49,0.9,0.49,0.49 A:0.5,1.0,0.99,0.5 C:1.0,0.9,0.49,0.3
+= calls BC BA
+= groups B:EAC
+case 214
+cards CEAD support B tagged D owned AB usable false
+scores C:0.3,0.9,0.99,0.7 E:0.9,0.49,1.0,0.7 A:0.3,0.99,0.49,0.49 D:0.7,0.5,0.99,0.49
+= calls CA EA AA
+= groups B:D A:E
+case 215
+cards DCBAE support B tagged - owned - usable true
+scores D:0.3,0.3,1.0,0.99 C:0.7,0.0,0.9,0.49 B:0.3,0.99,0.0,0.9 A:0.49,0.0,0.99,0.7 E:0.99,0.49,0.0,0.49
+= calls DB CB BB AB EB
+= groups B:B
+case 216
+cards DCB support A tagged - owned CDA usable true
+scores D:0.9,0.5,0.9,0.7 C:0.49,0.5,0.3,0.3 B:0.9,0.0,0.99,0.9
+= calls DC DD DA CC CD CA BC BD BA
+= groups A: C:DB
+case 217
+cards DEC support A tagged BD owned - usable true
+scores D:0.0,0.3,0.0,0.3 E:0.5,0.9,1.0,0.3 C:0.99,0.7,0.5,0.0
+= calls EA CA
+= groups A:DEC
+case 218
+cards DBAE support D tagged - owned - usable false
+scores D:0.49,0.49,0.99,0.3 B:0.7,0.0,0.0,0.49 A:0.99,0.5,0.0,0.49 E:0.99,0.99,0.7,0.7
+= calls -
+= groups D:
+case 219
+cards EBACD support D tagged CDE owned D usable false
+scores E:0.49,0.3,0.3,0.7 B:0.9,0.0,0.49,0.9 A:0.49,0.0,0.7,0.9 C:1.0,0.49,1.0,0.0 D:1.0,0.0,0.5,0.9
+= calls -
+= groups D:ECD
+case 220
+cards DCEB support C tagged D owned D usable false
+scores D:0.99,0.0,0.0,1.0 C:0.7,0.99,0.9,1.0 E:0.5,0.7,0.5,1.0 B:0.99,0.3,0.0,0.5
+= calls CD ED BD
+= groups C:D D:CEB
+case 221
+cards ADBE support C tagged - owned DAB usable true
+scores A:0.49,1.0,0.9,0.7 D:0.0,1.0,0.9,0.9 B:0.7,0.99,0.9,0.99 E:0.99,1.0,0.9,1.0
+= calls AD AA AB AC DD DA DB DC BD BA BB BC ED EA EB EC
+= groups C: B:AD D:BE
+case 222
+cards DABE support - tagged C owned - usable false
+scores D:0.49,0.5,1.0,0.3 A:1.0,0.49,0.5,0.7 B:0.9,0.49,0.0,0.3 E:0.9,0.9,0.49,0.99
+= calls -
+= groups -
+case 223
+cards DCAB support - tagged BD owned - usable true
+scores D:0.49,0.5,0.49,0.0 C:0.7,0.9,0.0,1.0 A:0.7,0.99,0.99,0.9 B:0.0,1.0,0.0,0.7
+= calls -
+= groups -
+case 224
+cards BDAE support D tagged E owned - usable true
+scores B:0.99,0.99,0.49,1.0 D:0.0,0.49,0.49,0.3 A:1.0,0.99,0.5,0.0 E:0.5,0.0,0.5,0.9
+= calls BD DD AD
+= groups D:EB
+case 225
+cards EADBC support A tagged - owned BDA usable false
+scores E:1.0,0.49,0.49,0.99 A:0.7,0.9,0.0,0.99 D:0.7,0.7,0.5,0.49 B:0.0,0.0,0.0,0.3 C:0.3,0.5,0.7,0.49
+= calls EB ED AB AD DB DD BB BD CB CD
+= groups A: D:EA B:DC
+case 226
+cards BCAE support - tagged - owned - usable true
+scores B:0.7,0.49,0.9,0.5 C:0.9,0.5,0.99,0.3 A:1.0,1.0,0.49,0.7 E:0.99,0.49,0.7,0.49
+= calls -
+= groups -
+case 227
+cards BCD support C tagged B owned C usable false
+scores B:0.7,0.3,1.0,0.5 C:0.5,0.3,0.0,0.7 D:0.99,0.7,0.99,1.0
+= calls -
+= groups C:B
+case 228
+cards ADB support - tagged E owned CB usable true
+scores A:0.3,0.3,0.5,0.0 D:1.0,0.0,0.5,0.3 B:0.9,1.0,0.49,0.5
+= calls AC AB DC DB BC BB
+= groups C:AD B:B
+case 229
+cards BAE support D tagged - owned A usable false
+scores B:0.3,0.3,0.49,0.5 A:1.0,0.5,0.49,0.99 E:0.99,0.49,0.9,0.3
+= calls BA AA EA
+= groups D: A:AE
+case 230
+cards BDA support A tagged AD owned AC usable false
+scores B:1.0,0.5,0.5,0.0 D:0.49,0.9,0.49,0.9 A:0.0,0.99,0.49,0.49
+= calls BC
+= groups A:DA C:B
+case 231
+cards DBA support D tagged B owned - usable true
+scores D:0.5,0.7,0.9,0.0 B:0.7,0.49,0.49,1.0 A:0.5,0.3,0.7,1.0
+= calls DD AD
+= groups D:BA
+case 232
+cards DEC support B tagged D owned - usable true
+scores D:0.49,0.0,0.3,1.0 E:0.3,1.0,0.9,0.3 C:0.49,1.0,0.5,0.3
+= calls EB CB
+= groups B:DEC
+case 233
+cards ACDB support B tagged - owned AB usable false
+scores A:0.9,0.49,0.0,0.0 C:0.3,1.0,0.5,0.0 D:0.3,0.9,0.7,0.49 B:0.7,0.7,0.5,0.99
+= calls AA CA DA BA
+= groups B: A:AB
+case 234
+cards BED support B tagged AD owned DCB usable true
+scores B:0.7,0.3,0.49,0.3 E:0.0,0.49,0.9,0.9 D:0.5,0.9,1.0,0.9
+= calls BD BC BB ED EC EB
+= groups B:D D:E
+case 235
+cards CEADB support C tagged - owned B usable true
+scores C:0.7,1.0,0.49,0.99 E:0.7,0.3,1.0,1.0 A:0.3,0.99,0.9,0.49 D:0.7,1.0,0.0,0.0 B:0.3,0.99,1.0,0.0
+= calls CB CC EB EC AB AC DB DC BB BC
+= groups C:EB B:CAD
+case 236
+cards CDBAE support - tagged - owned DC usable true
+scores C:0.99,0.99,1.0,0.9 D:0.99,0.9,1.0,0.3 B:0.5,0.7,0.5,0.7 A:0.49,0.9,0.9,0.3 E:0.49,0.7,0.7,0.3
+= calls CD CC DD DC BD BC AD AC ED EC
+= groups C:CDAE D:B
+case 237
+cards ADCE support D tagged BC owned - usable false
+scores A:0.9,0.3,0.9,0.9 D:0.49,0.9,0.3,0.3 C:0.9,0.49,0.3,0.9 E:0.7,0.3,0.9,0.3
+= calls -
+= groups D:C
+case 238
+cards ACB support D tagged B owned DC usable false
+scores A:0.7,0.0,0.49,0.49 C:0.5,0.7,1.0,1.0 B:1.0,0.9,0.99,0.5
+= calls AC CC
+= groups D:B C:C
+case 239
+cards EDACB support - tagged - owned CBA usable false
+scores E:0.7,0.9,0.3,0.9 D:0.0,0.49,0.5,0.9 A:0.5,0.0,0.5,0.99 C:0.0,1.0,0.99,0.9 B:0.99,0.0,0.0,0.7
+= calls EC EB EA DC DB DA AC AB AA CC CB CA BC BB BA
+= groups B:EC C:DA A:B
+case 240
+cards AED support A tagged B owned D usable false
+scores A:0.9,0.49,0.7,0.9 E:0.5,0.9,0.5,0.99 D:0.5,0.5,0.49,0.0
+= calls AD ED DD
+= groups A: D:AE
+case 241
+cards DCAE support D tagged D owned AD usable true
+scores D:0.49,0.9,0.99,0.3 C:0.49,0.3,0.49,0.7 A:0.0,0.49,0.0,0.0 E:0.3,0.49,0.99,0.7
+= calls CA CD AA AD EA ED
+= groups D:DCE
+case 242
+cards ABCD support - tagged C owned AD usable true
+scores A:0.0,0.0,0.7,0.49 B:0.49,0.3,0.0,0.7 C:0.0,0.5,1.0,0.9 D:0.3,1.0,0.9,0.5
+= calls AA AD BA BD CA CD DA DD
+= groups D:BCD
+case 243
+cards ADB support - tagged ACD owned AD usable true
+scores A:0.49,0.7,0.9,0.3 D:0.49,0.0,0.0,0.99 B:0.9,0.49,0.3,0.49
+= calls AA AD DA DD BA BD
+= groups D:D A:B
+case 244
+cards BECDA support A tagged DE owned BCA usable false
+scores B:0.49,1.0,0.49,0.0 E:0.9,0.7,0.5,0.3 C:0.9,0.9,0.99,0.0 D:0.99,0.49,0.3,0.5 A:1.0,0.49,0.0,0.49
+= calls BB BC CB CC AB AC
+= groups A:ED B:B C:C
+case 245
+cards CBA support - tagged AC owned DCB usable true
+scores C:0.9,0.49,0.3,0.9 B:0.49,0.49,0.7,0.49 A:0.9,0.49,0.99,0.3
+= calls CD CC CB BD BC BB AD AC AB
+= groups D:C C:BA
+case 246
+cards CAEB support C tagged E owned A usable true
+scores C:0.5,1.0,1.0,0.5 A:0.5,0.49,0.3,1.0 E:0.99,0.7,1.0,0.5 B:0.49,0.0,0.7,0.5
+= calls CA CC AA AC BA BC
+= groups C:ECB A:A
+case 247
+cards CEBDA support - tagged AB owned CBA usable true
+scores C:0.7,0.7,0.7,0.49 E:0.0,0.5,0.5,1.0 B:0.3,0.3,0.3,0.7 D:0.49,0.3,0.3,0.49 A:0.99,0.9,0.49,0.99
+= calls CC CB CA EC EB EA BC BB BA DC DB DA AC AB AA
+= groups C:CE A:A
+case 248
+cards CDE support C tagged C owned BCA usable false
+scores C:0.9,0.5,0.7,0.99 D:1.0,0.9,0.5,0.5 E:0.5,0.5,0.0,0.9
+= calls DB DA EB EA
+= groups C:C A:D B:E
+case 249
+cards EADBC support D tagged - owned - usable false
+scores E:0.0,0.9,0.49,1.0 A:0.5,0.7,0.99,0.3 D:0.7,0.5,0.3,0.0 B:0.7,0.49,0.0,0.0 C:0.5,0.5,0.9,0.7
+= calls -
+= groups D:
+case 250
+cards AEDBC support - tagged CDE owned B usable false
+scores A:1.0,1.0,0.9,0.3 E:0.49,0.5,0.99,1.0 D:1.0,0.0,0.5,0.49 B:1.0,0.0,0.3,0.7 C:0.3,0.7,0.49,0.49
+= calls AB EB DB BB CB
+= groups B:AEC
+case 251
+cards DAE support - tagged DE owned C usable true
+scores D:1.0,1.0,0.49,0.49 A:0.49,0.9,0.5,0.0 E:0.49,0.5,0.5,0.5
+= calls DC AC EC
+= groups C:AE
+case 252
+cards CBE support C tagged AC owned C usable true
+scores C:0.0,0.5,0.0,0.5 B:0.3,0.0,0.0,0.3 E:0.3,0.9,0.7,0.99
+= calls BC EC
+= groups C:CE
+case 253
+cards BCAE support - tagged A owned CBA usable true
+scores B:0.3,0.5,0.9,0.99 C:0.7,0.0,1.0,0.3 A:0.7,0.7,0.7,0.99 E:0.9,0.3,0.9,0.5
+= calls BC BB BA CC CB CA AC AB AA EC EB EA
+= groups C:BCAE
+case 254
+cards DBECA support C tagged - owned C usable true
+scores D:1.0,0.49,0.99,0.5 B:0.7,0.9,0.5,0.0 E:0.9,0.7,0.3,0.99 C:0.99,1.0,0.5,0.3 A:0.9,0.5,0.49,0.99
+= calls DC BC EC CC AC
+= groups C:DBC
+case 255
+cards DEC support D tagged A owned - usable false
+scores D:0.5,0.0,1.0,0.3 E:0.99,0.49,0.9,0.7 C:0.3,0.5,0.99,0.9
+= calls -
+= groups D:
+case 256
+cards AEC support C tagged D owned B usable true
+scores A:0.49,0.99,0.99,0.9 E:0.9,1.0,0.5,0.3 C:0.9,0.0,0.9,0.49
+= calls AB AC EB EC CB CC
+= groups C:C B:AE
+case 257
+cards DACBE support A tagged - owned B usable false
+scores D:0.49,0.49,0.0,0.49 A:1.0,0.9,0.9,0.49 C:1.0,0.49,0.3,0.7 B:0.9,0.99,0.3,0.7 E:0.7,0.99,0.9,0.7
+= calls DB AB CB BB EB
+= groups A: B:ABE
+case 258
+cards BECDA support B tagged AC owned - usable false
+scores B:0.99,0.49,0.9,0.7 E:0.99,0.99,0.7,0.49 C:0.9,0.0,0.99,0.3 D:0.99,0.0,1.0,1.0 A:0.9,0.0,1.0,0.5
+= calls -
+= groups B:CA
+case 259
+cards DCEB support - tagged C owned BD usable true
+scores D:0.0,0.3,0.49,0.9 C:0.99,0.7,1.0,0.49 E:0.3,0.99,1.0,0.7 B:0.7,0.3,0.99,0.0
+= calls DB DD CB CD EB ED BB BD
+= groups D:D B:CE
+case 260
+cards BDA support C tagged - owned BAC usable true
+scores B:0.9,0.9,0.49,0.3 D:0.7,0.3,0.49,0.0 A:0.7,0.3,1.0,0.5
+= calls BB BA BC DB DA DC AB AA AC
+= groups C:A B:B A:D
+case 261
+cards DBE support - tagged B owned ACD usable false
+scores D:0.5,0.9,0.3,0.7 B:0.5,0.7,0.99,0.7 E:0.9,0.49,0.99,0.99
+= calls DA DC DD BA BC BD EA EC ED
+= groups D:D C:BE
+case 262
+cards BAE support - tagged B owned BDC usable true
+scores B:1.0,0.5,0.0,0.0 A:0.7,1.0,0.7,0.5 E:0.9,1.0,0.99,1.0
+= calls BB BD BC AB AD AC EB ED EC
+= groups B:BAE
+case 263
+cards DCBA support D tagged DE owned D usable false
+scores D:0.99,0.9,0.3,0.7 C:0.5,1.0,0.9,0.0 B:0.49,0.7,0.5,0.49 A:0.0,0.99,0.5,0.9
+= calls -
+= groups D:D
+case 264
+cards CBADE support B tagged BC owned BAD usable true
+scores C:0.7,0.99,0.5,0.49 B:0.99,0.7,0.49,0.9 A:0.0,0.99,0.7,0.3 D:0.0,0.7,1.0,0.5 E:0.5,1.0,0.49,0.0
+= calls AA AD AB DA DD DB EA ED EB
+= groups B:CBADE
+case 265
+cards CBEDA support C tagged AB owned - usable false
+scores C:0.0,0.7,0.99,1.0 B:1.0,0.49,1.0,0.3 E:0.99,0.99,0.7,0.7 D:0.0,0.9,0.9,0.5 A:0.99,0.99,0.9,0.0
+= calls -
+= groups C:BA
+case 266
+cards DACBE support - tagged AE owned - usable true
+scores D:1.0,1.0,0.3,0.49 A:0.99,0.99,0.99,0.99 C:0.5,0.49,0.49,0.9 B:0.99,0.9,0.3,0.49 E:1.0,0.7,0.7,0.7
+= calls -
+= groups -
+case 267
+cards BCEA support A tagged CE owned BCD usable false
+scores B:0.9,0.0,0.0,0.0 C:0.9,0.9,0.99,0.0 E:0.9,0.5,0.0,0.5 A:0.3,0.99,0.99,0.3
+= calls BB BC BD AB AC AD
+= groups A:CE B:A
+case 268
+cards DEABC support - tagged BE owned CB usable true
+scores D:0.99,0.5,0.0,1.0 E:0.0,0.99,0.7,0.9 A:0.49,1.0,0.5,0.7 B:0.49,0.0,0.0,0.0 C:0.49,0.0,1.0,0.9
+= calls DC DB EC EB AC AB BC BB CC CB
+= groups B:DEA C:C
+case 269
+cards BAE support B tagged ACD owned - usable true
+scores B:0.99,0.99,0.99,0.0 A:0.49,0.9,1.0,0.9 E:0.9,0.99,0.9,0.9
+= calls BB EB
+= groups B:ABE
+case 270
+cards ABE support C tagged BC owned DB usable false
+scores A:0.99,0.99,1.0,0.7 B:0.99,0.9,0.5,0.7 E:0.99,0.9,0.3,1.0
+= calls AD AB ED EB
+= groups C:B B:A D:E
+case 271
+cards CAEBD support - tagged DE owned DB usable false
+scores C:1.0,0.7,0.3,0.0 A:0.3,0.5,0.3,1.0 E:0.7,1.0,0.3,0.7 B:0.99,1.0,0.5,0.7 D:0.0,0.7,0.49,0.0
+= calls CD CB AD AB ED EB BD BB DD DB
+= groups B:CEBD D:A
+case 272
+cards ABDCE support B tagged BE owned CAB usable true
+scores A:1.0,1.0,0.9,0.99 B:0.49,0.3,0.0,0.7 D:0.5,0.99,0.3,0.49 C:0.7,0.5,0.9,0.0 E:0.49,0.3,0.99,0.49
+= calls AC AA AB DC DA DB CC CA CB
+= groups B:BED A:A C:C
+case 273
+cards CDA support C tagged A owned BDA usable true
+scores C:0.99,0.3,0.7,0.3 D:0.0,0.3,0.7,0.49 A:0.49,0.3,0.9,0.99
+= calls CB CD CA CC DB DD DA DC
+= groups C:AD A:C
+case 274
+cards EBDAC support - tagged BCDE owned - usable false
+scores E:0.49,1.0,0.7,0.9 B:0.7,0.99,0.7,0.3 D:0.9,0.99,0.0,0.99 A:0.99,1.0,0.49,0.5 C:0.5,0.7,0.99,0.3
+= calls -
+= groups -
+case 275
+cards CDAEB support A tagged BD owned ABD usable false
+scores C:0.7,0.7,0.7,0.99 D:0.9,0.5,0.9,0.5 A:0.9,0.99,0.7,0.49 E:0.0,1.0,0.49,0.49 B:0.9,0.99,0.7,0.9
+= calls CB CD AB AD EB ED
+= groups A:DB D:C B:AE
+case 276
+cards CEA support A tagged - owned BCA usable true
+scores C:0.0,0.0,0.5,0.5 E:0.3,0.99,1.0,1.0 A:0.49,0.0,1.0,1.0
+= calls CB CC CA EB EC EA AB AC AA
+= groups A: C:CEA
+case 277
+cards AEBCD support - tagged CE owned - usable true
+scores A:0.9,0.3,0.5,0.9 E:0.5,0.99,0.7,0.5 B:0.99,0.5,0.49,0.5 C:0.9,0.3,0.5,0.9 D:0.0,0.7,0.0,0.0
+= calls -
+= groups -
+case 278
+cards DBA support C tagged - owned - usable true
+scores D:0.3,0.49,0.49,0.49 B:0.9,0.49,0.7,0.7 A:0.3,0.5,0.5,1.0
+= calls DC BC AC
+= groups C:BA
+case 279
+cards BAE support B tagged C owned DBA usable true
+scores B:0.3,0.7,0.99,0.7 A:0.0,0.0,0.49,0.9 E:0.9,0.49,0.9,0.7
+= calls BD BA BB AD AA AB ED EA EB
+= groups B: D:BA A:E
+case 280
+cards DBAEC support B tagged BCD owned - usable false
+scores D:1.0,0.99,1.0,0.99 B:1.0,0.9,0.49,0.7 A:0.7,0.5,0.0,1.0 E:1.0,0.99,0.99,0.7 C:0.5,0.5,0.0,0.49
+= calls -
+= groups B:DBC
+case 281
+cards ECA support - tagged - owned C usable false
+scores E:0.7,0.7,0.7,1.0 C:0.0,1.0,0.49,1.0 A:0.0,1.0,1.0,0.5
+= calls EC CC AC
+= groups C:EA
+case 282
+cards DABE support D tagged AC owned AD usable true
+scores D:0.7,0.49,0.49,0.5 A:1.0,0.3,0.7,0.0 B:0.99,0.99,0.5,1.0 E:0.0,1.0,1.0,0.7
+= calls DA DD BA BD EA ED
+= groups D:ABE A:D
+case 283
+cards CABDE support - tagged - owned - usable true
+scores C:0.9,0.7,1.0,0.7 A:0.3,0.3,1.0,0.0 B:0.99,0.5,0.49,0.5 D:0.7,0.3,0.49,0.3 E:0.5,0.0,0.9,0.5
+= calls -
+= groups -
+case 284
+cards DEBC support - tagged AD owned DA usable true
+scores D:0.0,0.99,0.99,0.5 E:0.7,0.5,0.5,0.3 B:1.0,0.3,0.9,0.7 C:0.99,0.49,0.49,0.49
+= calls DD DA ED EA BD BA CD CA
+= groups D:D A:EBC
+case 285
+cards BEADC support C tagged - owned - usable true
+scores B:0.5,0.9,0.7,0.99 E:0.3,0.99,0.49,0.49 A:0.3,0.5,0.5,0.5 D:0.49,0.9,0.5,0.99 C:0.99,0.49,0.9,0.3
+= calls BC EC AC DC CC
+= groups C:BADC
+case 286
+cards DBC support - tagged CDE owned B usable false
+scores D:0.7,0.3,0.3,1.0 B:0.3,0.0,0.0,0.99 C:0.3,0.49,0.49,0.5
+= calls DB BB CB
+= groups -
+case 287
+cards AED support C tagged ABC owned ADC usable false
+scores A:0.7,0.0,1.0,0.5 E:0.49,0.5,0.49,0.49 D:0.9,0.9,0.5,0.0
+= calls EA ED DA DD
+= groups C:A A:D
+case 288
+cards BECA support - tagged D owned DB usable false
+scores B:0.9,0.7,1.0,0.0 E:0.7,0.0,0.49,0.3 C:0.0,1.0,0.99,1.0 A:0.5,1.0,0.5,0.7
+= calls BD BB ED EB CD CB AD AB
+= groups B:BA D:C
+case 289
+cards CBE support - tagged AE owned ABC usable false
+scores C:0.99,0.49,0.0,0.3 B:0.9,0.49,0.49,0.3 E:0.5,0.49,0.3,1.0
+= calls CA CB CC BA BB BC EA EB EC
+= groups A:CBE
+case 290
+cards CABD support C tagged - owned ACB usable false
+scores C:1.0,0.99,0.5,0.9 A:0.5,0.7,0.49,0.49 B:0.7,0.0,0.0,0.99 D:0.5,0.7,0.9,0.99
+= calls CA CB AA AB BA BB DA DB
+= groups C: A:CB B:AD
+case 291
+cards CDBAE support A tagged - owned A usable false
+scores C:1.0,0.9,0.7,0.9 D:0.3,0.5,0.7,1.0 B:0.99,0.0,0.7,0.49 A:0.5,0.5,1.0,0.5 E:0.49,1.0,1.0,0.0
+= calls -
+= groups A:
+case 292
+cards ABCED support - tagged B owned DB usable true
+scores A:0.9,0.5,0.9,0.3 B:1.0,1.0,0.49,0.49 C:0.7,0.99,0.0,0.49 E:0.49,0.9,0.9,0.5 D:0.7,0.5,1.0,0.7
+= calls AD AB BD BB CD CB ED EB DD DB
+= groups B:ABCE D:D
+case 293
+cards BADCE support B tagged D owned - usable false
+scores B:0.7,0.5,0.0,0.9 A:0.7,0.0,0.99,0.5 D:0.7,0.49,0.49,0.0 C:0.99,0.5,0.3,0.3 E:0.99,0.99,0.3,0.3
+= calls -
+= groups B:D
+case 294
+cards EBCA support D tagged DE owned CDA usable true
+scores E:0.9,1.0,0.49,0.0 B:0.49,0.0,0.5,0.49 C:0.3,0.3,0.5,0.99 A:0.3,1.0,0.49,0.7
+= calls BC BA BD CC CA CD AC AA AD
+= groups D:ECA C:B
+case 295
+cards DAECB support D tagged C owned - usable false
+scores D:0.49,0.99,0.5,0.49 A:0.7,0.9,0.9,0.5 E:1.0,0.5,0.99,0.49 C:0.99,0.3,0.9,0.5 B:0.7,0.0,0.3,0.99
+= calls -
+= groups D:C
+case 296
+cards BCEAD support D tagged B owned B usable true
+scores B:0.99,0.0,1.0,0.5 C:0.7,0.7,0.0,0.7 E:0.3,0.49,0.99,0.49 A:0.5,0.5,1.0,0.9 D:0.99,0.3,0.0,0.0
+= calls CB CD EB ED AB AD DB DD
+= groups D:BA B:C
+case 297
+cards BEDCA support - tagged D owned ACD usable false
+scores B:0.9,1.0,0.7,0.9 E:0.0,0.9,0.49,0.9 D:0.3,0.9,0.7,0.5 C:0.5,0.49,1.0,0.0 A:0.5,0.3,0.49,0.9
+= calls BA BC BD EA EC ED DA DC DD CA CC CD AA AC AD
+= groups A:B D:EA C:DC
+case 298
+cards EDAB support - tagged BD owned - usable true
+scores E:0.99,0.49,0.9,0.9 D:0.49,0.99,0.7,0.49 A:0.0,0.0,0.7,0.0 B:0.7,0.49,0.5,0.5
+= calls -
+= groups -
+case 299
+cards DABCE support - tagged AE owned CA usable false
+scores D:0.0,0.99,0.9,1.0 A:0.9,0.0,1.0,1.0 B:0.3,0.9,1.0,0.7 C:0.7,0.9,0.7,0.3 E:1.0,1.0,0.7,0.3
+= calls DC DA AC AA BC BA CC CA EC EA
+= groups C:DABC A:E
+case 300
+cards BDCAE support C tagged - owned DAB usable false
+scores B:1.0,0.49,0.0,1.0 D:0.0,0.99,0.5,0.0 C:0.49,1.0,0.99,0.49 A:0.5,0.9,0.0,0.5 E:0.9,1.0,0.7,0.99
+= calls BD BA BB DD DA DB CD CA CB AD AA AB ED EA EB
+= groups C: D:B B:DCAE
+case 301
+cards BDAEC support B tagged BDE owned DCB usable false
+scores B:0.5,0.9,0.99,0.49 D:1.0,0.5,0.0,0.99 A:0.3,0.99,0.99,0.49 E:0.3,0.3,1.0,0.0 C:0.99,0.7,0.5,0.5
+= calls AD AC CD CC
+= groups B:BDE C:A D:C
+case 302
+cards DABE support - tagged - owned AB usable true
+scores D:0.3,0.0,0.5,0.99 A:0.99,0.7,0.3,0.99 B:0.5,0.99,0.7,0.5 E:0.7,1.0,0.99,0.9
+= calls DA DB AA AB BA BB EA EB
+= groups A:A B:BE
+case 303
+cards DEB support C tagged AB owned BA usable false
+scores D:0.49,0.3,0.49,0.3 E:0.0,0.99,0.7,0.0 B:0.9,0.7,0.0,0.3
+= calls DB DA EB EA
+= groups C:B B:E
+case 304
+cards CADBE support B tagged DE owned - usable true
+scores C:1.0,0.49,0.49,0.3 A:0.5,0.7,0.49,1.0 D:0.0,0.3,0.3,0.49 B:0.7,0.5,0.0,0.5 E:0.0,0.5,0.99,0.49
+= calls CB AB BB
+= groups B:DEAB
+case 305
+cards BCDAE support A tagged AD owned C usable true
+scores B:0.0,0.7,0.5,0.0 C:0.7,0.9,1.0,0.9 D:0.0,1.0,0.99,0.9 A:0.49,0.49,0.49,0.7 E:0.3,1.0,0.99,1.0
+= calls BC BA CC CA EC EA
+= groups A:DA C:BCE
+case 306
+cards CEA support C tagged A owned - usable true
+scores C:0.3,0.3,0.0,0.7 E:0.99,0.99,0.99,0.9 A:0.3,0.0,0.9,0.0
+= calls CC EC
+= groups C:AE
+case 307
+cards CAEB support B tagged A owned BD usable false
+scores C:0.7,0.3,0.3,0.9 A:0.49,1.0,0.9,0.49 E:0.7,0.99,0.7,0.99 B:0.0,0.0,1.0,0.3
+= calls CD ED BD
+= groups B:A D:CE
+case 308
+cards ABECD support - tagged BC owned AC usable true
+scores A:0.9,0.9,0.9,0.49 B:0.9,0.3,0.3,0.49 E:0.49,0.99,0.0,0.7 C:0.99,0.99,1.0,0.9 D:0.99,0.7,0.49,0.9
+= calls AA AC BA BC EA EC CA CC DA DC
+= groups A:ABD C:C
+case 309
+cards EDBAC support C tagged E owned D usable false
+scores E:0.5,0.3,1.0,1.0 D:0.49,0.3,0.5,0.49 B:0.9,0.99,0.99,0.5 A:0.5,0.0,0.5,0.9 C:0.0,0.49,1.0,0.7
+= calls DD BD AD CD
+= groups C:E D:BAC
+case 310
+cards ADB support - tagged - owned BAD usable true
+scores A:0.9,1.0,0.3,0.7 D:0.99,0.5,0.7,0.7 B:0.5,0.0,0.49,0.9
+= calls AB AA AD DB DA DD BB BA BD
+= groups B:A A:D D:B
+case 311
+cards BACE support - tagged CD owned D usable true
+scores B:0.0,0.0,0.5,0.49 A:0.3,0.5,0.3,0.49 C:1.0,0.9,0.7,0.5 E:0.9,0.0,0.99,0.49
+= calls BD AD CD ED
+= groups D:C
+case 312
+cards DBE support - tagged - owned - usable true
+scores D:0.99,0.3,0.7,0.5 B:0.49,0.9,1.0,1.0 E:0.49,0.7,0.99,0.3
+= calls -
+= groups -
+case 313
+cards CAEDB support - tagged - owned CBD usable true
+scores C:0.5,0.5,0.3,0.5 A:0.49,0.0,0.0,0.5 E:0.7,0.9,0.5,0.7 D:0.0,0.3,1.0,0.9 B:0.3,0.3,0.0,0.5
+= calls CC CB CD AC AB AD EC EB ED DC DB DD BC BB BD
+= groups B:CE D:AB C:D
+case 314
+cards ADEBC support A tagged B owned - usable false
+scores A:0.0,0.99,0.7,1.0 D:0.49,0.0,0.49,0.5 E:1.0,1.0,0.3,0.5 B:0.49,0.7,0.3,0.49 C:0.5,0.9,0.99,0.99
+= calls -
+= groups A:B
+case 315
+cards EAB support - tagged ABD owned C usable false
+scores E:0.5,0.0,0.7,0.0 A:0.0,0.3,0.9,0.49 B:1.0,0.49,0.0,0.3
+= calls EC AC BC
+= groups C:EA
+case 316
+cards ADC support - tagged C owned C usable false
+scores A:0.99,0.3,0.99,0.7 D:1.0,0.99,0.49,0.99 C:0.49,1.0,0.0,0.99
+= calls AC DC CC
+= groups C:A
+case 317
+cards CBDAE support - tagged CE owned - usable false
+scores C:0.5,0.0,0.3,0.9 B:0.9,0.0,0.49,0.3 D:0.5,0.9,0.5,0.99 A:0.49,0.0,0.5,0.9 E:0.3,0.0,0.5,0.7
+= calls -
+= groups -
+case 318
+cards DAECB support D tagged AC owned C usable false
+scores D:0.49,0.49,0.99,0.99 A:0.0,0.99,0.3,0.9 E:0.9,0.99,0.7,0.9 C:0.99,0.0,0.7,0.99 B:0.0,0.3,0.3,0.3
+= calls DC EC BC
+= groups D:AC C:DE
+case 319
+cards CED support - tagged B owned ADC usable true
+scores C:0.99,0.0,0.5,0.5 E:1.0,0.49,0.7,0.3 D:0.49,1.0,1.0,0.7
+= calls CA CD CC EA ED EC DA DD DC
+= groups A:CE C:D
+case 320
+cards DAB support B tagged D owned B usable true
+scores D:0.0,0.0,0.9,0.49 A:0.0,0.49,1.0,0.99 B:0.99,0.49,0.7,0.99
+= calls AB BB
+= groups B:D
+case 321
+cards BAD support A tagged - owned C usable false
+scores B:0.49,0.99,0.49,0.5 A:0.99,0.5,0.0,0.9 D:0.99,0.9,0.0,0.3
+= calls BC AC DC
+= groups A:
+case 322
+cards BEAD support D tagged - owned DA usable true
+scores B:0.5,0.49,0.0,0.3 E:0.3,0.7,0.7,0.3 A:0.3,0.7,0.5,0.0 D:1.0,0.3,1.0,1.0
+= calls BA BD EA ED AA AD DA DD
+= groups D: A:BD
+case 323
+cards CEAD support - tagged E owned - usable false
+scores C:1.0,0.3,0.9,1.0 E:0.3,0.9,0.99,0.7 A:0.99,0.49,0.49,1.0 D:0.3,0.9,0.9,0.49
+= calls -
+= groups -
+case 324
+cards AEB support C tagged B owned BDA usable false
+scores A:0.0,0.3,0.9,0.0 E:0.5,0.7,0.9,0.3 B:0.49,0.99,0.9,0.7
+= calls AB AD AA EB ED EA
+= groups C:B B:E
+case 325
+cards AEDB support D tagged CDE owned - usable false
+scores A:0.0,0.0,0.3,0.9 E:0.9,0.3,0.0,0.99 D:0.9,0.99,0.5,0.49 B:0.9,0.9,0.5,0.99
+= calls -
+= groups D:ED
+case 326
+cards DECAB support D tagged - owned A usable false
+scores D:0.5,1.0,0.0,1.0 E:0.5,0.49,1.0,0.9 C:0.0,0.7,1.0,0.3 A:0.99,0.49,0.7,0.3 B:1.0,0.7,0.49,0.0
+= calls DA EA CA AA BA
+= groups D: A:DEAB
+case 327
+cards CEDBA support C tagged - owned BAD usable true
+scores C:0.5,0.99,0.7,1.0 E:0.0,0.5,0.5,0.99 D:0.0,0.3,0.0,0.49 B:1.0,0.0,0.9,0.49 A:0.0,0.5,0.7,0.7
+= calls CB CA CD CC EB EA ED EC DB DA DD DC BB BA BD BC AB AA AD AC
+= groups C: D:CEA A:B
+case 328
+cards CAB support A tagged AD owned B usable false
+scores C:0.3,0.49,0.9,1.0 A:0.9,0.0,0.9,0.5 B:0.49,0.9,0.49,0.7
+= calls CB BB
+= groups A:A B:B
+case 329
+cards EDBA support B tagged D owned BC usable false
+scores E:0.7,0.99,0.99,0.0 D:0.49,1.0,0.99,0.9 B:0.7,1.0,0.9,0.5 A:0.7,0.7,0.49,0.9
+= calls EC BC AC
+= groups B:D C:EB
+case 330
+cards CAED support B tagged C owned DB usable true
+scores C:0.5,0.7,0.0,0.9 A:0.7,0.49,0.7,0.3 E:0.9,1.0,0.49,0.0 D:0.49,0.99,1.0,1.0
+= calls AD AB ED EB DD DB
+= groups B:CE D:D
+case 331
+cards CDE support C tagged AC owned - usable true
+scores C:0.3,0.3,0.99,0.99 D:0.7,0.3,0.0,0.3 E:0.5,0.99,0.7,0.9
+= calls DC EC
+= groups C:CE
+case 332
+cards DABCE support B tagged BD owned C usable true
+scores D:0.9,0.99,1.0,0.3 A:0.49,0.7,0.7,0.5 B:1.0,0.49,0.3,0.49 C:0.9,1.0,0.0,0.99 E:0.49,0.9,0.3,0.49
+= calls AC AB CC CB EC EB
+= groups B:DBCE C:A
+case 333
+cards EBDC support A tagged B owned - usable false
+scores E:0.9,0.49,0.0,0.3 B:0.3,0.7,0.99,0.99 D:1.0,0.7,1.0,0.3 C:0.0,0.7,0.9,1.0
+= calls -
+= groups A:B
+case 334
+cards ADEB support - tagged C owned BCD usable true
+scores A:0.0,0.49,0.7,0.99 D:0.99,1.0,0.0,0.99 E:0.5,1.0,0.7,0.7 B:0.0,0.7,0.3,0.0
+= calls AB AC AD DB DC DD EB EC ED BB BC BD
+= groups D:A B:DEB
+case 335
+cards BECD support D tagged E owned A usable true
+scores B:0.7,0.9,0.0,0.7 E:0.3,0.0,1.0,0.49 C:0.5,1.0,1.0,0.0 D:0.0,0.99,0.5,1.0
+= calls BA BD CA CD DA DD
+= groups D:ED A:BC
+case 336
+cards EACB support C tagged ACD owned C usable true
+scores E:0.49,0.7,0.0,0.3 A:0.0,0.49,0.9,0.5 C:0.7,0.7,0.49,0.3 B:0.3,0.99,0.99,0.0
+= calls EC BC
+= groups C:ACB
+case 337
+cards DBACE support B tagged D owned AD usable false
+scores D:0.9,0.0,0.99,0.3 B:0.99,0.9,0.49,0.99 A:1.0,0.99,0.49,0.9 C:0.49,0.9,0.5,0.9 E:0.3,0.3,0.5,0.3
+= calls BA BD AA AD CA CD EA ED
+= groups B:D A:BA D:C
+case 338
+cards CABD support A tagged E owned - usable false
+scores C:1.0,0.3,0.49,0.3 A:0.3,0.9,1.0,0.0 B:0.0,0.7,0.3,0.3 D:0.49,0.0,0.9,0.9
+= calls -
+= groups A:
+case 339
+cards DAC support C tagged DE owned - usable false
+scores D:0.3,0.99,0.0,0.7 A:0.99,0.9,0.5,0.5 C:0.7,0.3,0.0,0.0
+= calls -
+= groups C:D
+case 340
+cards CED support A tagged D owned ADC usable false
+scores C:0.0,0.5,0.49,0.0 E:1.0,0.99,0.5,0.99 D:0.5,0.0,0.0,0.0
+= calls CD CC ED EC
+= groups A:D D:E
+case 341
+cards DCBEA support - tagged BD owned - usable true
+scores D:1.0,0.49,1.0,0.3 C:1.0,0.3,0.5,0.9 B:0.0,0.9,0.3,0.99 E:0.0,0.49,0.99,0.49 A:0.0,0.0,0.9,0.5
+= calls -
+= groups -
+case 342
+cards DEACB support - tagged C owned AB usable true
+scores D:1.0,0.49,0.0,0.9 E:1.0,0.5,0.9,0.0 A:0.7,0.3,0.5,1.0 C:0.3,1.0,0.5,0.99 B:0.99,0.49,0.0,0.9
+= calls DA DB EA EB AA AB CA CB BA BB
+= groups A:DEAB B:C
+case 343
+cards AEBC support C tagged D owned CDB usable true
+scores A:0.9,0.5,0.0,0.0 E:0.9,0.5,1.0,1.0 B:0.5,0.9,0.3,0.5 C:0.5,0.99,0.3,0.5
+= calls AD AB AC ED EB EC BD BB BC CD CB CC
+= groups C: B:ABC D:E
+case 344
+cards EABD support - tagged AD owned CBD usable true
+scores E:0.49,0.5,0.7,0.99 A:0.0,0.0,0.7,0.0 B:0.5,0.0,0.7,0.49 D:0.99,0.3,0.9,0.3
+= calls EC EB ED AC AB AD BC BB BD DC DB DD
+= groups D:E C:ABD
+case 345
+cards BACDE support - tagged B owned C usable false
+scores B:0.0,0.3,1.0,0.99 A:0.5,0.49,0.3,0.3 C:0.9,0.0,0.3,0.9 D:0.7,0.7,0.7,0.7 E:0.99,1.0,0.7,0.3
+= calls BC AC CC DC EC
+= groups C:BDE
+case 346
+cards ACBD support - tagged AD owned - usable true
+scores A:0.49,1.0,0.5,0.5 C:1.0,0.99,0.9,0.0 B:0.0,0.7,0.3,0.49 D:1.0,0.3,0.99,0.5
+= calls -
+= groups -
+case 347
+cards ADBC support A tagged - owned - usable false
+scores A:0.3,0.3,0.49,0.9 D:0.7,0.9,0.3,1.0 B:0.9,1.0,0.49,0.3 C:1.0,0.0,0.9,0.9
+= calls -
+= groups A:
+case 348
+cards DCEA support C tagged AE owned BAC usable false
+scores D:0.9,0.9,1.0,0.0 C:0.5,0.99,0.3,0.7 E:0.5,0.99,0.0,0.99 A:0.3,0.0,0.5,0.0
+= calls DB DA CB CA
+= groups C:EA B:DC
+case 349
+cards BDEAC support D tagged - owned BCD usable false
+scores B:0.3,0.0,0.49,0.3 D:0.9,0.9,0.9,0.49 E:0.5,0.9,0.0,0.49 A:1.0,0.3,0.7,0.49 C:0.9,0.5,0.9,0.3
+= calls BB BC DB DC EB EC AB AC CB CC
+= groups D: B:DE C:AC
+case 350
+cards BADCE support A tagged B owned BC usable true
+scores B:0.99,0.9,0.9,0.0 A:1.0,0.3,0.5,0.99 D:0.49,0.99,0.49,0.3 C:0.9,0.3,1.0,0.3 E:0.3,0.9,0.49,0.99
+= calls AB AC AA DB DC DA CB CC CA EB EC EA
+= groups A:BA B:DE C:C
+case 351
+cards BDEA support - tagged E owned DC usable true
+scores B:0.5,0.7,0.9,0.7 D:0.99,0.3,0.0,0.99 E:0.49,0.49,0.9,0.7 A:0.3,0.3,0.0,0.0
+= calls BD BC DD DC ED EC AD AC
+= groups C:BE D:D
+case 352
+cards CBA support B tagged E owned - usable true
+scores C:1.0,0.49,0.5,0.0 B:0.99,0.0,0.9,0.5 A:0.49,0.3,0.0,0.7
+= calls CB BB AB
+= groups B:
+case 353
+cards ECB support B tagged - owned A usable true
+scores E:0.7,0.5,0.0,0.9 C:0.9,0.49,0.5,0.9 B:0.0,0.7,0.49,0.5
+= calls EA EB CA CB BA BB
+= groups B:B A:EC
+case 354
+cards DEBAC support - tagged - owned D usable true
+scores D:0.5,1.0,0.99,0.5 E:1.0,0.0,0.0,0.5 B:0.3,0.49,0.3,0.5 A:0.49,1.0,0.5,0.99 C:0.49,0.3,0.7,1.0
+= calls DD ED BD AD CD
+= groups D:DEBAC
+case 355
+cards DCE support D tagged - owned D usable false
+scores D:0.0,0.99,0.7,0.9 C:0.49,0.3,0.3,0.0 E:0.9,0.0,0.49,1.0
+= calls -
+= groups D:
+case 356
+cards CDAB support D tagged - owned DA usable true
+scores C:0.49,0.9,0.49,0.3 D:0.99,0.99,1.0,1.0 A:1.0,0.49,0.3,0.7 B:0.7,0.99,0.0,0.49
+= calls CA CD DA DD AA AD BA BD
+= groups D:D A:AB
+case 357
+cards EBA support D tagged - owned DC usable true
+scores E:0.0,0.49,0.7,1.0 B:0.7,0.9,0.0,0.9 A:0.7,0.0,0.99,0.0
+= calls EC ED BC BD AC AD
+= groups D:EB C:A
+case 358
+cards BDCE support C tagged CE owned DA usable false
+scores B:0.0,0.3,0.0,0.7 D:0.3,0.99,0.9,0.99 C:0.9,0.7,0.49,0.7 E:0.9,0.9,0.5,0.0
+= calls BD BA DD DA
+= groups C:CE D:BD
+case 359
+cards BACDE support - tagged - owned AB usable false
+scores B:0.3,0.99,1.0,0.49 A:0.99,0.49,0.0,1.0 C:0.99,0.9,0.3,1.0 D:0.0,0.5,0.99,0.3 E:0.9,0.99,1.0,1.0
+= calls BA BB AA AB CA CB DA DB EA EB
+= groups B:BDE A:AC
+case 360
+cards CEA support - tagged C owned B usable false
+scores C:0.7,0.7,0.9,0.49 E:0.3,0.0,0.9,0.99 A:0.0,0.0,0.99,1.0
+= calls CB EB AB
+= groups B:C
+case 361
+cards BCEDA support C tagged - owned ABC usable false
+scores B:0.7,0.7,0.3,0.3 C:1.0,1.0,0.5,0.0 E:0.7,0.49,0.99,0.5 D:0.0,0.99,0.0,0.49 A:0.9,0.5,0.0,0.3
+= calls BA BB CA CB EA EB DA DB AA AB
+= groups C: A:BCEA B:D
+case 362
+cards CDAEB support A tagged C owned BD usable true
+scores C:0.99,0.3,0.9,0.0 D:0.7,0.3,0.99,0.9 A:0.3,0.3,0.7,0.9 E:1.0,0.5,0.49,0.49 B:0.99,1.0,1.0,0.3
+= calls DB DD DA AB AD AA EB ED EA BB BD BA
+= groups A:CE D:DA B:B
+case 363
+cards CEDA support - tagged - owned DCB usable false
+scores C:0.7,0.99,0.0,0.0 E:0.3,0.49,0.99,0.49 D:0.49,0.9,0.9,0.99 A:0.49,0.3,0.99,0.99
+= calls CD CC CB ED EC EB DD DC DB AD AC AB
+= groups B:C C:E D:DA
+case 364
+cards CED support D tagged BD owned DAC usable false
+scores C:0.99,0.3,0.9,0.5 E:0.49,0.3,0.9,0.3 D:0.99,0.49,0.49,0.5
+= calls CA CC EA EC
+= groups D:D A:C C:E
+case 365
+cards BCEAD support B tagged - owned BD usable true
+scores B:0.3,0.49,0.7,0.0 C:0.3,0.0,0.7,0.3 E:0.99,0.7,0.99,1.0 A:0.99,0.7,0.99,0.49 D:0.5,0.49,1.0,0.5
+= calls BD BB CD CB ED EB AD AB DD DB
+= groups B:A D:ED
+case 366
+cards DBAEC support A tagged - owned BA usable true
+scores D:0.7,1.0,0.5,0.5 B:0.9,0.5,1.0,0.49 A:1.0,0.3,0.3,0.9 E:0.0,1.0,0.99,0.0 C:0.7,0.3,0.5,0.5
+= calls DB DA BB BA AB AA EB EA CB CA
+= groups A:BAC B:DE
+case 367
+cards BACD support C tagged AD owned - usable false
+scores B:1.0,0.9,0.0,0.99 A:0.7,0.9,0.7,0.5 C:1.0,1.0,1.0,1.0 D:0.9,0.7,0.99,0.99
+= calls -
+= groups C:AD
+case 368
+cards AEDBC support - tagged CD owned CBA usable false
+scores A:0.49,0.3,0.0,0.5 E:0.9,0.3,0.0,1.0 D:0.9,0.49,0.7,1.0 B:0.0,0.9,0.3,0.9 C:0.5,0.0,0.99,0.0
+= calls AC AB AA EC EB EA DC DB DA BC BB BA CC CB CA
+= groups A:ED B:B C:C
+case 369
+cards CAB support - tagged - owned CA usable true
+scores C:1.0,0.0,0.7,0.3 A:0.49,1.0,0.9,1.0 B:0.0,0.5,0.5,0.0
+= calls CC CA AC AA BC BA
+= groups A:C C:AB
+case 370
+cards EACBD support B tagged E owned - usable false
+scores E:0.5,0.5,0.9,0.99 A:0.49,0.9,0.49,0.99 C:0.7,0.3,0.0,0.5 B:0.99,0.49,0.5,0.9 D:0.5,0.0,0.5,0.5
+= calls -
+= groups B:E
+case 371
+cards ACB support - tagged - owned AB usable false
+scores A:0.0,0.99,0.99,0.9 C:0.49,0.0,0.99,0.9 B:0.7,0.99,1.0,0.49
+= calls AA AB CA CB BA BB
+= groups B:AB
+case 372
+cards CDAE support D tagged E owned - usable true
+scores C:0.3,0.0,0.0,0.0 D:0.9,0.0,0.0,0.9 A:0.49,0.5,0.3,0.5 E:0.0,0.7,0.5,0.9
+= calls CD DD AD
+= groups D:EDA
+case 373
+cards CDB support A tagged AB owned - usable true
+scores C:0.0,0.7,0.9,0.3 D:0.0,0.0,0.3,0.99 B:0.0,0.9,0.9,0.49
+= calls CA DA
+= groups A:B
+case 374
+cards ADECB support A tagged ACE owned BA usable true
+scores A:0.7,0.3,1.0,1.0 D:0.99,0.7,0.49,0.49 E:0.5,0.9,0.9,0.0 C:0.9,0.0,1.0,0.7 B:0.3,0.0,0.7,0.49
+= calls DB DA BB BA
+= groups A:AECD
+case 375
+cards ABCD support D tagged A owned ADB usable false
+scores A:0.9,0.5,0.3,0.7 B:0.99,0.9,0.49,0.0 C:0.3,0.9,0.49,1.0 D:0.7,1.0,0.7,0.3
+= calls BA BB CA CB DA DB
+= groups D:A A:B B:CD
+case 376
+cards AECD support - tagged - owned BDA usable false
+scores A:0.0,1.0,0.7,0.5 E:0.0,0.3,1.0,1.0 C:0.3,0.7,0.7,0.5 D:0.0,1.0,0.5,0.9
+= calls AB AD AA EB ED EA CB CD CA DB DD DA
+= groups B:ACD D:E
+case 377
+cards BACE support - tagged B owned - usable true
+scores B:0.3,0.9,0.9,0.99 A:0.5,0.0,0.3,0.0 C:0.3,1.0,0.9,0.7 E:0.99,0.3,0.49,0.3
+= calls -
+= groups -
+case 378
+cards AEB support A tagged - owned CB usable true
+scores A:0.49,0.49,0.5,0.0 E:0.49,0.5,0.5,1.0 B:0.0,0.5,0.9,0.0
+= calls AC AB AA EC EB EA BC BB BA
+= groups A: C:AEB
+case 379
+cards DAEC support A tagged D owned AB usable false
+scores D:0.3,0.49,0.9,1.0 A:0.3,0.49,0.3,0.3 E:0.0,0.49,0.0,0.5 C:0.5,1.0,0.0,0.99
+= calls AB EB CB
+= groups A:D B:C
+case 380
+cards CDBAE support - tagged B owned D usable true
+scores C:0.99,1.0,0.99,0.0 D:1.0,0.7,0.99,0.0 B:0.0,0.3,0.7,0.7 A:0.49,0.3,0.0,0.3 E:0.9,0.7,0.9,0.49
+= calls CD DD BD AD ED
+= groups D:B
+case 381
+cards BCEAD support - tagged AD owned AD usable true
+scores B:0.0,0.99,0.7,0.3 C:0.49,0.7,0.9,0.3 E:0.49,0.3,0.49,0.3 A:0.7,0.49,1.0,1.0 D:0.0,0.7,0.5,1.0
+= calls BA BD CA CD EA ED AA AD DA DD
+= groups D:AD
+case 382
+cards BAECD support C tagged - owned DC usable false
+scores B:0.3,0.5,0.49,0.49 A:1.0,0.9,0.5,1.0 E:0.0,0.49,0.49,0.5 C:0.9,0.3,0.49,0.99 D:0.5,1.0,0.0,0.3
+= calls BD AD ED CD DD
+= groups C: D:AEC
+case 383
+cards EBDAC support D tagged - owned CB usable true
+scores E:0.49,0.5,0.3,0.49 B:0.0,0.49,0.5,1.0 D:0.9,0.3,0.7,0.9 A:0.49,0.49,0.99,0.3 C:0.5,0.0,0.5,0.49
+= calls EC EB ED BC BB BD DC DB DD AC AB AD CC CB CD
+= groups D:BD B:E C:AC
+case 384
+cards BEC support C tagged C owned B usable true
+scores B:0.9,0.99,0.49,0.99 E:0.99,1.0,0.5,0.7 C:0.0,0.49,0.99,0.99
+= calls BB BC EB EC
+= groups C:C B:BE
+case 385
+cards AECD support B tagged D owned - usable true
+scores A:0.5,0.49,0.7,1.0 E:0.99,0.49,0.5,0.5 C:0.49,0.3,0.7,0.3 D:0.99,0.99,1.0,0.9
+= calls AB EB CB
+= groups B:D
+case 386
+cards EAC support A tagged D owned B usable false
+scores E:0.99,0.5,0.5,0.3 A:0.99,0.7,0.99,0.99 C:0.7,0.99,0.5,0.0
+= calls EB AB CB
+= groups A: B:EAC
+case 387
+cards ECB support B tagged E owned - usable false
+scores E:0.7,0.49,0.9,0.5 C:0.49,0.9,1.0,0.0 B:0.3,0.9,0.99,0.9
+= calls -
+= groups B:E
+case 388
+cards BDAC support B tagged D owned C usable true
+scores B:0.5,0.99,0.99,0.5 D:0.0,0.49,0.99,0.7 A:0.0,0.5,0.3,0.9 C:0.5,0.5,0.5,0.49
+= calls BC BB AC AB CC CB
+= groups B:DA C:BC
+case 389
+cards DECB support - tagged D owned - usable true
+scores D:0.3,0.5,0.9,0.0 E:1.0,1.0,0.49,0.49 C:0.3,0.7,1.0,1.0 B:0.49,1.0,0.9,0.99
+= calls -
+= groups -
+case 390
+cards DCEB support D tagged D owned DB usable false
+scores D:0.3,0.9,0.49,0.5 C:0.9,0.7,0.99,1.0 E:0.5,1.0,0.7,0.3 B:0.9,1.0,0.9,1.0
+= calls CB EB BB
+= groups D:D B:CEB
+case 391
+cards DAECB support D tagged ABDE owned D usable false
+scores D:0.99,0.0,0.0,1.0 A:0.0,0.0,0.0,0.99 E:0.7,0.49,0.7,0.0 C:0.0,0.0,0.7,0.9 B:1.0,0.5,0.5,0.3
+= calls -
+= groups D:DAEB
+case 392
+cards BED support D tagged C owned ABD usable false
+scores B:0.0,0.7,0.9,1.0 E:0.49,0.0,0.9,0.3 D:0.99,1.0,0.0,0.5
+= calls BA BB EA EB DA DB
+= groups D: B:BD
+case 393
+cards DEAC support - tagged AC owned AC usable false
+scores D:0.0,0.7,1.0,0.49 E:1.0,0.9,0.49,0.7 A:0.49,0.7,0.3,0.0 C:0.3,0.9,0.3,0.99
+= calls DA DC EA EC AA AC CA CC
+= groups C:D A:E
+case 394
+cards DACE support C tagged BD owned CA usable false
+scores D:1.0,0.0,0.5,0.7 A:0.7,0.9,0.0,0.99 C:1.0,0.3,0.5,0.3 E:0.49,0.49,0.7,0.49
+= calls AA CA EA
+= groups C:D A:AC
+case 395
+cards CBDAE support - tagged D owned A usable true
+scores C:0.5,0.0,0.49,0.3 B:1.0,0.7,0.3,0.0 D:0.3,0.3,0.0,1.0 A:1.0,0.0,0.99,0.7 E:0.0,0.5,1.0,1.0
+= calls CA BA DA AA EA
+= groups A:CBA
+case 396
+cards ADBC support C tagged A owned AB usable false
+scores A:0.5,0.7,1.0,1.0 D:1.0,0.49,0.99,0.5 B:1.0,0.3,0.99,0.7 C:1.0,0.49,0.5,0.5
+= calls DA DB BA BB CA CB
+= groups C:A A:DBC
+case 397
+cards DBECA support - tagged C owned DAC usable false
+scores D:0.7,0.9,0.7,0.3 B:0.99,0.3,0.0,0.0 E:0.0,0.7,1.0,0.3 C:0.99,0.0,1.0,0.7 A:0.3,0.0,0.99,1.0
+= calls DD DA DC BD BA BC ED EA EC CD CA CC AD AA AC
+= groups A:DB C:EC D:A
+case 398
+cards BCE support A tagged B owned DA usable true
+scores B:0.99,0.49,0.49,0.3 C:0.0,0.9,0.0,1.0 E:0.49,0.9,0.9,0.0
+= calls CD CA ED EA
+= groups A:B D:C
+case 399
+cards EBDCA support - tagged D owned DB usable true
+scores E:0.49,0.99,0.7,0.99 B:0.99,0.49,0.49,0.49 D:0.7,1.0,0.5,0.0 C:0.3,0.3,0.99,0.49 A:0.49,0.7,0.5,0.7
+= calls ED EB BD BB DD DB CD CB AD AB
+= groups D:EA B:D

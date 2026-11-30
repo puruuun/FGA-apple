@@ -18,6 +18,15 @@ The scenarios added later (`wait_exit_already_requested`, `wait_pause_already_re
 
 `kotlin_duration.txt` is `Duration.times(Double)` and kotlinx `toDelayMillis`, `ocr_options.txt` is which `TextLineOcrOptions` the original accepts, and `entry_point.txt` and `resized_provider.txt` are the calls those two classes make.
 
+## Battle files (M4b-1)
+
+`images.txt`, `card_selection.txt`, `face_card_grouping.txt` and `battle_state.txt` were written by a throwaway Kotlin `main` under `host/` (removed before commit) that calls the real `scripts` classes at the submodule's commit, run through a `JavaExec` task registered by a Gradle init script that also moved every build directory out of the repository. `core/scripts/tests/battle_traces.rs` reads them.
+
+- `images.txt`: every `Images` entry with its path and `masked` flag, in declaration order.
+- `card_selection.txt`: 600 hands and settings drawn from `java.util.Random(20261130)`. Each case gives the hand (`face:servant:field:type:affinity:stunned`), the card priority, servant priority, per-entry styles and switches, servant card list (entries separated by `|`), the entry, the brave chain mode, rearrange, the NPs in order and the cards before the NP. The `=` lines are what `FaceCardPriority.styleAt`, `useServantPriorityAt`, `sort`, `ApplyBraveChains.pick` (on the sorted hand) and `ShuffleChecker.shouldShuffle` (on the unsorted hand, every mode) returned.
+- `face_card_grouping.txt`: 400 inputs to `FaceCardGrouping.group` drawn from `java.util.Random(53)`, with a fixed score table per card and servant. `= calls` is the order in which `group` asked for scores, `= groups` the returned map in its iteration order.
+- `battle_state.txt`: one `BattleState` taken through stages, turns, command positions, a chosen target, runs and an abandoned run, printing the counters after each step. Time statistics are left out because they read the real clock.
+
 ## Line format
 
 `<virtual time in ns> <event>` for what the fake host saw (`screenshot <frame index> color=<isColor>`, `click x,y x<times>`, `swipe`, `scroll`, `sleep <ns>`, `highlight x,y,w,h <colour> <ns>`, `ocr`, `paused`, `resumed`), and `= <label> <value>` for what a scenario returned. The last line is `= end`, `= abort` (a `ScriptAbortException`) or `= error`.

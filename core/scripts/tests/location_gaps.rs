@@ -654,6 +654,7 @@ fn rust_kind(error: &LocationError) -> &'static str {
         LocationError::Geometry(_) | LocationError::IllegalArgument(_) => "illegal-argument",
         LocationError::IndexOutOfBounds(_) => "index-out-of-bounds",
         LocationError::Arithmetic(_) => "arithmetic",
+        LocationError::Automata(_) => "automata",
     }
 }
 
