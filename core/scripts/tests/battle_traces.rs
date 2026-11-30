@@ -1,7 +1,153 @@
 #![allow(clippy::panic, clippy::unwrap_used, clippy::expect_used)]
 
+#[path = "common/battle.rs"]
+mod battle;
 #[path = "common/clock.rs"]
 mod clock;
+
+mod priority_index {
+    use super::{battle, clock, face_name, trace};
+    use scripts::enums::brave_chain_enum::BraveChainEnum;
+    use scripts::enums::card_affinity_enum::CardAffinityEnum;
+    use scripts::enums::card_priority_split::CardPrioritySplit;
+    use scripts::enums::card_priority_style::CardPriorityStyle;
+    use scripts::enums::card_type_enum::CardTypeEnum;
+    use scripts::kotlin::LinkedSet;
+    use scripts::models::battle::battle_state::BattleState;
+    use scripts::models::card_priority_per_wave::CardPriorityPerWave;
+    use scripts::models::command_card::{Face, NP};
+    use scripts::models::field_slot::FieldSlot;
+    use scripts::models::np_usage::NPUsage;
+    use scripts::models::parsed_card::ParsedCard;
+    use scripts::models::servant_card_priority_per_wave::ServantCardPriorityPerWave;
+    use scripts::models::servant_priority_per_wave::ServantPriorityPerWave;
+    use scripts::models::team_slot::TeamSlot;
+    use scripts::modules::apply_brave_chains::ApplyBraveChains;
+    use scripts::modules::battle_execution::Profile;
+    use scripts::modules::command_start_gate::CommandStartGate;
+    use scripts::prefs::execution_profile::ExecutionProfile;
+
+    fn profile(split: CardPrioritySplit) -> Profile {
+        let source = ExecutionProfile {
+            skill_command: String::new(),
+            card_priority: CardPriorityPerWave::of(
+                "WB, WA, WQ, B, A, Q, RB, RA, RQ\nQ, WQ, RQ, A, WA, RA, B, WB, RB\nRA, WA, A, B, WB, RB, Q, WQ, RQ",
+            ),
+            card_priority_split: split,
+            card_priority_style: CardPriorityStyle::Affinity,
+            card_priority_styles: vec![
+                CardPriorityStyle::Affinity,
+                CardPriorityStyle::Affinity,
+                CardPriorityStyle::Servant,
+                CardPriorityStyle::Affinity,
+            ],
+            servant_card_priority: ServantCardPriorityPerWave::of("3Q,3A,3B,2Q,2A,2B,1Q,1A,1B")
+                .unwrap(),
+            use_servant_priority: false,
+            use_servant_priorities: vec![false, true, false, true],
+            servant_priority: ServantPriorityPerWave::of("2,1,3,4,5,6\n3,1,2,4,5,6").unwrap(),
+            rearrange_cards: vec![true, false, true, false, true],
+            brave_chains: vec![
+                BraveChainEnum::None,
+                BraveChainEnum::WithNP,
+                BraveChainEnum::Avoid,
+                BraveChainEnum::WithNP,
+                BraveChainEnum::None,
+            ],
+        };
+        Profile::new(&source).unwrap()
+    }
+
+    fn hand() -> Vec<ParsedCard> {
+        vec![
+            battle::card(
+                Face::A,
+                TeamSlot::B,
+                Some(FieldSlot::B),
+                CardTypeEnum::Buster,
+                CardAffinityEnum::Weak,
+            ),
+            battle::card(
+                Face::B,
+                TeamSlot::A,
+                Some(FieldSlot::A),
+                CardTypeEnum::Quick,
+                CardAffinityEnum::Normal,
+            ),
+            battle::card(
+                Face::C,
+                TeamSlot::C,
+                Some(FieldSlot::C),
+                CardTypeEnum::Arts,
+                CardAffinityEnum::Resist,
+            ),
+            battle::card(
+                Face::D,
+                TeamSlot::A,
+                Some(FieldSlot::A),
+                CardTypeEnum::Arts,
+                CardAffinityEnum::Normal,
+            ),
+            battle::card(
+                Face::E,
+                TeamSlot::B,
+                Some(FieldSlot::B),
+                CardTypeEnum::Quick,
+                CardAffinityEnum::Weak,
+            ),
+        ]
+    }
+
+    #[test]
+    fn the_priority_entry_follows_waves_or_run_turns_like_kotlin() {
+        let gate = CommandStartGate::new(&battle::battle_config(battle::test_execution_profile()))
+            .unwrap();
+        let mut nps = LinkedSet::new();
+        nps.insert(NP::A);
+        let usage = NPUsage::new(nps, 0);
+        let mut lines = Vec::new();
+        for split in [CardPrioritySplit::Wave, CardPrioritySplit::Turn] {
+            let profile = profile(split);
+            let mut state: BattleState<()> = BattleState::new(clock::clock());
+            for turns in [3, 2, 4, 1, 3] {
+                state.next_stage();
+                for _ in 0..turns {
+                    state.next_turn();
+                    state.command_position =
+                        Some(gate.position(state.stage(), state.turn(), state.run_total_turns()));
+                    let index =
+                        profile.priority_index(state.command_stage(), state.command_total_turn());
+                    let sorted = profile.priority.sort(&hand(), index).unwrap();
+                    let picked = ApplyBraveChains::new()
+                        .pick(
+                            &sorted,
+                            profile.brave_chain_at(index),
+                            profile.rearrange_at(index),
+                            &usage,
+                        )
+                        .unwrap();
+                    lines.push(format!(
+                        "{} stage={} turn={} total={} commandTotalTurn={} index={index} style={} chain={} rearrange={} picked={}",
+                        split.name(),
+                        state.stage(),
+                        state.turn(),
+                        state.run_total_turns(),
+                        state.command_total_turn(),
+                        profile.style_at(index).name(),
+                        profile.brave_chain_at(index).name(),
+                        profile.rearrange_at(index),
+                        picked.iter().map(|c| face_name(c.card)).collect::<String>()
+                    ));
+                }
+            }
+        }
+        let expected: Vec<String> = trace("priority_index.txt")
+            .lines()
+            .map(str::to_string)
+            .collect();
+        assert_eq!(lines, expected);
+    }
+}
 
 use std::fs;
 use std::path::{Path, PathBuf};

@@ -1,4 +1,4 @@
-use super::unsupported_settings::refuse_unsupported;
+use super::unsupported_settings::refuse_card_count_start;
 use crate::entrypoints::auto_battle::ExitReason;
 use crate::enums::command_start_mode::CommandStartMode;
 use crate::models::battle::command_position::CommandPosition;
@@ -12,7 +12,7 @@ pub struct CommandStartGate {
 
 impl CommandStartGate {
     pub fn new(config: &BattleConfig) -> Result<Self, ExitReason> {
-        refuse_unsupported(config)?;
+        refuse_card_count_start(config)?;
         Ok(Self {
             mode: config.command_start_mode,
             waiting_turns: 0,

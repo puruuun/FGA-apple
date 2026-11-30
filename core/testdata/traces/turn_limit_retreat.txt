@@ -1,0 +1,70 @@
+En enabled=false turns=-2 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En enabled=false turns=0 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En enabled=false turns=1 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En enabled=false turns=3 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En enabled=false turns=10 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En enabled=true turns=-2 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+En enabled=true turns=0 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+En enabled=true turns=1 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+En enabled=true turns=3 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+En enabled=true turns=10 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+En BFGO enabled=false turns=-2 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En BFGO enabled=false turns=0 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En BFGO enabled=false turns=1 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En BFGO enabled=false turns=3 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En BFGO enabled=false turns=10 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+En BFGO enabled=true turns=-2 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+En BFGO enabled=true turns=0 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+En BFGO enabled=true turns=1 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+En BFGO enabled=true turns=3 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+En BFGO enabled=true turns=10 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Jp enabled=false turns=-2 supported=true isEnabled=false limitTurns=0 retreatsAt=-
+Jp enabled=false turns=0 supported=true isEnabled=false limitTurns=0 retreatsAt=-
+Jp enabled=false turns=1 supported=true isEnabled=false limitTurns=1 retreatsAt=-
+Jp enabled=false turns=3 supported=true isEnabled=false limitTurns=3 retreatsAt=-
+Jp enabled=false turns=10 supported=true isEnabled=false limitTurns=10 retreatsAt=-
+Jp enabled=true turns=-2 supported=true isEnabled=true limitTurns=0 retreatsAt=-
+Jp enabled=true turns=0 supported=true isEnabled=true limitTurns=0 retreatsAt=-
+Jp enabled=true turns=1 supported=true isEnabled=true limitTurns=1 retreatsAt=1,2,3,4,5,6,7,8,9,10,11,12
+Jp enabled=true turns=3 supported=true isEnabled=true limitTurns=3 retreatsAt=3,4,5,6,7,8,9,10,11,12
+Jp enabled=true turns=10 supported=true isEnabled=true limitTurns=10 retreatsAt=10,11,12
+Jp BFGO enabled=false turns=-2 supported=true isEnabled=false limitTurns=0 retreatsAt=-
+Jp BFGO enabled=false turns=0 supported=true isEnabled=false limitTurns=0 retreatsAt=-
+Jp BFGO enabled=false turns=1 supported=true isEnabled=false limitTurns=1 retreatsAt=-
+Jp BFGO enabled=false turns=3 supported=true isEnabled=false limitTurns=3 retreatsAt=-
+Jp BFGO enabled=false turns=10 supported=true isEnabled=false limitTurns=10 retreatsAt=-
+Jp BFGO enabled=true turns=-2 supported=true isEnabled=true limitTurns=0 retreatsAt=-
+Jp BFGO enabled=true turns=0 supported=true isEnabled=true limitTurns=0 retreatsAt=-
+Jp BFGO enabled=true turns=1 supported=true isEnabled=true limitTurns=1 retreatsAt=1,2,3,4,5,6,7,8,9,10,11,12
+Jp BFGO enabled=true turns=3 supported=true isEnabled=true limitTurns=3 retreatsAt=3,4,5,6,7,8,9,10,11,12
+Jp BFGO enabled=true turns=10 supported=true isEnabled=true limitTurns=10 retreatsAt=10,11,12
+Cn enabled=false turns=-2 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Cn enabled=false turns=0 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Cn enabled=false turns=1 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Cn enabled=false turns=3 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Cn enabled=false turns=10 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Cn enabled=true turns=-2 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Cn enabled=true turns=0 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Cn enabled=true turns=1 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Cn enabled=true turns=3 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Cn enabled=true turns=10 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Tw enabled=false turns=-2 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Tw enabled=false turns=0 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Tw enabled=false turns=1 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Tw enabled=false turns=3 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Tw enabled=false turns=10 supported=false isEnabled=false limitTurns=0 retreatsAt=-
+Tw enabled=true turns=-2 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Tw enabled=true turns=0 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Tw enabled=true turns=1 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Tw enabled=true turns=3 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Tw enabled=true turns=10 supported=false isEnabled=true limitTurns=0 retreatsAt=-
+Kr enabled=false turns=-2 supported=true isEnabled=false limitTurns=0 retreatsAt=-
+Kr enabled=false turns=0 supported=true isEnabled=false limitTurns=0 retreatsAt=-
+Kr enabled=false turns=1 supported=true isEnabled=false limitTurns=1 retreatsAt=-
+Kr enabled=false turns=3 supported=true isEnabled=false limitTurns=3 retreatsAt=-
+Kr enabled=false turns=10 supported=true isEnabled=false limitTurns=10 retreatsAt=-
+Kr enabled=true turns=-2 supported=true isEnabled=true limitTurns=0 retreatsAt=-
+Kr enabled=true turns=0 supported=true isEnabled=true limitTurns=0 retreatsAt=-
+Kr enabled=true turns=1 supported=true isEnabled=true limitTurns=1 retreatsAt=1,2,3,4,5,6,7,8,9,10,11,12
+Kr enabled=true turns=3 supported=true isEnabled=true limitTurns=3 retreatsAt=3,4,5,6,7,8,9,10,11,12
+Kr enabled=true turns=10 supported=true isEnabled=true limitTurns=10 retreatsAt=10,11,12

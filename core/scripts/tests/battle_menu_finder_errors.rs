@@ -29,6 +29,10 @@ struct Scripted {
 }
 
 impl BattleMenuFinder for Scripted {
+    fn find_battle_menu(&self, search: Region) -> Option<Match> {
+        self.try_find_battle_menu(search).ok().flatten()
+    }
+
     fn try_find_battle_menu(&self, _search: Region) -> AutomataResult<Option<Match>> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         self.answers.lock().unwrap().pop_front().unwrap_or(Ok(None))
@@ -37,7 +41,11 @@ impl BattleMenuFinder for Scripted {
 
 struct Never;
 
-impl BattleMenuFinder for Never {}
+impl BattleMenuFinder for Never {
+    fn find_battle_menu(&self, _search: Region) -> Option<Match> {
+        None
+    }
+}
 
 fn abort() -> AutomataError {
     AutomataError::ScriptAbort(ScriptAbortException)

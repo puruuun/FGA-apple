@@ -45,6 +45,7 @@ pub mod modules {
     pub mod face_card_priority;
     pub mod shuffle_checker;
     pub mod skill_level_flow;
+    pub mod turn_limit_retreat;
     pub mod unsupported_settings;
 }
 pub mod script_error;

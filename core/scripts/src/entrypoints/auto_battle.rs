@@ -21,7 +21,7 @@ impl UnsupportedSetting {
     pub fn key(self) -> &'static str {
         match self {
             UnsupportedSetting::CardCountStart => "command_start_mode",
-            UnsupportedSetting::TurnLimitRetreat => "turn_limit_retreat_enabled",
+            UnsupportedSetting::TurnLimitRetreat => "turn_limit_retreat_turns",
         }
     }
 }
@@ -36,7 +36,7 @@ impl fmt::Display for UnsupportedSetting {
             ),
             UnsupportedSetting::TurnLimitRetreat => write!(
                 f,
-                "the turn-limit retreat ({} = true) is not supported; turn it off",
+                "the turn-limit retreat (turn_limit_retreat_enabled with {} above 0 on Kr or Jp) is not supported; set the turns to 0 to keep withdrawing on a party wipe",
                 self.key()
             ),
         }

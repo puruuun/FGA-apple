@@ -10,9 +10,7 @@ use crate::models::skill::{CommandSpell, Master};
 use crate::script_log::ScriptLog;
 
 pub trait BattleMenuFinder: Send + Sync {
-    fn find_battle_menu(&self, _search: Region) -> Option<Match> {
-        None
-    }
+    fn find_battle_menu(&self, search: Region) -> Option<Match>;
 
     fn try_find_battle_menu(&self, search: Region) -> AutomataResult<Option<Match>> {
         Ok(self.find_battle_menu(search))

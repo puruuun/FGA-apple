@@ -1,5 +1,5 @@
 use super::face_card_priority::FaceCardPriority;
-use super::unsupported_settings::refuse_unsupported;
+use super::unsupported_settings::refuse_card_count_start;
 use crate::enums::brave_chain_enum::BraveChainEnum;
 use crate::enums::card_priority_split::CardPrioritySplit;
 use crate::enums::card_priority_style::CardPriorityStyle;
@@ -86,7 +86,7 @@ pub struct BattleExecution {
 
 impl BattleExecution {
     pub fn new(config: &BattleConfig) -> ScriptResult<BattleExecution> {
-        refuse_unsupported(config)?;
+        refuse_card_count_start(config)?;
         let primary = Profile::new(&config.execution)?;
         let spam = SpamConfigPerTeamSlot::new(config.spam.clone());
         Ok(BattleExecution {
