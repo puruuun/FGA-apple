@@ -1,0 +1,29 @@
+0 log FaceCardCheck
+= nextStage 0
+= nextTurn 0
+= position 0,0,0
+0 click 74,579 x1
+120000000 screenshot battle
+160000000 sleep 290000000
+450000000 screenshot battle
+490000000 sleep 290000000
+780000000 screenshot battle
+820000000 click 1130,470 x1
+940000000 screenshot anim
+980000000 screenshot anim
+1020000000 sleep 290000000
+1310000000 screenshot anim
+1350000000 sleep 290000000
+1640000000 screenshot anim
+1680000000 sleep 290000000
+1970000000 screenshot anim
+2010000000 sleep 290000000
+2300000000 screenshot anim
+2340000000 sleep 290000000
+2630000000 screenshot anim
+2670000000 sleep 290000000
+2960000000 screenshot anim
+3000000000 sleep 290000000
+3290000000 screenshot battle
+= autoSkill -:0:-
+= end

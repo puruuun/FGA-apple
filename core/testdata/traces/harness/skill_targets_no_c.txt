@@ -1,0 +1,84 @@
+0 log FaceCardCheck
+0 screenshot turn1
+40000000 log ServantEnteredSlot
+40000000 screenshot turn1
+80000000 screenshot turn1
+120000000 log ServantEnteredSlot
+120000000 screenshot turn1
+160000000 screenshot turn1
+200000000 log ServantEnteredSlot
+200000000 screenshot turn1
+= beginTurn A:A B:B C:C
+= nextStage 0
+= nextTurn 0
+= position 0,0,0
+240000000 click 74,579 x1
+360000000 screenshot turn1
+400000000 sleep 290000000
+690000000 screenshot turn1
+730000000 sleep 290000000
+1020000000 screenshot turn1
+1060000000 click 1130,470 x1
+1180000000 screenshot turn2
+1220000000 sleep 290000000
+1510000000 screenshot turn2
+1550000000 sleep 290000000
+1840000000 screenshot turn2
+1880000000 sleep 290000000
+2170000000 screenshot turn2
+2210000000 sleep 290000000
+2500000000 screenshot turn2
+2540000000 sleep 290000000
+2830000000 screenshot turn2
+2870000000 sleep 290000000
+3160000000 screenshot turn2
+3200000000 screenshot turn2
+= autoSkill -:0:-
+3240000000 screenshot turn2
+3280000000 screenshot turn2
+3320000000 screenshot turn2
+3360000000 screenshot turn2
+3400000000 screenshot turn2
+3440000000 screenshot turn2
+3480000000 screenshot turn2
+= beginTurn A:A B:B
+= nextTurn 1
+= position 0,1,1
+3520000000 click 480,579 x1
+3640000000 sleep 500000000
+4140000000 click 805,440 x1
+4260000000 click 1130,470 x1
+4380000000 screenshot turn2
+4420000000 sleep 290000000
+4710000000 screenshot turn2
+4750000000 sleep 290000000
+5040000000 screenshot turn2
+5080000000 sleep 290000000
+5370000000 screenshot turn2
+5410000000 sleep 290000000
+5700000000 screenshot turn2
+5740000000 sleep 290000000
+6030000000 screenshot turn2
+6070000000 sleep 290000000
+6360000000 screenshot turn2
+6400000000 screenshot turn2
+6440000000 click 74,579 x1
+6560000000 sleep 500000000
+7060000000 click 805,440 x1
+7180000000 click 1130,470 x1
+7300000000 screenshot turn2
+7340000000 sleep 290000000
+7630000000 screenshot turn2
+7670000000 sleep 290000000
+7960000000 screenshot turn2
+8000000000 sleep 290000000
+8290000000 screenshot turn2
+8330000000 sleep 290000000
+8620000000 screenshot turn2
+8660000000 sleep 290000000
+8950000000 screenshot turn2
+8990000000 sleep 290000000
+9280000000 screenshot turn2
+9320000000 screenshot turn2
+= autoSkill -:0:-
+= end

@@ -1,0 +1,50 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 log ServantEnteredSlot
+40000000 screenshot battle
+80000000 screenshot battle
+120000000 log ServantEnteredSlot
+120000000 screenshot battle
+160000000 screenshot battle
+200000000 log ServantEnteredSlot
+200000000 screenshot battle
+= beginTurn A:A B:B C:C
+= nextStage 0
+= nextTurn 0
+= position 0,0,0
+240000000 click 568,579 x1
+360000000 screenshot battle
+400000000 sleep 290000000
+690000000 screenshot battle
+730000000 sleep 290000000
+1020000000 screenshot battle
+1060000000 sleep 500000000
+1560000000 click 1130,470 x1
+1680000000 screenshot asc
+1720000000 sleep 290000000
+2010000000 screenshot asc
+2050000000 sleep 290000000
+2340000000 screenshot asc
+2380000000 sleep 290000000
+2670000000 screenshot asc
+2710000000 sleep 290000000
+3000000000 screenshot asc
+3040000000 sleep 290000000
+3330000000 screenshot asc
+3370000000 sleep 290000000
+3660000000 screenshot asc
+3700000000 screenshot asc
+3740000000 screenshot asc
+= autoSkill -:0:-
+3780000000 screenshot asc
+3820000000 screenshot asc
+3860000000 screenshot asc
+3900000000 screenshot asc
+3940000000 screenshot asc
+3980000000 screenshot asc
+4020000000 screenshot asc
+4060000000 screenshot asc
+4100000000 screenshot asc
+4140000000 screenshot asc
+= beginTurn A:A B:B C:C
+= end

@@ -1,0 +1,54 @@
+0 log FaceCardCheck
+0 click 1150,600 x1
+120000000 screenshot battle
+160000000 sleep 290000000
+450000000 screenshot battle
+490000000 sleep 290000000
+780000000 screenshot battle
+820000000 sleep 290000000
+1110000000 screenshot battle
+1150000000 sleep 290000000
+1440000000 screenshot battle
+1480000000 sleep 290000000
+1770000000 screenshot battle
+1810000000 sleep 290000000
+2100000000 screenshot battle
+2140000000 sleep 290000000
+2430000000 screenshot battle
+2470000000 sleep 290000000
+2760000000 screenshot battle
+2800000000 sleep 290000000
+3090000000 screenshot cards
+3130000000 sleep 2000000000
+5130000000 screenshot cards
+= open A:Buster:Normal:U:-:false:- B:Arts:Normal:U:-:false:- C:Quick:Normal:U:-:false:- D:Buster:Normal:U:-:false:- E:Arts:Normal:U:-:false:-
+5170000000 click 1200,685 x1
+5290000000 screenshot anim
+5330000000 sleep 290000000
+5620000000 screenshot anim
+5660000000 sleep 290000000
+5950000000 screenshot anim
+5990000000 sleep 290000000
+6280000000 screenshot anim
+6320000000 sleep 290000000
+6610000000 screenshot anim
+6650000000 sleep 290000000
+6940000000 screenshot anim
+6980000000 sleep 290000000
+7270000000 screenshot anim
+7310000000 sleep 290000000
+7600000000 screenshot anim
+7640000000 sleep 290000000
+7930000000 screenshot anim
+7970000000 sleep 290000000
+8260000000 screenshot anim
+8300000000 sleep 290000000
+8590000000 screenshot anim
+8630000000 sleep 290000000
+8920000000 screenshot anim
+8960000000 sleep 290000000
+9250000000 screenshot battle
+= back true
+9290000000 screenshot battle
+= battleVisible true
+= end

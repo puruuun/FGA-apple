@@ -1,0 +1,177 @@
+0 log FaceCardCheck
+= nextStage 0
+= nextTurn 0
+= position 0,0,0
+0 click 74,579 x1
+120000000 screenshot battle
+160000000 sleep 290000000
+450000000 screenshot battle
+490000000 sleep 290000000
+780000000 screenshot battle
+820000000 click 1130,470 x1
+940000000 screenshot battle
+980000000 sleep 290000000
+1270000000 screenshot battle
+1310000000 sleep 290000000
+1600000000 screenshot battle
+1640000000 sleep 290000000
+1930000000 screenshot battle
+1970000000 sleep 290000000
+2260000000 screenshot battle
+2300000000 sleep 290000000
+2590000000 screenshot battle
+2630000000 sleep 290000000
+2920000000 screenshot battle
+2960000000 screenshot battle
+3000000000 click 392,579 x1
+3120000000 click 1130,470 x1
+3240000000 screenshot battle
+3280000000 sleep 290000000
+3570000000 screenshot battle
+3610000000 sleep 290000000
+3900000000 screenshot battle
+3940000000 sleep 290000000
+4230000000 screenshot battle
+4270000000 sleep 290000000
+4560000000 screenshot battle
+4600000000 sleep 290000000
+4890000000 screenshot battle
+4930000000 sleep 290000000
+5220000000 screenshot battle
+5260000000 screenshot battle
+5300000000 click 709,579 x1
+5420000000 click 1130,470 x1
+5540000000 screenshot battle
+5580000000 sleep 290000000
+5870000000 screenshot battle
+5910000000 sleep 290000000
+6200000000 screenshot battle
+6240000000 sleep 290000000
+6530000000 screenshot battle
+6570000000 sleep 290000000
+6860000000 screenshot battle
+6900000000 sleep 290000000
+7190000000 screenshot battle
+7230000000 sleep 290000000
+7520000000 screenshot battle
+7560000000 screenshot battle
+7600000000 click 797,579 x1
+7720000000 sleep 500000000
+8220000000 click 350,440 x1
+8340000000 click 1130,470 x1
+8460000000 screenshot battle
+8500000000 sleep 290000000
+8790000000 screenshot battle
+8830000000 sleep 290000000
+9120000000 screenshot battle
+9160000000 sleep 290000000
+9450000000 screenshot battle
+9490000000 sleep 290000000
+9780000000 screenshot battle
+9820000000 sleep 290000000
+10110000000 screenshot battle
+10150000000 sleep 290000000
+10440000000 screenshot battle
+10480000000 screenshot battle
+= autoSkill 4:0:-
+10520000000 click 1150,600 x1
+10640000000 screenshot cards1
+10680000000 sleep 2000000000
+12680000000 screenshot cards1
+= open A:Buster:Normal:U:-:false:- B:Arts:Normal:U:-:false:- C:Quick:Normal:U:-:false:- D:Buster:Normal:U:-:false:- E:Arts:Weak:U:-:false:-
+12720000000 log CardDecision
+12720000000 log ClickingNPs
+12720000000 click 500,110 x1
+12840000000 click 1130,270 x1
+12960000000 log ClickingCards
+12960000000 click 1175,500 x1
+13080000000 click 150,500 x1
+13200000000 click 900,500 x1
+= clickCards ok
+= nextStage 1
+= nextTurn 0
+= position 1,0,1
+13320000000 click 250,579 x1
+13440000000 click 1130,470 x1
+13560000000 screenshot battle
+13600000000 sleep 290000000
+13890000000 screenshot battle
+13930000000 sleep 290000000
+14220000000 screenshot battle
+14260000000 sleep 290000000
+14550000000 screenshot battle
+14590000000 sleep 290000000
+14880000000 screenshot battle
+14920000000 sleep 290000000
+15210000000 screenshot battle
+15250000000 sleep 290000000
+15540000000 screenshot battle
+15580000000 screenshot battle
+15620000000 click 885,579 x1
+15740000000 sleep 500000000
+16240000000 click 640,440 x1
+16360000000 click 1130,470 x1
+16480000000 screenshot battle
+16520000000 sleep 290000000
+16810000000 screenshot battle
+16850000000 sleep 290000000
+17140000000 screenshot battle
+17180000000 sleep 290000000
+17470000000 screenshot battle
+17510000000 sleep 290000000
+17800000000 screenshot battle
+17840000000 sleep 290000000
+18130000000 screenshot battle
+18170000000 sleep 290000000
+18460000000 screenshot battle
+18500000000 screenshot battle
+= autoSkill 5:0:-
+18540000000 click 1150,600 x1
+18660000000 screenshot cards2
+18700000000 sleep 2000000000
+20700000000 screenshot cards2
+= open A:Quick:Weak:U:-:false:- B:Quick:Normal:U:-:false:- C:Arts:Normal:U:-:false:- D:Buster:Normal:U:-:false:- E:Arts:Normal:U:-:false:-
+20740000000 log CardDecision
+20740000000 log ClickingNPs
+20740000000 click 650,200 x1
+20860000000 click 1130,270 x1
+20980000000 log ClickingCards
+20980000000 click 150,500 x1
+21100000000 click 900,500 x1
+21220000000 click 650,500 x1
+= clickCards ok
+= nextStage 2
+= nextTurn 0
+= position 2,0,2
+21340000000 click 162,579 x1
+21460000000 click 1130,470 x1
+21580000000 screenshot battle
+21620000000 sleep 290000000
+21910000000 screenshot battle
+21950000000 sleep 290000000
+22240000000 screenshot battle
+22280000000 sleep 290000000
+22570000000 screenshot battle
+22610000000 sleep 290000000
+22900000000 screenshot battle
+22940000000 sleep 290000000
+23230000000 screenshot battle
+23270000000 sleep 290000000
+23560000000 screenshot battle
+23600000000 screenshot battle
+= autoSkill 4:0:-
+23640000000 click 1150,600 x1
+23760000000 screenshot cards3
+23800000000 sleep 2000000000
+25800000000 screenshot cards3
+= open A:Arts:Normal:U:-:false:- B:Arts:Normal:U:-:false:- C:Buster:Normal:U:-:false:- D:Buster:Normal:U:-:false:- E:Quick:Normal:U:-:false:-
+25840000000 log CardDecision
+25840000000 log ClickingNPs
+25840000000 click 500,110 x1
+25960000000 click 1130,270 x1
+26080000000 log ClickingCards
+26080000000 click 650,500 x1
+26200000000 click 900,500 x1
+26320000000 click 150,500 x1
+= clickCards ok
+= end

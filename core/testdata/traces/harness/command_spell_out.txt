@@ -1,0 +1,22 @@
+0 log FaceCardCheck
+= nextStage 0
+= nextTurn 0
+= position 0,0,0
+0 click 1068,75 x1
+120000000 sleep 500000000
+620000000 click 640,350 x1
+740000000 sleep 500000000
+1240000000 screenshot battle
+1280000000 sleep 290000000
+1570000000 screenshot battle
+1610000000 sleep 290000000
+1900000000 screenshot battle
+1940000000 sleep 290000000
+2230000000 screenshot battle
+2270000000 sleep 290000000
+2560000000 screenshot battle
+2600000000 sleep 290000000
+2890000000 screenshot battle
+2930000000 sleep 290000000
+3220000000 screenshot battle
+= error OutOfCommandSpells

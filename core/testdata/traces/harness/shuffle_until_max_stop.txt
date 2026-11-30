@@ -1,0 +1,79 @@
+0 log FaceCardCheck
+0 screenshot battle
+40000000 log ServantEnteredSlot
+40000000 screenshot battle
+80000000 click 162,405 x1
+200000000 click 310,55 x1
+320000000 sleep 250000000
+570000000 screenshot dialog_a
+610000000 click 1130,470 x1
+730000000 sleep 250000000
+980000000 screenshot battle
+1020000000 log ServantEnteredSlot
+1020000000 screenshot battle
+1060000000 click 480,405 x1
+1180000000 click 310,55 x1
+1300000000 sleep 250000000
+1550000000 screenshot dialog_b
+1590000000 click 1130,470 x1
+1710000000 sleep 250000000
+1960000000 screenshot battle
+2000000000 log ServantEnteredSlot
+2000000000 screenshot battle
+2040000000 click 797,405 x1
+2160000000 click 310,55 x1
+2280000000 sleep 250000000
+2530000000 screenshot dialog_c
+2570000000 click 1130,470 x1
+2690000000 sleep 250000000
+= beginTurn A:A B:B C:C
+= nextStage 0
+= nextTurn 0
+= position 0,0,0
+2940000000 click 1150,600 x1
+3060000000 screenshot cards1
+3100000000 sleep 2000000000
+5100000000 screenshot cards1
+5140000000 log FaceCardReadings A/-/A=0.9999998807907104,B=0.0,C=0.0 B/-/A=0.0,B=1.0,C=0.0 C/-/A=0.0,B=1.0,C=0.0 D/-/A=0.0,B=0.0,C=0.9999997615814209 E/-/A=0.0,B=0.0,C=0.9999997615814209
+5140000000 log CardsBelongToServant
+5140000000 log CardsBelongToServant
+5140000000 log CardsBelongToServant
+5140000000 click 1200,685 x1
+5260000000 screenshot battle
+5300000000 sleep 500000000
+5800000000 click 74,579 x1
+5920000000 screenshot battle
+5960000000 sleep 290000000
+6250000000 screenshot battle
+6290000000 sleep 290000000
+6580000000 screenshot battle
+6620000000 sleep 290000000
+6910000000 screenshot battle
+6950000000 click 1130,470 x1
+7070000000 screenshot battle
+7110000000 sleep 290000000
+7400000000 screenshot battle
+7440000000 sleep 290000000
+7730000000 screenshot battle
+7770000000 sleep 290000000
+8060000000 screenshot battle
+8100000000 sleep 290000000
+8390000000 screenshot battle
+8430000000 sleep 290000000
+8720000000 screenshot battle
+8760000000 sleep 290000000
+9050000000 screenshot battle
+9090000000 screenshot battle
+9130000000 click 1150,600 x1
+9250000000 screenshot cards2
+9290000000 sleep 2000000000
+11290000000 screenshot cards2
+11330000000 log FaceCardReadings A/-/A=0.9999998807907104,B=0.0,C=0.0 B/-/A=0.0,B=1.0,C=0.0 C/-/A=0.0,B=1.0,C=0.0 D/-/A=0.0,B=0.0,C=0.9999997615814209 E/-/A=0.9999998807907104,B=0.0,C=0.0
+11330000000 log CardsBelongToServant
+11330000000 log CardsBelongToServant
+11330000000 log CardsBelongToServant
+11330000000 click 1200,685 x1
+11450000000 screenshot battle
+11490000000 sleep 500000000
+11990000000 log ShuffleUntil
+= error ShuffleUntilUnmet

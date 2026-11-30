@@ -235,3 +235,274 @@ mod entries {
         assert!(!active.priority.use_servant_priority_at(3));
     }
 }
+
+#[path = "common/fakes.rs"]
+mod fakes;
+
+mod clicking {
+    use super::{battle, fakes};
+    use fakes::{FakeCaster, World};
+    use scripts::enums::card_affinity_enum::CardAffinityEnum;
+    use scripts::enums::card_priority_split::CardPrioritySplit;
+    use scripts::enums::card_priority_style::CardPriorityStyle::{self, Affinity, Servant};
+    use scripts::enums::card_type_enum::CardTypeEnum;
+    use scripts::models::auto_skill_action::Atk;
+    use scripts::models::battle::battle_state::BattleState;
+    use scripts::models::battle::command_position::CommandPosition;
+    use scripts::models::card_priority_per_wave::CardPriorityPerWave;
+    use scripts::models::command_card::CommandCard;
+    use scripts::models::command_card::Face::{self, A, B, C, D, E};
+    use scripts::models::direct_card_sequence::DirectCardSequence;
+    use scripts::models::field_slot::FieldSlot;
+    use scripts::models::np_usage::NPUsage;
+    use scripts::models::parsed_card::ParsedCard;
+    use scripts::models::servant_card_priority_per_wave::ServantCardPriorityPerWave;
+    use scripts::models::servant_priority_per_wave::ServantPriorityPerWave;
+    use scripts::models::team_slot::TeamSlot;
+    use scripts::modules::battle_execution::BattleExecution;
+    use scripts::prefs::execution_profile::ExecutionProfile;
+
+    fn card(face: Face, slot: FieldSlot, r#type: CardTypeEnum) -> ParsedCard {
+        let servant = match slot {
+            FieldSlot::A => TeamSlot::A,
+            FieldSlot::B => TeamSlot::B,
+            FieldSlot::C => TeamSlot::C,
+        };
+        ParsedCard {
+            affinity: CardAffinityEnum::Normal,
+            ..ParsedCard::new(face, servant, Some(slot), r#type)
+        }
+    }
+
+    fn hand() -> Vec<ParsedCard> {
+        vec![
+            card(A, FieldSlot::A, CardTypeEnum::Buster),
+            card(B, FieldSlot::B, CardTypeEnum::Arts),
+            card(C, FieldSlot::A, CardTypeEnum::Arts),
+            card(D, FieldSlot::C, CardTypeEnum::Quick),
+            card(E, FieldSlot::B, CardTypeEnum::Buster),
+        ]
+    }
+
+    const AFFINITY_LIST: &str = "B, A, Q, WB, WA, WQ, RB, RA, RQ";
+    const SERVANT_LIST: &str = "2B,2A,2Q,1B,1A,1Q,3B,3A,3Q";
+
+    fn faces(list: &[Face]) -> Vec<CommandCard> {
+        list.iter().map(|f| CommandCard::Face(*f)).collect()
+    }
+
+    fn affinity_order() -> Vec<CommandCard> {
+        faces(&[A, E, B])
+    }
+
+    fn servant_order() -> Vec<CommandCard> {
+        faces(&[E, B, A])
+    }
+
+    fn servant_priority_order() -> Vec<CommandCard> {
+        faces(&[D, E, B])
+    }
+
+    fn entries(n: usize, text: &str) -> String {
+        vec![text; n].join("\n")
+    }
+
+    struct P {
+        styles: Vec<CardPriorityStyle>,
+        flags: Vec<bool>,
+        entry_count: usize,
+        split: CardPrioritySplit,
+        rearrange: Vec<bool>,
+    }
+
+    impl Default for P {
+        fn default() -> Self {
+            P {
+                styles: Vec::new(),
+                flags: Vec::new(),
+                entry_count: 2,
+                split: CardPrioritySplit::Wave,
+                rearrange: Vec::new(),
+            }
+        }
+    }
+
+    fn profile(p: P) -> ExecutionProfile {
+        ExecutionProfile {
+            skill_command: String::new(),
+            card_priority: CardPriorityPerWave::of(&entries(p.entry_count, AFFINITY_LIST)),
+            card_priority_split: p.split,
+            card_priority_style: Affinity,
+            card_priority_styles: p.styles,
+            servant_card_priority: ServantCardPriorityPerWave::of(&entries(
+                p.entry_count,
+                SERVANT_LIST,
+            ))
+            .unwrap(),
+            use_servant_priority: false,
+            use_servant_priorities: p.flags,
+            servant_priority: ServantPriorityPerWave::of(&entries(p.entry_count, "3,2,1,4,5,6"))
+                .unwrap(),
+            brave_chains: Vec::new(),
+            rearrange_cards: p.rearrange,
+        }
+    }
+
+    struct Clicker {
+        world: World,
+        execution: BattleExecution,
+        state: BattleState<automata::VisionPattern>,
+    }
+
+    impl Clicker {
+        fn new(profile: ExecutionProfile) -> Clicker {
+            let mut state = fakes::state();
+            state.next_stage();
+            Clicker {
+                world: World::basic(),
+                execution: BattleExecution::new(&battle::battle_config(profile)).unwrap(),
+                state,
+            }
+        }
+
+        fn click_with(&mut self, stage: i32, total_turn: i32, usage: &NPUsage) -> Vec<CommandCard> {
+            let caster = FakeCaster::new();
+            self.state.command_position = Some(CommandPosition::new(stage, 0, total_turn));
+            fakes::click_cards(
+                &self.world,
+                &self.execution,
+                &fakes::deployed(&[
+                    (FieldSlot::A, TeamSlot::A),
+                    (FieldSlot::B, TeamSlot::B),
+                    (FieldSlot::C, TeamSlot::C),
+                ]),
+                &self.state,
+                &caster,
+                &hand(),
+                usage,
+                false,
+            )
+            .unwrap();
+            caster.taps()
+        }
+
+        fn click(&mut self, stage: i32, total_turn: i32) -> Vec<CommandCard> {
+            self.click_with(stage, total_turn, &NPUsage::none())
+        }
+    }
+
+    fn clicker(p: P) -> Clicker {
+        Clicker::new(profile(p))
+    }
+
+    #[test]
+    fn mixed_styles_pick_differently_per_wave() {
+        let mut c = clicker(P {
+            styles: vec![Affinity, Servant],
+            ..P::default()
+        });
+
+        assert_eq!(c.click(0, 0), affinity_order());
+        assert_eq!(c.click(1, 0), servant_order());
+    }
+
+    #[test]
+    fn servant_priority_applies_only_to_the_entries_whose_switch_is_on() {
+        let mut c = clicker(P {
+            flags: vec![true, false],
+            ..P::default()
+        });
+
+        assert_eq!(c.click(0, 0), servant_priority_order());
+        assert_eq!(c.click(1, 0), affinity_order());
+    }
+
+    #[test]
+    fn servant_priority_switch_is_ignored_on_a_servant_style_entry() {
+        let mut c = clicker(P {
+            styles: vec![Servant, Affinity],
+            flags: vec![true, true],
+            ..P::default()
+        });
+
+        assert_eq!(c.click(0, 0), servant_order());
+        assert_eq!(c.click(1, 0), servant_priority_order());
+    }
+
+    #[test]
+    fn rearrange_is_applied_on_affinity_entries_and_skipped_only_on_servant_entries() {
+        let mut c = clicker(P {
+            styles: vec![Affinity, Servant, Affinity],
+            entry_count: 3,
+            rearrange: vec![true, true, true],
+            ..P::default()
+        });
+
+        assert_eq!(c.click(0, 0), faces(&[A, B, E]));
+        assert_eq!(c.click(1, 0), servant_order());
+        assert_eq!(c.click(2, 0), faces(&[A, B, E]));
+    }
+
+    #[test]
+    fn turn_split_selects_the_style_by_the_run_turn() {
+        let mut c = clicker(P {
+            styles: vec![Affinity, Servant],
+            split: CardPrioritySplit::Turn,
+            ..P::default()
+        });
+
+        assert_eq!(c.click(0, 0), affinity_order());
+        assert_eq!(c.click(0, 1), servant_order());
+        assert_eq!(c.click(0, 7), servant_order());
+    }
+
+    #[test]
+    fn the_last_entry_repeats_for_style_and_servant_priority_clicking_half() {
+        let mut styled = clicker(P {
+            styles: vec![Affinity, Servant],
+            entry_count: 2,
+            ..P::default()
+        });
+        assert_eq!(styled.click(5, 0), servant_order());
+    }
+
+    #[test]
+    fn direct_cards_unselected_fallback_follows_the_style_of_the_entry() {
+        let mut c = clicker(P {
+            styles: vec![Affinity, Servant],
+            ..P::default()
+        });
+        let usage = Atk::direct(DirectCardSequence::parse("?aaa").unwrap())
+            .unwrap()
+            .to_np_usage();
+        let set = |taps: Vec<CommandCard>| -> std::collections::HashSet<CommandCard> {
+            taps.into_iter().collect()
+        };
+
+        assert_eq!(set(c.click_with(0, 0, &usage)), set(faces(&[B, C, A])));
+        assert_eq!(set(c.click_with(1, 0, &usage)), set(faces(&[B, C, E])));
+    }
+
+    #[test]
+    fn different_servant_orders_per_wave_use_the_entry_of_the_wave() {
+        let base = profile(P {
+            flags: vec![true, true],
+            ..P::default()
+        });
+        let differing = ExecutionProfile {
+            card_priority: base.card_priority.clone(),
+            card_priority_split: CardPrioritySplit::Wave,
+            card_priority_style: Affinity,
+            card_priority_styles: vec![Affinity, Affinity],
+            servant_card_priority: base.servant_card_priority.clone(),
+            use_servant_priorities: vec![true, true],
+            servant_priority: ServantPriorityPerWave::of("1,2,3,4,5,6\n2,1,3,4,5,6").unwrap(),
+            ..battle::test_execution_profile()
+        };
+        let mut c = Clicker::new(differing);
+
+        assert_eq!(c.click(0, 0), faces(&[A, C, E]));
+        assert_eq!(c.click(1, 0), faces(&[E, B, A]));
+        assert_eq!(c.click(2, 0), faces(&[E, B, A]));
+    }
+}
