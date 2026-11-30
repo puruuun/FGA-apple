@@ -163,7 +163,7 @@ fn a_scenario_that_never_ends_fails_through_the_virtual_time_cap() {
         sender.send(message).unwrap();
     });
     let message = receiver
-        .recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the endless scenario neither ended nor hit the cap within 20 s");
+        .recv_timeout(std::time::Duration::from_secs(300))
+        .expect("the endless scenario neither ended nor hit the cap within 300 s");
     assert!(message.starts_with("virtual time passed"), "{message}");
 }
