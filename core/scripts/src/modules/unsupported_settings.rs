@@ -101,24 +101,33 @@ impl<'c> SupportedConfig<'c> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CopperRefill {
-    _checked: (),
+    count: i32,
 }
 
 impl CopperRefill {
-    pub fn locations(self, locations: &Locations<'_>) -> Vec<Location> {
+    pub fn count(self) -> i32 {
+        self.count
+    }
+
+    pub(crate) fn locations(self, locations: &Locations<'_>) -> Vec<Location> {
         locations.locate_refill_resource(RefillResourceEnum::Copper)
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RefillPlan {
-    Off,
-    Copper(CopperRefill),
+pub struct RefillPlan {
+    copper: Option<CopperRefill>,
 }
 
-pub fn refill_plan(per_server: &PerServerConfigPrefs) -> Result<RefillPlan, ExitReason> {
+impl RefillPlan {
+    pub fn copper(self) -> Option<CopperRefill> {
+        self.copper
+    }
+}
+
+fn refill_plan(per_server: &PerServerConfigPrefs) -> Result<RefillPlan, ExitReason> {
     if per_server.resources.is_empty() {
-        return Ok(RefillPlan::Off);
+        return Ok(RefillPlan { copper: None });
     }
     if per_server.resources != [RefillResourceEnum::Copper] {
         return Err(ExitReason::UnsupportedSetting(
@@ -130,7 +139,11 @@ pub fn refill_plan(per_server: &PerServerConfigPrefs) -> Result<RefillPlan, Exit
             UnsupportedSetting::RefillSelectedApple,
         ));
     }
-    Ok(RefillPlan::Copper(CopperRefill { _checked: () }))
+    Ok(RefillPlan {
+        copper: Some(CopperRefill {
+            count: per_server.copper_apple,
+        }),
+    })
 }
 
 pub fn bond_tracking_enabled(config: &BattleConfig, prefs: &dyn IPreferences) -> bool {
@@ -139,7 +152,7 @@ pub fn bond_tracking_enabled(config: &BattleConfig, prefs: &dyn IPreferences) ->
         && matches!(prefs.game_server(), GameServer::Kr | GameServer::Jp(_))
 }
 
-pub fn refuse_unsupported_run(
+fn refuse_unsupported_run(
     config: &BattleConfig,
     prefs: &dyn IPreferences,
 ) -> Result<RefillPlan, ExitReason> {

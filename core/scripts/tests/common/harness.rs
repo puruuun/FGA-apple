@@ -1483,7 +1483,15 @@ fn run_refill(r: &Run<'_, '_>, steps: &[String]) {
         let result: ScriptResult<String> = match step.as_str() {
             "refill" => refill.refill(r.fgo).map(|()| "ok".to_string()),
             "refills" => Ok(refill.times_refilled().to_string()),
-            "autoDecrement" => Ok(refill.current_apple_count_after(&r.host.prefs).to_string()),
+            "autoDecrement" => Ok(refill
+                .copper_count_after()
+                .unwrap_or_else(|| {
+                    r.host
+                        .prefs
+                        .selected_server_config_pref()
+                        .current_apple_count()
+                })
+                .to_string()),
             other => {
                 if let Some(ms) = other.strip_prefix("idle ") {
                     r.host.idle(ms.parse::<u64>().unwrap() * 1_000_000);

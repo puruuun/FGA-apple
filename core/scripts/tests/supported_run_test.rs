@@ -6,9 +6,7 @@ use std::path::Path;
 use scripts::entrypoints::auto_battle::{ExitReason, UnsupportedSetting};
 use scripts::enums::game_server_enum::{GameServer, GameServers};
 use scripts::enums::refill_resource_enum::RefillResourceEnum;
-use scripts::modules::unsupported_settings::{
-    RefillPlan, SupportedRun, bond_tracking_enabled, refill_plan,
-};
+use scripts::modules::unsupported_settings::{SupportedRun, bond_tracking_enabled};
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
@@ -39,13 +37,18 @@ fn check(
     global: &str,
     server: GameServer,
     per_server: PerServerConfigPrefs,
-) -> Result<RefillPlan, ExitReason> {
+) -> Result<Option<i32>, ExitReason> {
     let config = config_of(config);
     let prefs = prefs_of(global, server, per_server);
-    SupportedRun::check(&config, &prefs).map(|run| run.refill())
+    SupportedRun::check(&config, &prefs)
+        .map(|run| run.refill().copper().map(|copper| copper.count()))
 }
 
-fn refused(setting: UnsupportedSetting) -> Result<RefillPlan, ExitReason> {
+fn plan_of(per_server: PerServerConfigPrefs) -> Result<Option<i32>, ExitReason> {
+    check("{}", "{}", GameServer::Kr, per_server)
+}
+
+fn refused(setting: UnsupportedSetting) -> Result<Option<i32>, ExitReason> {
     Err(ExitReason::UnsupportedSetting(setting))
 }
 
@@ -54,7 +57,7 @@ fn the_default_configuration_is_accepted_on_every_server_with_refills_off() {
     for server in GameServers::VALUES {
         assert_eq!(
             check("{}", "{}", server, PerServerConfigPrefs::default()),
-            Ok(RefillPlan::Off),
+            Ok(None),
             "{server}"
         );
     }
@@ -63,10 +66,10 @@ fn the_default_configuration_is_accepted_on_every_server_with_refills_off() {
 #[test]
 fn copper_alone_with_copper_selected_is_the_only_refill_accepted() {
     use RefillResourceEnum::*;
-    let copper = refill_plan(&refill(&[Copper], Copper)).unwrap();
-    assert!(matches!(copper, RefillPlan::Copper(_)));
-    assert_eq!(refill_plan(&refill(&[], Gold)), Ok(RefillPlan::Off));
-    assert_eq!(refill_plan(&refill(&[], SQ)), Ok(RefillPlan::Off));
+    let copper = plan_of(refill(&[Copper], Copper)).unwrap();
+    assert_eq!(copper, Some(5));
+    assert_eq!(plan_of(refill(&[], Gold)), Ok(None));
+    assert_eq!(plan_of(refill(&[], SQ)), Ok(None));
     let resources_refused = Err(ExitReason::UnsupportedSetting(
         UnsupportedSetting::RefillResources,
     ));
@@ -85,14 +88,14 @@ fn copper_alone_with_copper_selected_is_the_only_refill_accepted() {
             vec![Copper, Bronze, Silver, Gold, SQ],
         ] {
             assert_eq!(
-                refill_plan(&refill(&resources, *selected)),
+                plan_of(refill(&resources, *selected)),
                 resources_refused,
                 "{resources:?} {selected:?}"
             );
         }
         if *selected != Copper {
             assert_eq!(
-                refill_plan(&refill(&[Copper], *selected)),
+                plan_of(refill(&[Copper], *selected)),
                 selected_refused,
                 "{selected:?}"
             );
@@ -210,7 +213,7 @@ fn boost_item_values_outside_the_four_items_are_accepted_as_disabled() {
                 GameServer::Kr,
                 PerServerConfigPrefs::default()
             ),
-            Ok(RefillPlan::Off),
+            Ok(None),
             "{value}"
         );
     }
@@ -245,11 +248,12 @@ fn the_bond_tracking_refusal_equals_the_originals_enabled_flag() {
             PerServerConfigPrefs::default(),
         );
         assert_eq!(bond_tracking_enabled(&config, &prefs), enabled, "{line}");
-        let result = SupportedRun::check(&config, &prefs).map(|run| run.refill());
+        let result = SupportedRun::check(&config, &prefs)
+            .map(|run| run.refill().copper().map(|copper| copper.count()));
         let expected = if enabled {
             refused(UnsupportedSetting::BondTracking)
         } else {
-            Ok(RefillPlan::Off)
+            Ok(None)
         };
         assert_eq!(result, expected, "{line}");
         lines += 1;
@@ -284,8 +288,8 @@ fn the_battle_refusals_come_before_the_run_refusals() {
 fn guard(
     resources: &[RefillResourceEnum],
     selected: RefillResourceEnum,
-) -> Result<RefillPlan, ExitReason> {
-    refill_plan(&PerServerConfigPrefs {
+) -> Result<Option<i32>, ExitReason> {
+    plan_of(PerServerConfigPrefs {
         resources: resources.to_vec(),
         selected_apple: selected,
         copper_apple: 5,
@@ -295,12 +299,12 @@ fn guard(
 }
 
 #[test]
-fn empty_resources_proceed_silently_with_or_without_flag() {
-    assert_eq!(guard(&[], RefillResourceEnum::Copper), Ok(RefillPlan::Off));
+fn empty_resources_proceed() {
+    assert_eq!(guard(&[], RefillResourceEnum::Copper), Ok(None));
 }
 
 #[test]
-fn copper_and_gold_is_refused_naming_both() {
+fn copper_and_gold_is_refused() {
     assert_eq!(
         guard(
             &[RefillResourceEnum::Copper, RefillResourceEnum::Gold],
@@ -311,7 +315,7 @@ fn copper_and_gold_is_refused_naming_both() {
 }
 
 #[test]
-fn gold_alone_is_refused_even_with_allow_refill() {
+fn gold_alone_is_refused() {
     assert_eq!(
         guard(&[RefillResourceEnum::Gold], RefillResourceEnum::Gold),
         refused(UnsupportedSetting::RefillResources)
@@ -319,7 +323,7 @@ fn gold_alone_is_refused_even_with_allow_refill() {
 }
 
 #[test]
-fn sq_alone_is_refused_even_with_allow_refill() {
+fn sq_alone_is_refused() {
     assert_eq!(
         guard(&[RefillResourceEnum::SQ], RefillResourceEnum::SQ),
         refused(UnsupportedSetting::RefillResources)
@@ -335,9 +339,9 @@ fn copper_resources_with_gold_selected_is_refused() {
 }
 
 #[test]
-fn copper_with_allow_refill_proceeds() {
-    assert!(matches!(
+fn copper_with_copper_selected_proceeds_capped_at_the_copper_count() {
+    assert_eq!(
         guard(&[RefillResourceEnum::Copper], RefillResourceEnum::Copper),
-        Ok(RefillPlan::Copper(_))
-    ));
+        Ok(Some(5))
+    );
 }

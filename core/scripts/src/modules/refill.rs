@@ -7,7 +7,6 @@ use crate::fgo_automata_api::FgoAutomataApi;
 use crate::i_script_messages::ScriptNotify;
 use crate::images::Images;
 use crate::modules::unsupported_settings::RefillPlan;
-use crate::prefs::i_preferences::IPreferences;
 use crate::script_error::ScriptResult;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,8 +30,8 @@ impl Refill {
     fn refill_once<A: AutomataApi>(&mut self, fgo: &FgoAutomataApi<'_, A>) -> ScriptResult<()> {
         let per_server_config_pref = fgo.prefs.selected_server_config_pref();
 
-        if let RefillPlan::Copper(copper) = self.plan
-            && self.times_refilled < per_server_config_pref.current_apple_count()
+        if let Some(copper) = self.plan.copper()
+            && self.times_refilled < copper.count()
         {
             for location in copper.locations(fgo.locations) {
                 fgo.api.click(location, 1)?;
@@ -67,7 +66,9 @@ impl Refill {
         Ok(())
     }
 
-    pub fn current_apple_count_after(&self, prefs: &dyn IPreferences) -> i32 {
-        prefs.selected_server_config_pref().current_apple_count() - self.times_refilled
+    pub fn copper_count_after(&self) -> Option<i32> {
+        self.plan
+            .copper()
+            .map(|copper| copper.count() - self.times_refilled)
     }
 }

@@ -215,3 +215,63 @@ fn every_refused_run_setting_reaches_no_screenshot_tap_or_log() {
         );
     }
 }
+
+#[test]
+fn the_cap_is_the_checked_copper_count_whatever_the_preferences_say_later() {
+    use scripts::entrypoints::auto_battle::ExitReason;
+    use scripts::enums::game_server_enum::GameServer;
+    use scripts::modules::refill::Refill;
+    use scripts::modules::unsupported_settings::SupportedRun;
+    use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
+    use scripts::prefs::pref_maker::PrefStore;
+    use scripts::prefs::preferences::{Preferences, PrefsCore};
+    use scripts::script_error::ScriptError;
+
+    let (recipe, _) = harness::scenario("refill_copper");
+    let running: String = recipe
+        .lines()
+        .filter(|line| !line.starts_with("perServer"))
+        .map(|line| format!("{line}\n"))
+        .collect::<String>()
+        .replacen(
+            "server Kr\n",
+            "server Kr\nperServer refill_resource_x [\"Copper\"]\nperServer selected_apple \"Gold\"\nperServer goldApple \"5\"\nperServer copperApple \"9\"\n",
+            1,
+        );
+    let checked = Preferences::new(
+        PrefsCore::from_store(&PrefStore::new()),
+        GameServer::Kr,
+        PerServerConfigPrefs {
+            resources: vec![RefillResourceEnum::Copper],
+            selected_apple: RefillResourceEnum::Copper,
+            copper_apple: 2,
+            gold_apple: 5,
+            ..PerServerConfigPrefs::default()
+        },
+    );
+    let host = harness::Host::new(&running);
+    let config = host.recipe.battle_config();
+    let run = SupportedRun::check(&config, &checked).unwrap();
+    let outcomes = harness::with_harness(&host, |r| {
+        let mut refill = Refill::new(run.refill());
+        let outcomes: Vec<Result<(), ScriptError>> = (0..4).map(|_| refill.refill(r.fgo)).collect();
+        (
+            outcomes,
+            refill.times_refilled(),
+            refill.copper_count_after(),
+        )
+    });
+    assert_eq!(outcomes.1, 2);
+    assert_eq!(outcomes.2, Some(0));
+    assert!(outcomes.0[0].is_ok() && outcomes.0[1].is_ok());
+    for later in &outcomes.0[2..] {
+        assert_eq!(later, &Err(ScriptError::BattleExit(ExitReason::APRanOut)));
+    }
+    let (copper, _, ok, _) = screen_taps();
+    let mut expected = Vec::new();
+    for _ in 0..2 {
+        expected.extend(copper.clone());
+        expected.push(ok.clone());
+    }
+    assert_eq!(taps(&host.trace()), expected);
+}
