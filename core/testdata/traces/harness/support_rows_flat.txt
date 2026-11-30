@@ -1,0 +1,19 @@
+0 screenshot flat
+= bounds -
+40000000 screenshot flat
+80000000 screenshot flat
+120000000 screenshot flat
+= friend false
+160000000 screenshot flat
+= star 364,340,40,170 false
+200000000 screenshot flat
+= grand 429,460,60,60 false
+240000000 screenshot flat
+= star 364,770,40,170 false
+280000000 screenshot flat
+= grand 429,890,60,60 false
+320000000 screenshot flat
+= star 364,1200,40,170 false
+360000000 screenshot flat
+= grand 429,1320,60,60 false
+= end

@@ -12,11 +12,13 @@ use std::time::Duration;
 use automata::{
     AutomataApi, AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
     HighlightColor, Location, Match, OcrService, OcrText, Pattern, PlatformImpl, PlatformPrefs,
-    RealClicker, RealHighlighter, RealImageMatcher, RealScale, RealTransformer, RealWaiter, Region,
-    Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size, Sleep,
-    StandardAutomataApi, TextLineOcrOptions, Transformer, VisionPattern,
+    RealClicker, RealHighlighter, RealImageMatcher, RealScale, RealSwiper, RealTransformer,
+    RealWaiter, Region, Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size,
+    Sleep, StandardAutomataApi, Swiper, TextLineOcrOptions, Transformer, VisionPattern,
 };
+use scripts::entrypoints::auto_battle::is_in_support;
 use scripts::enums::game_server_enum::GameServer;
+use scripts::enums::support_class::SupportClass;
 use scripts::fgo_automata_api::FgoAutomataApi;
 use scripts::fgo_game_area_manager::FgoGameAreaManager;
 use scripts::i_image_loader::IImageLoader;
@@ -55,10 +57,15 @@ use scripts::modules::card_swap_icon::CardSwapIcon;
 use scripts::modules::caster::{Caster, CasterOps, DEFAULT_ANIMATION_TIMEOUT};
 use scripts::modules::command_hand::CommandHand;
 use scripts::modules::command_start_gate::CommandStartGate;
+use scripts::modules::connection_retry::ConnectionRetry;
 use scripts::modules::servant_tracker::ServantTracker;
 use scripts::modules::shuffle_until::{BattleHand, ShuffleUntil};
 use scripts::modules::skill_spam::SkillSpam;
 use scripts::modules::stage_tracker::StageTracker;
+use scripts::modules::support_class_picker::SupportClassPicker;
+use scripts::modules::support_screen::{RealSupportScreen, SupportScreen};
+use scripts::modules::support_screen_refresher::SupportScreenRefresher;
+use scripts::modules::support_selection_loop::SupportSelectionLoop;
 use scripts::modules::unsupported_settings::SupportedConfig;
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
@@ -66,16 +73,27 @@ use scripts::prefs::i_preferences::IPreferences;
 use scripts::prefs::per_server_config_prefs::PerServerConfigPrefs;
 use scripts::prefs::preferences::{Preferences, PrefsCore};
 use scripts::script_error::{ScriptError, ScriptResult};
+use scripts::support_selection::first_support_selection::FirstSupportSelection;
+use scripts::support_selection::manual_support_selection::ManualSupportSelection;
+use scripts::support_selection::support_bounds_finder::{SupportBounds, SupportBoundsFinder};
+use scripts::support_selection::support_friend_checker::SupportFriendChecker;
+use scripts::support_selection::support_selection_grand_checker::SupportSelectionGrandChecker;
+use scripts::support_selection::support_selection_provider::SupportSelectionProvider;
+use scripts::support_selection::support_selection_star_checker::SupportSelectionStarChecker;
+use scripts::support_selection::support_skill_level_reader::SupportSkillLevelReader;
 use vision::{CvPattern, GrayImage};
 
 pub const SCREEN_WIDTH: usize = 1280;
 pub const SCREEN_HEIGHT: usize = 720;
 const SCREENSHOT_NS: u64 = 40_000_000;
 const CLICK_NS: u64 = 120_000_000;
+const SWIPE_NS: u64 = 400_000_000;
+const MAX_VIRTUAL_NS: u64 = 600_000_000_000;
 pub const TIE_BAND: f64 = 1e-5;
 pub const SCORE_TOLERANCE: f64 = 0.01;
 const CANDIDATE_SIMILARITY: f64 = 0.5;
 const CANDIDATES: usize = 3;
+const BOUNDS_CANDIDATES: usize = 6;
 
 pub fn core_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -96,6 +114,7 @@ pub struct Recipe {
     per_server: Vec<(String, serde_json::Value)>,
     pub exit_at: Option<u64>,
     pub stop_after_at: Option<u64>,
+    pub screenshot_fails_at: Option<u64>,
 }
 
 impl Recipe {
@@ -108,6 +127,7 @@ impl Recipe {
         let mut per_server = Vec::new();
         let mut exit_at = None;
         let mut stop_after_at = None;
+        let mut screenshot_fails_at = None;
         for raw in text.lines() {
             let line = raw.trim();
             if line.is_empty() {
@@ -159,7 +179,11 @@ impl Recipe {
                     other => panic!("rule {other}"),
                 }),
                 "step" => steps.push(line.trim_start_matches("step ").to_string()),
-                "candidates" => assert!(matches!(words[1], "menu" | "close")),
+                "candidates" => assert!(matches!(words[1], "menu" | "close" | "bounds")),
+                "screenshotFails" => {
+                    assert_eq!(words[1], "at");
+                    screenshot_fails_at = Some(words[2].parse::<u64>().unwrap() * 1_000_000);
+                }
                 other => panic!("recipe line {other}"),
             }
         }
@@ -172,6 +196,7 @@ impl Recipe {
             per_server,
             exit_at,
             stop_after_at,
+            screenshot_fails_at,
         }
     }
 
@@ -302,6 +327,49 @@ impl TemplateAssets for HarnessAssets {
         };
         Ok(VisionPattern::new(pattern, tag))
     }
+
+    fn support_files(
+        &self,
+        kind: scripts::support_image_kind::SupportImageKind,
+        name: &str,
+    ) -> AutomataResult<Vec<String>> {
+        let kind_dir = match kind {
+            scripts::support_image_kind::SupportImageKind::Servant => "servant",
+            scripts::support_image_kind::SupportImageKind::CE => "ce",
+            scripts::support_image_kind::SupportImageKind::Friend => "friend",
+            scripts::support_image_kind::SupportImageKind::NoblePhantasm => "np",
+        };
+        let relative = format!("support/{kind_dir}/{name}");
+        let target = self.root.join(&relative);
+        if target.is_dir() {
+            let mut names: Vec<String> = fs::read_dir(&target)
+                .map_err(|e| AutomataError::Platform(e.to_string()))?
+                .filter_map(|e| e.ok()?.file_name().into_string().ok())
+                .filter(|n| n.to_lowercase().ends_with(".png"))
+                .collect();
+            names.sort();
+            Ok(names
+                .into_iter()
+                .map(|n| format!("{relative}/{n}"))
+                .collect())
+        } else if target.is_file() {
+            Ok(vec![relative])
+        } else {
+            Ok(Vec::new())
+        }
+    }
+
+    fn open_support(
+        &self,
+        path: &str,
+        _is_color: bool,
+        tag: &str,
+    ) -> AutomataResult<VisionPattern> {
+        Ok(VisionPattern::new(
+            CvPattern::new(read_gray(&self.root.join(path))),
+            tag,
+        ))
+    }
 }
 
 pub type Loader = ImageLoader<HarnessAssets>;
@@ -319,6 +387,7 @@ pub struct Host {
     pub exit_requested: Cell<bool>,
     pub screenshots: Cell<u32>,
     stop_after_fired: Cell<bool>,
+    screenshot_failed: Cell<bool>,
 }
 
 fn image_by_name(name: &str) -> Images {
@@ -354,6 +423,7 @@ impl Host {
             exit_requested: Cell::new(false),
             screenshots: Cell::new(0),
             stop_after_fired: Cell::new(false),
+            screenshot_failed: Cell::new(false),
         })
     }
 
@@ -373,6 +443,10 @@ impl Host {
 
     fn advance(&self, nanos: u64) {
         self.now.set(self.now.get() + nanos);
+        assert!(
+            self.now.get() <= MAX_VIRTUAL_NS,
+            "virtual time passed {MAX_VIRTUAL_NS} ns"
+        );
         if let Some(at) = self.recipe.stop_after_at
             && !self.stop_after_fired.get()
             && self.now.get() >= at
@@ -467,6 +541,13 @@ impl ScreenshotService<VisionPattern> for Host {
         if self.fail_screenshots.get() {
             return Err(AutomataError::Platform("screenshot failed".to_string()));
         }
+        if let Some(at) = self.recipe.screenshot_fails_at
+            && !self.screenshot_failed.get()
+            && self.now.get() >= at
+        {
+            self.screenshot_failed.set(true);
+            return Err(AutomataError::Platform("screenshot failed".to_string()));
+        }
         let name = self.current_frame();
         let frame = self.compose(&name)?;
         self.record(&format!("screenshot {name}"));
@@ -476,8 +557,13 @@ impl ScreenshotService<VisionPattern> for Host {
 }
 
 impl GestureService for Host {
-    fn swipe(&self, _start: Location, _end: Location) -> AutomataResult<()> {
-        Err(AutomataError::Unsupported("swipe"))
+    fn swipe(&self, start: Location, end: Location) -> AutomataResult<()> {
+        self.record(&format!(
+            "swipe {},{} {},{}",
+            start.x, start.y, end.x, end.y
+        ));
+        self.advance(SWIPE_NS);
+        Ok(())
     }
 
     fn scroll(&self, _start: Location, _end: Location) -> AutomataResult<()> {
@@ -619,6 +705,7 @@ pub struct Run<'r, 'a> {
     pub transform: &'r dyn Transformer,
     pub transforms: Transforms,
     pub state: &'r mut BattleState<VisionPattern>,
+    pub swipe: &'r dyn Swiper,
 }
 
 pub fn with_harness<T>(host: &Rc<Host>, body: impl FnOnce(Run<'_, '_>) -> T) -> T {
@@ -677,12 +764,14 @@ pub fn with_harness<T>(host: &Rc<Host>, body: impl FnOnce(Run<'_, '_>) -> T) -> 
     let fgo = FgoAutomataApi::new(&api, &h.prefs, &h.images, &locations, &messages);
     let clock: Rc<dyn Clock> = Rc::clone(host) as Rc<dyn Clock>;
     let mut state = BattleState::new(clock);
+    let swipe = RealSwiper::new(h, h, &transform);
     body(Run {
         host: h,
         fgo: &fgo,
         transform: &transform,
         transforms: transforms.clone(),
         state: &mut state,
+        swipe: &swipe,
     })
 }
 
@@ -1264,6 +1353,13 @@ pub fn run(recipe_text: &str) -> Vec<String> {
         let steps = r.host.recipe.steps.clone();
         if steps
             .iter()
+            .any(|step| SUPPORT_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
+        {
+            run_support(&r, &steps, Rc::clone(&host) as Rc<dyn Clock>);
+            return;
+        }
+        if steps
+            .iter()
             .any(|step| BATTLE_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
         {
             let config = r.host.recipe.battle_config();
@@ -1294,6 +1390,202 @@ pub fn run(recipe_text: &str) -> Vec<String> {
         r.host.push(ending);
     });
     host.trace()
+}
+
+pub const SUPPORT_STEPS: [&str; 22] = [
+    "isInSupport",
+    "refreshAvailable",
+    "dialog",
+    "noSupports",
+    "someSupports",
+    "listLoaded",
+    "scrollDown",
+    "scrollToTop",
+    "class",
+    "needsRetry",
+    "retry",
+    "waitLoad",
+    "waitLoadCatching",
+    "refresh",
+    "select",
+    "first",
+    "bounds",
+    "friend",
+    "friendRow",
+    "star",
+    "grand",
+    "skills",
+];
+
+pub fn region_text(r: Region) -> String {
+    format!("{},{},{},{}", r.x(), r.y(), r.width(), r.height())
+}
+
+fn parse_region(text: &str) -> Region {
+    let n: Vec<i32> = text.split(',').map(|v| v.parse().unwrap()).collect();
+    Region::new(n[0], n[1], n[2], n[3]).unwrap()
+}
+
+fn support_step(
+    r: &Run<'_, '_>,
+    screen: &dyn SupportScreen,
+    refresher: &SupportScreenRefresher<'_, Api<'_>>,
+    picker: SupportClassPicker<'_>,
+    bounds: &mut Vec<SupportBounds>,
+    step: &str,
+) -> ScriptResult<String> {
+    let w: Vec<&str> = step.split(' ').collect();
+    Ok(match w[0] {
+        "isInSupport" => is_in_support(r.fgo)?.to_string(),
+        "refreshAvailable" => screen.refresh_available()?.to_string(),
+        "dialog" => screen.is_any_dialog_open()?.to_string(),
+        "noSupports" => screen.no_supports_present()?.to_string(),
+        "someSupports" => screen.some_supports_present()?.to_string(),
+        "listLoaded" => screen.is_list_loaded()?.to_string(),
+        "scrollDown" => {
+            screen.scroll_down()?;
+            "ok".to_string()
+        }
+        "scrollToTop" => {
+            screen.scroll_to_top()?;
+            "ok".to_string()
+        }
+        "class" => {
+            screen.click(SupportClass::from_name(w[1]).unwrap())?;
+            "ok".to_string()
+        }
+        "needsRetry" => ConnectionRetry::new().needs_to_retry(r.fgo)?.to_string(),
+        "retry" => {
+            ConnectionRetry::new().retry(r.fgo)?;
+            "ok".to_string()
+        }
+        "waitLoad" => {
+            refresher.wait_for_support_screen_to_load()?;
+            "ok".to_string()
+        }
+        "waitLoadCatching" => match refresher.wait_for_support_screen_to_load() {
+            Ok(()) => "ok".to_string(),
+            Err(error) if !error.is_script_abort() => "failed".to_string(),
+            Err(error) => return Err(error),
+        },
+        "refresh" => {
+            refresher.refresh_support_list()?;
+            "ok".to_string()
+        }
+        "select" => {
+            let support_loop =
+                SupportSelectionLoop::new(screen, r.fgo.prefs.support(), refresher, picker);
+            let found = if w[1] == "First" {
+                support_loop.select(&mut FirstSupportSelection::new(r.fgo))?
+            } else {
+                support_loop.select(&mut ManualSupportSelection)?
+            };
+            found.to_string()
+        }
+        "first" => format!("{:?}", FirstSupportSelection::new(r.fgo).select()?),
+        "bounds" => {
+            *bounds = SupportBoundsFinder::new().all(r.fgo)?;
+            if bounds.is_empty() {
+                "-".to_string()
+            } else {
+                bounds
+                    .iter()
+                    .map(|b| region_text(b.region))
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            }
+        }
+        "friend" => SupportFriendChecker::new()
+            .is_friend(r.fgo, None)?
+            .to_string(),
+        "friendRow" => SupportFriendChecker::new()
+            .is_friend(r.fgo, Some(bounds[w[1].parse::<usize>().unwrap()]))?
+            .to_string(),
+        "star" => SupportSelectionStarChecker::new()
+            .is_star_present(r.fgo, parse_region(w[1]))?
+            .to_string(),
+        "grand" => SupportSelectionGrandChecker::new()
+            .is_grand_present(r.fgo, parse_region(w[1]))?
+            .to_string(),
+        "skills" => SupportSkillLevelReader::new()
+            .read(
+                r.fgo,
+                bounds[w[1].parse::<usize>().unwrap()],
+                w[2] == "append",
+            )?
+            .iter()
+            .map(bool::to_string)
+            .collect::<Vec<_>>()
+            .join(","),
+        "idle" => {
+            r.host.idle(w[1].parse::<u64>().unwrap() * 1_000_000);
+            "ok".to_string()
+        }
+        other => panic!("support step {other}"),
+    })
+}
+
+fn run_support(r: &Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
+    let config = r.host.recipe.battle_config();
+    let supported = match SupportedConfig::check(&config, r.fgo.prefs.game_server()) {
+        Ok(supported) => supported,
+        Err(reason) => {
+            r.host
+                .push(format!("= error {}", variant_name(format!("{reason:?}"))));
+            return;
+        }
+    };
+    let screen = RealSupportScreen::new(r.fgo, r.swipe);
+    let picker = SupportClassPicker::new(&screen, supported);
+    let refresher =
+        SupportScreenRefresher::new(r.fgo, &screen, ConnectionRetry::new(), picker, clock);
+    let mut bounds = Vec::new();
+    for step in steps {
+        match support_step(r, &screen, &refresher, picker, &mut bounds, step) {
+            Ok(value) => r.host.push(format!("= {step} {value}")),
+            Err(error) => {
+                r.host.push(ending_of(&error));
+                return;
+            }
+        }
+    }
+    r.host.push("= end".to_string());
+}
+
+pub fn bounds_candidates(recipe_text: &str) -> Candidates {
+    let host = Host::new(recipe_text);
+    with_harness(&host, |r| {
+        let search = r.fgo.locations.support.confirm_setup_button_region;
+        let image_region = r.transform.to_image(search).unwrap();
+        let template = r
+            .host
+            .images
+            .get(Images::SupportConfirmSetupButton, None)
+            .unwrap();
+        r.host
+            .recipe
+            .frame_names()
+            .into_iter()
+            .map(|name| {
+                let frame = r.host.compose(&name).unwrap();
+                let cropped = frame.crop(image_region).unwrap();
+                let list = cropped
+                    .find_matches(&template, CANDIDATE_SIMILARITY)
+                    .unwrap()
+                    .take(BOUNDS_CANDIDATES)
+                    .map(|found| {
+                        let found = found.unwrap();
+                        Candidate {
+                            x: found.region.x(),
+                            y: found.region.y(),
+                            score: found.score,
+                        }
+                    })
+                    .collect();
+                (name, list)
+            })
+            .collect()
+    })
 }
 
 pub fn frame_hashes(recipe_text: &str) -> Vec<String> {

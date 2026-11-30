@@ -1,0 +1,19 @@
+0 screenshot near_flat
+= bounds -
+40000000 screenshot near_flat
+80000000 screenshot near_flat
+120000000 screenshot near_flat
+= friend false
+160000000 screenshot near_flat
+= star 364,340,40,170 false
+200000000 screenshot near_flat
+= grand 429,460,60,60 false
+240000000 screenshot near_flat
+= star 364,770,40,170 false
+280000000 screenshot near_flat
+= grand 429,890,60,60 false
+320000000 screenshot near_flat
+= star 364,1200,40,170 false
+360000000 screenshot near_flat
+= grand 429,1320,60,60 false
+= end

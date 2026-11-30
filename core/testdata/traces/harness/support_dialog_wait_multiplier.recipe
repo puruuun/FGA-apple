@@ -1,0 +1,15 @@
+screen 1280 720
+server Kr
+pref wait_multiplier 150
+pref support_max_updates_x 0
+frame dialog 60
+paste 22 17 SupportScreen
+paste 1112 205 SupportConfirmSetupButton
+frame loaded 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+show loaded at 2500
+step waitLoad
+step select First

@@ -1,6 +1,21 @@
 use std::fmt;
+use std::time::Duration;
 
+use automata::{AutomataApi, AutomataResult};
+
+use crate::fgo_automata_api::FgoAutomataApi;
+use crate::images::Images;
 use crate::modules::shuffle_until::ShuffleEndReason;
+
+pub fn is_in_support<A: AutomataApi>(fgo: &FgoAutomataApi<'_, A>) -> AutomataResult<bool> {
+    let image = fgo.images.get(Images::SupportScreen, None)?;
+    fgo.api.exists(
+        fgo.locations.support.screen_check_region,
+        &image,
+        Duration::ZERO,
+        Some(0.85),
+    )
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExitReason {

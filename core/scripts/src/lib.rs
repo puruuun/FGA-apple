@@ -60,6 +60,7 @@ pub mod modules {
     pub mod skill_level_flow;
     pub mod skill_spam;
     pub mod stage_tracker;
+    pub mod support;
     pub mod support_class_picker;
     pub mod support_screen;
     pub mod support_screen_refresher;
@@ -69,4 +70,5 @@ pub mod modules {
 }
 pub mod script_error;
 pub mod script_log;
+pub mod support_image_kind;
 pub mod support_selection;

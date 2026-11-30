@@ -1,0 +1,17 @@
+0 screenshot dialog
+40000000 screenshot dialog
+80000000 sleep 1000000000
+1080000000 sleep 100000000
+1180000000 screenshot dialog
+1220000000 screenshot dialog
+1260000000 sleep 1000000000
+2260000000 sleep 100000000
+2360000000 screenshot dialog
+2400000000 screenshot dialog
+2440000000 sleep 1000000000
+3440000000 sleep 100000000
+3540000000 screenshot loaded
+3580000000 screenshot loaded
+3620000000 screenshot loaded
+= waitLoad ok
+= end

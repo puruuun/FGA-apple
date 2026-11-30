@@ -1,0 +1,92 @@
+0 screenshot loaded
+= refreshAvailable false
+40000000 screenshot loaded
+= dialog false
+80000000 screenshot loaded
+= noSupports false
+120000000 screenshot loaded
+= someSupports true
+160000000 screenshot loaded
+= listLoaded true
+= idle 3000 ok
+3200000000 screenshot guest_only
+= refreshAvailable false
+3240000000 screenshot guest_only
+= dialog false
+3280000000 screenshot guest_only
+= noSupports false
+3320000000 screenshot guest_only
+3360000000 screenshot guest_only
+= someSupports true
+3400000000 screenshot guest_only
+= listLoaded true
+= idle 3000 ok
+6440000000 screenshot not_found
+= refreshAvailable false
+6480000000 screenshot not_found
+= dialog false
+6520000000 screenshot not_found
+= noSupports true
+6560000000 screenshot not_found
+6600000000 screenshot not_found
+= someSupports false
+6640000000 screenshot not_found
+= listLoaded true
+= idle 3000 ok
+9680000000 screenshot dialog
+= refreshAvailable false
+9720000000 screenshot dialog
+= dialog true
+9760000000 screenshot dialog
+= noSupports false
+9800000000 screenshot dialog
+= someSupports true
+9840000000 screenshot dialog
+= listLoaded true
+= idle 3000 ok
+12880000000 screenshot refresh_shown
+= refreshAvailable true
+12920000000 screenshot refresh_shown
+= dialog false
+12960000000 screenshot refresh_shown
+= noSupports false
+13000000000 screenshot refresh_shown
+= someSupports true
+13040000000 screenshot refresh_shown
+= listLoaded true
+= idle 3000 ok
+16080000000 screenshot flat
+= refreshAvailable false
+16120000000 screenshot flat
+= dialog true
+16160000000 screenshot flat
+= noSupports false
+16200000000 screenshot flat
+16240000000 screenshot flat
+= someSupports false
+16280000000 screenshot flat
+= listLoaded false
+= idle 3000 ok
+19320000000 screenshot near_flat
+= refreshAvailable false
+19360000000 screenshot near_flat
+= dialog true
+19400000000 screenshot near_flat
+= noSupports false
+19440000000 screenshot near_flat
+19480000000 screenshot near_flat
+= someSupports false
+19520000000 screenshot near_flat
+= listLoaded false
+= idle 3000 ok
+22560000000 screenshot button_covered
+= refreshAvailable false
+22600000000 screenshot button_covered
+= dialog false
+22640000000 screenshot button_covered
+= noSupports false
+22680000000 screenshot button_covered
+= someSupports true
+22720000000 screenshot button_covered
+= listLoaded true
+= end

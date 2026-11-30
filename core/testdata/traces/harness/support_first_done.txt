@@ -1,0 +1,10 @@
+0 screenshot loaded
+40000000 screenshot loaded
+80000000 screenshot loaded
+120000000 sleep 500000000
+620000000 screenshot loaded
+660000000 sleep 500000000
+1160000000 click 640,250 x1
+1280000000 screenshot party
+= select First true
+= end

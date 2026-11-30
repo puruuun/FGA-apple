@@ -1,0 +1,6 @@
+0 screenshot loaded
+40000000 screenshot loaded
+80000000 screenshot loaded
+120000000 sleep 500000000
+620000000 screenshot loaded
+= error SupportSelectionManual

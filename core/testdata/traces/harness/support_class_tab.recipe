@@ -1,0 +1,12 @@
+screen 1280 720
+server Kr
+pref support_max_updates_x 1
+config autoskill_support_class "Saber"
+config also_check_all true
+frame loaded 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+paste 913 126 SupportRefresh
+step select First

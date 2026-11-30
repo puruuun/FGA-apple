@@ -1,0 +1,12 @@
+screen 1280 720
+server Kr
+frame loaded 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+frame covered_6 60
+paste 22 17 SupportScreen
+fill 22 17 6 166 200
+show covered_6 after click 1
+step first

@@ -1,0 +1,9 @@
+screen 1280 720
+server Kr
+pref support_max_updates_x 2
+frame not_found 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 570 425 SupportNotFound
+paste 913 126 SupportRefresh
+step select First

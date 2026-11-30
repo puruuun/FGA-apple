@@ -1,0 +1,21 @@
+0 screenshot screen
+= isInSupport true
+= idle 1000 ok
+1040000000 screenshot covered_4
+= isInSupport true
+= idle 1000 ok
+2080000000 screenshot covered_16
+= isInSupport false
+= idle 1000 ok
+3120000000 screenshot flat
+= isInSupport false
+= idle 1000 ok
+4160000000 screenshot near_flat
+= isInSupport false
+= idle 1000 ok
+5200000000 screenshot moved
+= isInSupport true
+= idle 1000 ok
+6240000000 screenshot covered_6
+= isInSupport false
+= end

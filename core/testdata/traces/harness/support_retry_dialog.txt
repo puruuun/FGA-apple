@@ -1,0 +1,13 @@
+0 screenshot retry
+= needsRetry true
+40000000 screenshot retry
+80000000 click 825,575 x1
+200000000 sleep 2000000000
+2200000000 sleep 100000000
+2300000000 screenshot loaded
+2340000000 screenshot loaded
+2380000000 screenshot loaded
+= waitLoad ok
+2420000000 screenshot loaded
+= needsRetry false
+= end

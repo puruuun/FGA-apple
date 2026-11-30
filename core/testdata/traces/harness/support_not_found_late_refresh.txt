@@ -1,0 +1,25 @@
+0 screenshot not_found
+40000000 screenshot not_found
+80000000 screenshot not_found
+= waitLoad ok
+= idle 4000 ok
+4120000000 screenshot not_found
+4160000000 notify SupportListUpdatingIn
+4160000000 sleep 5960000000
+10120000000 click 933,130 x1
+10240000000 sleep 1000000000
+11240000000 click 740,555 x1
+11360000000 screenshot not_found
+11400000000 screenshot not_found
+11440000000 screenshot not_found
+= refresh ok
+= idle 9960 ok
+21440000000 screenshot not_found
+21480000000 click 933,130 x1
+21600000000 sleep 1000000000
+22600000000 click 740,555 x1
+22720000000 screenshot not_found
+22760000000 screenshot not_found
+22800000000 screenshot not_found
+= refresh ok
+= end

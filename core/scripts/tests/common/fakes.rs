@@ -283,6 +283,16 @@ impl IImageLoader for NamedImages {
     }
 
     fn clear_image_cache(&self) {}
+
+    fn load_support_pattern(
+        &self,
+        _kind: scripts::support_image_kind::SupportImageKind,
+        _name: &str,
+    ) -> AutomataResult<Vec<Rc<VisionPattern>>> {
+        Err(automata::AutomataError::Unsupported("support images"))
+    }
+
+    fn clear_support_cache(&self) {}
 }
 
 #[derive(Default)]
