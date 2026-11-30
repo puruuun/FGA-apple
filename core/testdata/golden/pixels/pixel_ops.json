@@ -174,21 +174,21 @@
     },
     {
       "matches": [],
-      "name": "area2_13_2048x1536",
+      "name": "area1_6_2048x1536",
       "randomAlpha": false,
-      "ratio": 0.46875,
+      "ratio": 0.625,
       "screen": "2048x1536",
       "source": {"height": 96, "width": 128},
-      "target": {"height": 45, "width": 60}
+      "target": {"height": 60, "width": 80}
     },
     {
       "matches": [],
-      "name": "area2_84_2732x2048",
+      "name": "area2_134_2732x2048",
       "randomAlpha": false,
-      "ratio": 0.3515625,
+      "ratio": 0.46875,
       "screen": "2732x2048",
       "source": {"height": 128, "width": 171},
-      "target": {"height": 45, "width": 60}
+      "target": {"height": 60, "width": 80}
     },
     {
       "matches": [],

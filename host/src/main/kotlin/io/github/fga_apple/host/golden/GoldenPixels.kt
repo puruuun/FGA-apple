@@ -53,8 +53,8 @@ object GoldenPixels {
         PixelCase("area1_6375_2556x1179", "2556x1179", 213, 131, 80, 3),
         PixelCase("area1_675_2622x1206", "2622x1206", 291, 134, 80, 3),
         PixelCase("area1_79_2796x1290", "2796x1290", 200, 129, 72, 0),
-        PixelCase("area2_13_2048x1536", "2048x1536", 128, 96, 45, 0),
-        PixelCase("area2_84_2732x2048", "2732x2048", 171, 128, 45, 0),
+        PixelCase("area1_6_2048x1536", "2048x1536", 128, 96, 60, 0),
+        PixelCase("area2_134_2732x2048", "2732x2048", 171, 128, 60, 0),
         PixelCase("area2_22_3840x1600", "3840x1600", 240, 100, 45, 0),
         PixelCase("area3", "3840x2160", 276, 162, 54, 2),
         PixelCase("area4", "5760x2880", 332, 164, 41, 0),
@@ -295,6 +295,7 @@ object GoldenPixels {
             "thresholds" to thresholds
         )
         File(golden, "pixel_ops.json").writeText(GoldenJson.write(document), Charsets.UTF_8)
+        GoldenRealSize.write(File(golden, "real_size.json"))
         println("grayTable ${hashes.values.first()}")
     }
 }

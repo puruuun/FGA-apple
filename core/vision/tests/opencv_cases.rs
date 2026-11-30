@@ -570,3 +570,61 @@ fn a_constant_template_scores_zero_over_flat_and_textured_windows_as_in_opencv()
         actual.max_loc()
     );
 }
+
+#[test]
+fn a_two_pixel_template_over_windows_one_level_apart_scores_one_as_in_opencv() {
+    let image = CvPattern::new(gray(56, 1, (200..=255).collect()));
+    let rising = map(&image, &CvPattern::new(gray(2, 1, vec![10, 20])));
+    assert_eq!((rising.width(), rising.height()), (55, 1));
+    assert_all(&rising, 1.0);
+    let falling = map(&image, &CvPattern::new(gray(2, 1, vec![20, 10])));
+    assert_all(&falling, -1.0);
+    let top = CvPattern::new(gray(2, 1, vec![254, 255]));
+    assert_all(&map(&top, &CvPattern::new(gray(2, 1, vec![10, 20]))), 1.0);
+}
+
+const WIDE_SCORES: [f64; 11] = [
+    0.0010339306900277734,
+    -0.0021913889795541763,
+    0.0010247771861031651,
+    0.0010247771861031651,
+    0.9176231622695923,
+    -0.0005924596334807575,
+    0.0010156237985938787,
+    -0.0030000030528753996,
+    0.0010247740428894758,
+    0.005849008448421955,
+    -0.003799460595473647,
+];
+
+#[test]
+fn a_template_wider_than_a_u32_dot_product_holds_matches_opencv() {
+    let width = 70000;
+    let high = |seed: u32, count: usize| -> Vec<u8> {
+        noise(seed, count, 1)
+            .into_iter()
+            .map(|z| if z % 16 == 0 { 255 - z / 16 } else { 255 })
+            .collect()
+    };
+    let templ = high(5, width);
+    let mut pixels = high(9, width + 10);
+    for ((cell, &t), z) in pixels[4..4 + width]
+        .iter_mut()
+        .zip(&templ)
+        .zip(noise(7, width, 1))
+    {
+        *cell = (i32::from(t) + i32::from(z % 5) - 2).clamp(0, 255) as u8;
+    }
+    let actual = map(
+        &CvPattern::new(gray(width + 10, 1, pixels)),
+        &CvPattern::new(gray(width, 1, templ)),
+    );
+    assert_eq!((actual.width(), actual.height()), (11, 1));
+    for (x, &expected) in WIDE_SCORES.iter().enumerate() {
+        let got = f64::from(actual.get(x, 0).unwrap());
+        assert!(
+            (got - expected).abs() <= TOLERANCE,
+            "({x}, 0): {got} expected {expected}"
+        );
+    }
+}
