@@ -6,9 +6,11 @@ use std::time::Duration;
 
 use automata::PlatformPrefs;
 
+use super::i_added_feature_tuning::FeatureTuning;
 use super::i_preferences::IPreferences;
 use super::per_server_config_prefs::PerServerConfigPrefs;
 use super::pref_maker::{PrefMaker, PrefStore, PrefType};
+use super::support_preferences_common::SupportPreferencesCommon;
 use crate::enums::game_server_enum::GameServer;
 
 const MASTER_SKILL_MENU_DELAY_DEFAULT_MS: i32 = 1500;
@@ -45,6 +47,10 @@ pub struct PrefsCore {
     pub wait_before_cards: i32,
     pub swipe_multiplier: i32,
     pub stop_after_this_run: bool,
+    pub support_swipes_per_update: i32,
+    pub support_max_updates: i32,
+    pub mlb_similarity: i32,
+    pub added_tuning_support_similarity: i32,
 }
 
 impl PrefsCore {
@@ -71,6 +77,10 @@ impl PrefsCore {
         let wait_before_cards = maker.int("wait_before_cards", 2000);
         let swipe_multiplier = maker.int("swipe_multiplier", 100);
         let stop_after_this_run = maker.bool("stop_after_this_run", false);
+        let support_swipes_per_update = maker.int("support_swipes_per_update_x", 10);
+        let support_max_updates = maker.int("support_max_updates_x", 20);
+        let mlb_similarity = maker.int("mlb_similarity", 70);
+        let added_tuning_support_similarity = maker.int("added_tuning_support_similarity", 0);
         PrefsCore {
             debug_mode,
             min_similarity,
@@ -83,6 +93,10 @@ impl PrefsCore {
             wait_before_cards,
             swipe_multiplier,
             stop_after_this_run,
+            support_swipes_per_update,
+            support_max_updates,
+            mlb_similarity,
+            added_tuning_support_similarity,
         }
     }
 }
@@ -220,5 +234,19 @@ impl IPreferences for Preferences {
 
     fn update_completed_runs(&self, runs: i32) {
         self.completed_runs.set(Some(runs));
+    }
+
+    fn support(&self) -> SupportPreferencesCommon {
+        SupportPreferencesCommon {
+            mlb_similarity: f64::from(self.prefs.mlb_similarity) / 100.0,
+            swipes_per_update: self.prefs.support_swipes_per_update,
+            max_updates: self.prefs.support_max_updates,
+        }
+    }
+
+    fn support_tuning(&self) -> FeatureTuning {
+        FeatureTuning {
+            similarity_offset_percent: self.prefs.added_tuning_support_similarity,
+        }
     }
 }

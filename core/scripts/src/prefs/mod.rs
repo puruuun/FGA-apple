@@ -1,6 +1,7 @@
 pub mod battle_config;
 pub mod battle_config_file;
 pub mod execution_profile;
+pub mod i_added_feature_tuning;
 pub mod i_preferences;
 pub mod per_server_config_prefs;
 pub mod pref_maker;
