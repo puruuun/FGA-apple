@@ -146,6 +146,35 @@ fn refill_plan(per_server: &PerServerConfigPrefs) -> Result<RefillPlan, ExitReas
     })
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct QuestItemsPlan {
+    keep_off: bool,
+}
+
+impl QuestItemsPlan {
+    pub fn keeps_items_off(self) -> bool {
+        self.keep_off
+    }
+}
+
+pub fn quest_items_active(prefs: &dyn IPreferences) -> bool {
+    !prefs.ignore_quest_item_usage()
+        && matches!(prefs.game_server(), GameServer::Kr | GameServer::Jp(_))
+}
+
+fn quest_items_plan(prefs: &dyn IPreferences) -> Result<QuestItemsPlan, ExitReason> {
+    if !quest_items_active(prefs) {
+        return Ok(QuestItemsPlan { keep_off: false });
+    }
+    let per_server = prefs.selected_server_config_pref();
+    if per_server.use_teapot || per_server.use_storm_pod {
+        return Err(ExitReason::UnsupportedSetting(
+            UnsupportedSetting::QuestItemUse,
+        ));
+    }
+    Ok(QuestItemsPlan { keep_off: true })
+}
+
 pub fn bond_tracking_enabled(config: &BattleConfig, prefs: &dyn IPreferences) -> bool {
     prefs.bond_tracking_feature_enabled()
         && (config.stop_on_bond_max || config.track_bond)
@@ -155,9 +184,10 @@ pub fn bond_tracking_enabled(config: &BattleConfig, prefs: &dyn IPreferences) ->
 fn refuse_unsupported_run(
     config: &BattleConfig,
     prefs: &dyn IPreferences,
-) -> Result<RefillPlan, ExitReason> {
+) -> Result<(RefillPlan, QuestItemsPlan), ExitReason> {
     let refuse = |setting| Err(ExitReason::UnsupportedSetting(setting));
     let plan = refill_plan(prefs.selected_server_config_pref())?;
+    let quest_items = quest_items_plan(prefs)?;
     if prefs.screenshot_drops() {
         return refuse(UnsupportedSetting::ScreenshotDrops);
     }
@@ -176,20 +206,25 @@ fn refuse_unsupported_run(
     if prefs.selected_server_config_pref().should_limit_mats {
         return refuse(UnsupportedSetting::LimitMaterials);
     }
-    Ok(plan)
+    Ok((plan, quest_items))
 }
 
 #[derive(Debug, Clone, Copy)]
 pub struct SupportedRun<'c> {
     supported: SupportedConfig<'c>,
     refill: RefillPlan,
+    quest_items: QuestItemsPlan,
 }
 
 impl<'c> SupportedRun<'c> {
     pub fn check(config: &'c BattleConfig, prefs: &dyn IPreferences) -> Result<Self, ExitReason> {
         let supported = SupportedConfig::check(config, prefs.game_server())?;
-        let refill = refuse_unsupported_run(config, prefs)?;
-        Ok(Self { supported, refill })
+        let (refill, quest_items) = refuse_unsupported_run(config, prefs)?;
+        Ok(Self {
+            supported,
+            refill,
+            quest_items,
+        })
     }
 
     pub fn supported(&self) -> SupportedConfig<'c> {
@@ -198,5 +233,9 @@ impl<'c> SupportedRun<'c> {
 
     pub fn refill(&self) -> RefillPlan {
         self.refill
+    }
+
+    pub fn quest_items(&self) -> QuestItemsPlan {
+        self.quest_items
     }
 }

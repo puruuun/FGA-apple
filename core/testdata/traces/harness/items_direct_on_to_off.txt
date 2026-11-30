@@ -1,0 +1,8 @@
+0 sleep 300000000
+300000000 screenshot on
+340000000 click 949,673 x1
+460000000 sleep 100000000
+560000000 sleep 300000000
+860000000 screenshot off
+= items ok
+= end

@@ -1,0 +1,14 @@
+screen 1280 720
+server Kr
+perServer should_limit_ces true
+perServer limit_ces "3"
+frame drops 40
+noise 0 0 1280 720 30 90 21
+paste 200 200 DropCE
+paste 228 185 DropCEStars
+paste 321 200 DropCE
+paste 349 185 DropCEStars
+paste 442 200 DropCE
+step ceDrops
+step ceCount
+step ceDrops

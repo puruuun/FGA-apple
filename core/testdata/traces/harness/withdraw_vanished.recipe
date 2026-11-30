@@ -1,0 +1,12 @@
+screen 1280 720
+server Kr
+config turn_limit_retreat_enabled true
+frame wipe 40
+noise 0 0 1280 720 30 90 21
+paste 599 340 Withdraw
+frame gone 40
+noise 0 0 1280 720 30 90 21
+show gone at 1000
+step needsWithdraw
+step idle 1000
+step withdraw

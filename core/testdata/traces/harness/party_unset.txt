@@ -1,0 +1,2 @@
+= party ok
+= end

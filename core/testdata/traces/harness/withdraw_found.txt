@@ -1,0 +1,17 @@
+0 screenshot wipe
+= needsWithdraw true
+40000000 screenshot wipe
+80000000 click 650,353 x1
+200000000 sleep 500000000
+700000000 click 883,360 x1
+820000000 sleep 1000000000
+1820000000 click 635,570 x1
+= withdraw true wipes=1 streak=1
+1940000000 screenshot wipe
+1980000000 click 650,353 x1
+2100000000 sleep 500000000
+2600000000 click 883,360 x1
+2720000000 sleep 1000000000
+3720000000 click 635,570 x1
+= withdraw true wipes=2 streak=2
+= end

@@ -1,0 +1,8 @@
+screen 1280 720
+server Kr
+frame partial 40
+noise 0 0 1280 720 30 90 21
+paste 466 100 QuestItemDialog
+paste 547 391 QuestItemOn
+paste 797 391 QuestItemOn
+step items

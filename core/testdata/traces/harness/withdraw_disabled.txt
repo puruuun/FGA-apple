@@ -1,0 +1,3 @@
+0 screenshot wipe
+= needsWithdraw true
+= error WithdrawDisabled

@@ -11,6 +11,7 @@ pub enum ScriptNotify {
     WaitForAPRegen {
         minutes: i32,
     },
+    CEDropped,
     FailedToDetermineCards {
         cards: Vec<Face>,
         unknown_card_types: bool,
@@ -28,6 +29,8 @@ pub struct FaceCardReading {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScriptLog {
+    CaptureMode(bool),
+    CurrentParty(Option<i32>),
     MaxSkills {
         need_maxed_skills: Vec<bool>,
         is_skill_maxed: Vec<bool>,

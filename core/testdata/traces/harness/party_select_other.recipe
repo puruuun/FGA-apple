@@ -1,0 +1,8 @@
+screen 1280 720
+server Kr
+config autoskill_party "4"
+frame party 40
+noise 0 0 1280 720 30 90 21
+paste 510 33 SelectedParty
+step party
+step party

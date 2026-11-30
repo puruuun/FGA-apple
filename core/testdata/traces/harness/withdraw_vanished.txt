@@ -1,0 +1,6 @@
+0 screenshot wipe
+= needsWithdraw true
+= idle 1000 ok
+1040000000 screenshot gone
+= withdraw false wipes=0 streak=0
+= end

@@ -1,0 +1,8 @@
+0 screenshot party
+40000000 log CurrentParty -
+40000000 click 465,50 x1
+160000000 sleep 1000000000
+1160000000 click 615,50 x1
+1280000000 sleep 1200000000
+= party ok
+= end

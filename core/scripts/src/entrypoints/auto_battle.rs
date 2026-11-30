@@ -35,6 +35,10 @@ pub enum ExitReason {
     SupportSelectionManual,
     SupportSelectionPreferredNotSet,
     APRanOut,
+    WithdrawDisabled,
+    LimitCEs(i32),
+    QuestItemSettingFailed,
+    QuestItemStateUnknown,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,6 +58,7 @@ pub enum UnsupportedSetting {
     BondTracking,
     Materials,
     LimitMaterials,
+    QuestItemUse,
 }
 
 impl UnsupportedSetting {
@@ -74,6 +79,7 @@ impl UnsupportedSetting {
             UnsupportedSetting::BondTracking => "bond_tracking_feature_enabled",
             UnsupportedSetting::Materials => "battle_config_mat",
             UnsupportedSetting::LimitMaterials => "should_limit_mats",
+            UnsupportedSetting::QuestItemUse => "quest_use_teapot",
         }
     }
 }
@@ -156,6 +162,11 @@ impl fmt::Display for UnsupportedSetting {
                 "the material limit ({}) is not supported; turn it off",
                 self.key()
             ),
+            UnsupportedSetting::QuestItemUse => write!(
+                f,
+                "using teapots or storm pods ({} or quest_use_storm_pod on Kr or Jp without ignore_teapot_storm_pod_usage) is not supported; turn both off",
+                self.key()
+            ),
         }
     }
 }
@@ -190,6 +201,16 @@ impl fmt::Display for ExitReason {
                 f.write_str("preferred support selection has no servant or craft essence set")
             }
             ExitReason::APRanOut => f.write_str("AP ran out"),
+            ExitReason::WithdrawDisabled => {
+                f.write_str("the party was wiped out and withdrawing is turned off")
+            }
+            ExitReason::LimitCEs(count) => write!(f, "CE drop limit reached after {count} drops"),
+            ExitReason::QuestItemSettingFailed => {
+                f.write_str("the teapot or storm pod setting could not be confirmed")
+            }
+            ExitReason::QuestItemStateUnknown => f.write_str(
+                "the teapot or storm pod control could not be read, so it may still be on; stopped before the quest starts",
+            ),
         }
     }
 }

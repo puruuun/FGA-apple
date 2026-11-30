@@ -1,0 +1,11 @@
+screen 1280 720
+server Kr
+config autoskill_party "1"
+frame flat 40
+fill 455 31 370 36 128
+frame nearflat 40
+noise 455 31 370 36 127 128 3
+show nearflat at 3000
+step party
+step idle 3000
+step readItems
