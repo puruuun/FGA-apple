@@ -1,5 +1,6 @@
 screen 1280 720
 server Kr
+pref ignore_teapot_storm_pod_usage true
 config support_mode "First"
 frame menu 100
 paste 1082 630 Menu

@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use automata::PlatformPrefs;
 
-use super::i_added_feature_tuning::{FeatureTuning, QuestTuning};
+use super::i_added_feature_tuning::FeatureTuning;
 use super::i_preferences::IPreferences;
 use super::per_server_config_prefs::PerServerConfigPrefs;
 use super::pref_maker::{PrefMaker, PrefStore, PrefType};
@@ -64,9 +64,6 @@ pub struct PrefsCore {
     pub bond_tracking_feature_enabled: bool,
     pub ignore_quest_item_usage: bool,
     pub added_tuning_quest_delay: i32,
-    pub added_tuning_quest_similarity: i32,
-    pub added_tuning_quest_tap_settle: i32,
-    pub added_tuning_quest_poll_interval: i32,
 }
 
 impl PrefsCore {
@@ -108,9 +105,6 @@ impl PrefsCore {
         let bond_tracking_feature_enabled = maker.bool("bond_tracking_feature_enabled", true);
         let ignore_quest_item_usage = maker.bool("ignore_teapot_storm_pod_usage", false);
         let added_tuning_quest_delay = maker.int("added_tuning_quest_delay", 100);
-        let added_tuning_quest_similarity = maker.int("added_tuning_quest_similarity", 0);
-        let added_tuning_quest_tap_settle = maker.int("added_tuning_quest_tap_settle", 100);
-        let added_tuning_quest_poll_interval = maker.int("added_tuning_quest_poll_interval", 300);
         PrefsCore {
             debug_mode,
             min_similarity,
@@ -138,9 +132,6 @@ impl PrefsCore {
             bond_tracking_feature_enabled,
             ignore_quest_item_usage,
             added_tuning_quest_delay,
-            added_tuning_quest_similarity,
-            added_tuning_quest_tap_settle,
-            added_tuning_quest_poll_interval,
         }
     }
 }
@@ -334,13 +325,11 @@ impl IPreferences for Preferences {
         self.prefs.ignore_quest_item_usage
     }
 
-    fn quest_tuning(&self) -> QuestTuning {
-        QuestTuning::new(
-            self.prefs.added_tuning_quest_delay,
-            self.prefs.added_tuning_quest_similarity,
-            self.prefs.added_tuning_quest_tap_settle,
-            self.prefs.added_tuning_quest_poll_interval,
-        )
+    fn quest_tuning(&self) -> FeatureTuning {
+        FeatureTuning {
+            delay_percent: self.prefs.added_tuning_quest_delay,
+            similarity_offset_percent: 0,
+        }
     }
 
     fn support_tuning(&self) -> FeatureTuning {

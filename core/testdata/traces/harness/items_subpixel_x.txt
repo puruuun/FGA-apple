@@ -1,3 +1,0 @@
-0 screenshot shifted
-= readItems Single:Teapot:true:1898,1346
-= end

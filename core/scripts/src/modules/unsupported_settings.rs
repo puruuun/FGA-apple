@@ -150,6 +150,11 @@ fn refill_plan(per_server: &PerServerConfigPrefs) -> Result<RefillPlan, ExitReas
             UnsupportedSetting::RefillSelectedApple,
         ));
     }
+    if per_server.copper_apple < 0 {
+        return Err(ExitReason::UnsupportedSetting(
+            UnsupportedSetting::RefillCopperCount,
+        ));
+    }
     Ok(RefillPlan {
         copper: Some(CopperRefill {
             count: per_server.copper_apple,
@@ -157,33 +162,19 @@ fn refill_plan(per_server: &PerServerConfigPrefs) -> Result<RefillPlan, ExitReas
     })
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub struct QuestItemsPlan {
-    keep_off: bool,
-}
-
-impl QuestItemsPlan {
-    pub fn keeps_items_off(&self) -> bool {
-        self.keep_off
-    }
-}
-
 pub fn quest_items_active(prefs: &dyn IPreferences) -> bool {
     !prefs.ignore_quest_item_usage()
         && matches!(prefs.game_server(), GameServer::Kr | GameServer::Jp(_))
 }
 
-fn quest_items_plan(prefs: &dyn IPreferences) -> Result<QuestItemsPlan, ExitReason> {
-    if !quest_items_active(prefs) {
-        return Ok(QuestItemsPlan { keep_off: false });
-    }
+fn refuse_quest_item_use(prefs: &dyn IPreferences) -> Result<(), ExitReason> {
     let per_server = prefs.selected_server_config_pref();
-    if per_server.use_teapot || per_server.use_storm_pod {
+    if quest_items_active(prefs) && (per_server.use_teapot || per_server.use_storm_pod) {
         return Err(ExitReason::UnsupportedSetting(
             UnsupportedSetting::QuestItemUse,
         ));
     }
-    Ok(QuestItemsPlan { keep_off: true })
+    Ok(())
 }
 
 pub fn bond_tracking_enabled(config: &BattleConfig, prefs: &dyn IPreferences) -> bool {
@@ -195,10 +186,10 @@ pub fn bond_tracking_enabled(config: &BattleConfig, prefs: &dyn IPreferences) ->
 fn refuse_unsupported_run(
     config: &BattleConfig,
     prefs: &dyn IPreferences,
-) -> Result<(RefillPlan, QuestItemsPlan), ExitReason> {
+) -> Result<RefillPlan, ExitReason> {
     let refuse = |setting| Err(ExitReason::UnsupportedSetting(setting));
     let plan = refill_plan(prefs.selected_server_config_pref())?;
-    let quest_items = quest_items_plan(prefs)?;
+    refuse_quest_item_use(prefs)?;
     if prefs.screenshot_drops() {
         return refuse(UnsupportedSetting::ScreenshotDrops);
     }
@@ -217,32 +208,26 @@ fn refuse_unsupported_run(
     if prefs.selected_server_config_pref().should_limit_mats {
         return refuse(UnsupportedSetting::LimitMaterials);
     }
-    Ok((plan, quest_items))
+    Ok(plan)
 }
 
 #[derive(Debug)]
 pub struct RunParts<'c> {
     pub supported: SupportedConfig<'c>,
     pub refill: RefillPlan,
-    pub quest_items: QuestItemsPlan,
 }
 
 #[derive(Debug)]
 pub struct SupportedRun<'c> {
     supported: SupportedConfig<'c>,
     refill: RefillPlan,
-    quest_items: QuestItemsPlan,
 }
 
 impl<'c> SupportedRun<'c> {
     pub fn check(config: &'c BattleConfig, prefs: &dyn IPreferences) -> Result<Self, ExitReason> {
         let supported = SupportedConfig::check(config, prefs.game_server())?;
-        let (refill, quest_items) = refuse_unsupported_run(config, prefs)?;
-        Ok(Self {
-            supported,
-            refill,
-            quest_items,
-        })
+        let refill = refuse_unsupported_run(config, prefs)?;
+        Ok(Self { supported, refill })
     }
 
     pub fn supported(&self) -> SupportedConfig<'c> {
@@ -253,15 +238,10 @@ impl<'c> SupportedRun<'c> {
         &self.refill
     }
 
-    pub fn quest_items(&self) -> &QuestItemsPlan {
-        &self.quest_items
-    }
-
     pub fn into_parts(self) -> RunParts<'c> {
         RunParts {
             supported: self.supported,
             refill: self.refill,
-            quest_items: self.quest_items,
         }
     }
 }

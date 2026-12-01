@@ -1,5 +1,6 @@
 screen 1280 720
 server Kr
+pref ignore_teapot_storm_pod_usage true
 config support_mode "First"
 perServer should_limit_runs true
 perServer limit_runs "1"

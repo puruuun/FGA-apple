@@ -13,6 +13,6 @@
 3400000000 sleep 500000000
 3900000000 screenshot support
 = autoBattle SupportSelectionPreferredNotSet
-= state runs=0 runLimit=- refills=0 refillLimit=0 ces=0 wipes=0 retreats=0 streak=0
+= state runs=0 runLimit=- refills=0 refillLimit=- ces=0 wipes=0 retreats=0 streak=0
 = persist limitRuns=false 1 copper=0 limitCEs=false 1 completed=0
 = end

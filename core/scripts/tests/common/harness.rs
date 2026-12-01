@@ -62,8 +62,6 @@ use scripts::modules::command_hand::CommandHand;
 use scripts::modules::command_start_gate::CommandStartGate;
 use scripts::modules::connection_retry::ConnectionRetry;
 use scripts::modules::mission_popup_clear::MissionPopupClear;
-use scripts::modules::quest_item_reader::{QuestItemReader, View};
-use scripts::modules::quest_items::QuestItems;
 use scripts::modules::quest_launch::QuestLaunch;
 use scripts::modules::refill::Refill;
 use scripts::modules::servant_tracker::ServantTracker;
@@ -132,6 +130,7 @@ pub struct Recipe {
     pub stop_after_at: Option<u64>,
     pub screenshot_fails_at: Option<u64>,
     pub tap_fails: Option<u32>,
+    pub server: GameServer,
 }
 
 impl Recipe {
@@ -146,6 +145,7 @@ impl Recipe {
         let mut stop_after_at = None;
         let mut screenshot_fails_at = None;
         let mut tap_fails = None;
+        let mut server = GameServer::Kr;
         for raw in text.lines() {
             let line = raw.trim();
             if line.is_empty() {
@@ -157,7 +157,13 @@ impl Recipe {
                     assert_eq!(words[1].parse::<usize>().unwrap(), SCREEN_WIDTH);
                     assert_eq!(words[2].parse::<usize>().unwrap(), SCREEN_HEIGHT);
                 }
-                "server" => assert_eq!(words[1], "Kr"),
+                "server" => {
+                    server = match words[1] {
+                        "Kr" => GameServer::Kr,
+                        "Jp" => GameServer::Jp(scripts::enums::game_server_enum::Jp::Original),
+                        other => panic!("server {other}"),
+                    }
+                }
                 "pref" => prefs.push((
                     words[1].to_string(),
                     serde_json::from_str(words[2]).unwrap(),
@@ -227,6 +233,7 @@ impl Recipe {
             stop_after_at,
             screenshot_fails_at,
             tap_fails,
+            server,
         }
     }
 
@@ -293,7 +300,7 @@ impl Recipe {
                 other => panic!("perServer {other}"),
             }
         }
-        Preferences::new(PrefsCore::from_store(&store), GameServer::Kr, per_server)
+        Preferences::new(PrefsCore::from_store(&store), self.server, per_server)
     }
 }
 
@@ -470,6 +477,7 @@ fn image_by_name(name: &str) -> Images {
 impl Host {
     pub fn new(recipe_text: &str) -> Rc<Host> {
         let recipe = Recipe::parse(recipe_text);
+        let server = recipe.server;
         let prefs = recipe.preferences();
         let color = Rc::new(ColorManager::new());
         let for_loader = Rc::clone(&color);
@@ -477,7 +485,7 @@ impl Host {
             HarnessAssets {
                 root: core_dir().join("testdata/synthetic/harness"),
             },
-            || GameServer::Kr,
+            move || server,
             move || for_loader.is_color(),
         );
         Rc::new(Host {
@@ -579,7 +587,11 @@ impl Host {
                     }
                 }
                 "paste" => {
-                    let template = self.images.get(image_by_name(w[3]), None)?;
+                    let server = (w.len() > 4).then(|| {
+                        assert_eq!(w[4], "En");
+                        scripts::enums::game_server_enum::GameServers::DEFAULT
+                    });
+                    let template = self.images.get(image_by_name(w[3]), server)?;
                     paste_template(&mut pixels, n(1) as usize, n(2) as usize, &template);
                 }
                 "pasteShift" => {
@@ -852,7 +864,7 @@ pub fn with_harness<T>(host: &Rc<Host>, body: impl FnOnce(Run<'_, '_>) -> T) -> 
     );
     let messages = Messages { host: h };
     let transforms: Transforms =
-        Arc::new(ScriptAreaTransforms::new(&scale, &game_area, GameServer::Kr, true).unwrap());
+        Arc::new(ScriptAreaTransforms::new(&scale, &game_area, h.recipe.server, true).unwrap());
     let master = MasterLocations::new(
         transforms.clone(),
         Box::new(ApiBattleMenuFinder::new(&api, &h.images, &messages)),
@@ -1521,11 +1533,9 @@ pub fn run(recipe_text: &str) -> Vec<String> {
 
 pub const REFILL_STEPS: [&str; 3] = ["refill", "refills", "autoDecrement"];
 
-pub const LAUNCH_STEPS: [&str; 12] = [
+pub const LAUNCH_STEPS: [&str; 10] = [
     "party",
     "launch",
-    "items",
-    "readItems",
     "needsWithdraw",
     "withdraw",
     "ceDrops",
@@ -1540,30 +1550,6 @@ fn location_text(l: Location) -> String {
     format!("{},{}", l.x, l.y)
 }
 
-fn view_text(view: View) -> String {
-    match view {
-        View::Single { kind, button } => format!(
-            "Single:{kind:?}:{}:{}",
-            button.on,
-            location_text(button.click)
-        ),
-        View::Dialog {
-            storm_pod,
-            teapot,
-            close,
-        } => format!(
-            "Dialog:{}:{}:{}:{}:{}",
-            storm_pod.on,
-            location_text(storm_pod.click),
-            teapot.on,
-            location_text(teapot.click),
-            location_text(close)
-        ),
-        View::Unavailable => "Unavailable".to_string(),
-        View::Unknown => "Unknown".to_string(),
-    }
-}
-
 fn run_launch(r: &mut Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
     let config = r.host.recipe.battle_config();
     let run = match SupportedRun::check(&config, &r.host.prefs) {
@@ -1575,9 +1561,8 @@ fn run_launch(r: &mut Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
         }
     };
     let tuning = r.host.prefs.quest_tuning();
-    let parts = run.into_parts();
-    let mut launch = QuestLaunch::new(config.party, QuestItems::new(parts.quest_items, tuning));
-    let reader = launch.items().reader();
+    let _ = run;
+    let mut launch = QuestLaunch::new(config.party, tuning);
     let mut retreat = TurnLimitRetreat::new(&config, r.host.prefs.game_server());
     let mut drops = CEDropsTracker::new();
     let mut capture = CaptureBattleTracker::new();
@@ -1587,7 +1572,6 @@ fn run_launch(r: &mut Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
         steps,
         &clock,
         &mut launch,
-        reader,
         &mut retreat,
         &mut drops,
         &mut capture,
@@ -1614,7 +1598,6 @@ fn launch_steps(
     steps: &[String],
     clock: &Rc<dyn Clock>,
     launch: &mut QuestLaunch,
-    reader: QuestItemReader,
     retreat: &mut TurnLimitRetreat,
     drops: &mut CEDropsTracker,
     capture: &mut CaptureBattleTracker,
@@ -1626,8 +1609,6 @@ fn launch_steps(
         let result: ScriptResult<String> = match step.as_str() {
             "party" => launch.select_party(fgo).map(|()| "ok".to_string()),
             "launch" => launch.start(fgo).map(|()| "ok".to_string()),
-            "items" => launch.items().prepare(fgo).map(|()| "ok".to_string()),
-            "readItems" => reader.read(fgo).map(view_text),
             "needsWithdraw" => withdraw.needs_to_withdraw(fgo).map(|v| v.to_string()),
             "withdraw" => withdraw.withdraw(fgo, retreat).map(|done| {
                 format!(
@@ -1928,8 +1909,8 @@ fn run_support(r: &Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
 
 fn run_auto_battle(r: &Run<'_, '_>, clock: Rc<dyn Clock>) {
     let config = r.host.recipe.battle_config();
-    let supported = match SupportedConfig::check(&config, r.fgo.prefs.game_server()) {
-        Ok(supported) => supported,
+    let run = match SupportedRun::check(&config, &r.host.prefs) {
+        Ok(run) => run,
         Err(reason) => {
             r.host
                 .push(format!("= error {}", variant_name(format!("{reason:?}"))));
@@ -1937,7 +1918,7 @@ fn run_auto_battle(r: &Run<'_, '_>, clock: Rc<dyn Clock>) {
         }
     };
     let screen = RealSupportScreen::new(r.fgo, r.swipe);
-    let picker = SupportClassPicker::new(&screen, supported);
+    let picker = SupportClassPicker::new(&screen, run.supported());
     let refresher = SupportScreenRefresher::new(
         r.fgo,
         &screen,
@@ -1945,7 +1926,7 @@ fn run_auto_battle(r: &Run<'_, '_>, clock: Rc<dyn Clock>) {
         picker,
         Rc::clone(&clock),
     );
-    let mut auto = match AutoBattle::new(r.fgo, &config, &screen, &refresher, clock) {
+    let mut auto = match AutoBattle::new(r.fgo, run, &screen, &refresher, clock) {
         Ok(auto) => auto,
         Err(error) => {
             r.host.push(ending_of(&error));
@@ -1963,7 +1944,7 @@ fn run_auto_battle(r: &Run<'_, '_>, clock: Rc<dyn Clock>) {
         s.times_ran,
         s.run_limit.map_or("-".to_string(), |l| l.to_string()),
         s.times_refilled,
-        s.refill_limit,
+        s.refill_limit.map_or("-".to_string(), |l| l.to_string()),
         s.ce_drop_count,
         s.wipe_withdraw_count,
         s.turn_limit_retreat_count,

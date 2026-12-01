@@ -66,6 +66,10 @@ impl Refill {
         Ok(())
     }
 
+    pub fn copper_count(&self) -> Option<i32> {
+        self.plan.copper_count()
+    }
+
     pub fn copper_count_after(&self) -> Option<i32> {
         self.plan
             .copper()

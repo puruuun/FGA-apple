@@ -1,5 +1,6 @@
 screen 1280 720
 server Kr
+pref ignore_teapot_storm_pod_usage true
 pref added_tuning_quest_delay 150
 config autoskill_party "1"
 frame party 40

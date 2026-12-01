@@ -58,8 +58,6 @@ pub mod modules {
     pub mod face_card_priority;
     pub mod mission_popup_clear;
     pub mod party_selection;
-    pub mod quest_item_reader;
-    pub mod quest_items;
     pub mod quest_launch;
     pub mod refill;
     pub mod servant_tracker;

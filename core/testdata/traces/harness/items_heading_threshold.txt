@@ -1,6 +1,0 @@
-0 screenshot below
-= readItems Unknown
-= idle 1000 ok
-1040000000 screenshot above
-= readItems Dialog:false:1130,811:false:1630,811:1279,1126
-= end

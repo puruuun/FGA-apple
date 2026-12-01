@@ -1,6 +1,0 @@
-0 screenshot heading_low
-= readItems Unknown
-= idle 1000 ok
-1040000000 screenshot state_low
-= readItems Unknown
-= end

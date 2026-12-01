@@ -1,3 +1,4 @@
+use crate::modules::unsupported_settings::SupportedConfig;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -38,6 +39,15 @@ impl<'a, A: AutomataApi> SupportScreenRefresher<'a, A> {
             clock,
             last_support_refresh_timestamp: Cell::new(None),
         }
+    }
+
+    pub(crate) fn is_for(
+        &self,
+        screen: &dyn SupportScreen,
+        supported: SupportedConfig<'_>,
+    ) -> bool {
+        std::ptr::addr_eq(self.screen, screen)
+            && self.support_class_picker.is_for(screen, supported)
     }
 
     pub fn refresh_support_list(&self) -> ScriptResult<()> {

@@ -18,7 +18,6 @@ use crate::modules::capture_battle_tracker::CaptureBattleTracker;
 use crate::modules::ce_drops_tracker::{CEDropsTracker, CeLimitAfter};
 use crate::modules::connection_retry::ConnectionRetry;
 use crate::modules::mission_popup_clear::MissionPopupClear;
-use crate::modules::quest_items::QuestItems;
 use crate::modules::quest_launch::QuestLaunch;
 use crate::modules::refill::Refill;
 use crate::modules::shuffle_until::ShuffleEndReason;
@@ -27,7 +26,6 @@ use crate::modules::support_screen::SupportScreen;
 use crate::modules::support_screen_refresher::SupportScreenRefresher;
 use crate::modules::unsupported_settings::{SupportedConfig, SupportedRun, bond_tracking_enabled};
 use crate::modules::withdraw::Withdraw;
-use crate::prefs::battle_config::BattleConfig;
 use crate::script_error::{ScriptError, ScriptResult};
 
 pub fn is_in_support<A: AutomataApi>(fgo: &FgoAutomataApi<'_, A>) -> AutomataResult<bool> {
@@ -47,6 +45,8 @@ pub enum ExitReason {
     CEGet,
     FirstClearRewards,
     InventoryFull,
+    PodUseConfirmation,
+    SupportNotFromRun,
     LimitRuns(i32),
     DirectCardsUnavailable(String),
     SkillCommandParseError(String),
@@ -65,8 +65,6 @@ pub enum ExitReason {
     APRanOut,
     WithdrawDisabled,
     LimitCEs(i32),
-    QuestItemSettingFailed,
-    QuestItemStateUnknown,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,6 +78,7 @@ pub enum UnsupportedSetting {
     SupportNoblePhantasms,
     RefillResources,
     RefillSelectedApple,
+    RefillCopperCount,
     ScreenshotDrops,
     ScreenshotBond,
     BoostItem,
@@ -101,6 +100,7 @@ impl UnsupportedSetting {
             UnsupportedSetting::SupportNoblePhantasms => "support_pref_np_list",
             UnsupportedSetting::RefillResources => "refill_resource_x",
             UnsupportedSetting::RefillSelectedApple => "selected_apple",
+            UnsupportedSetting::RefillCopperCount => "copperApple",
             UnsupportedSetting::ScreenshotDrops => "screenshot_drops",
             UnsupportedSetting::ScreenshotBond => "screenshot_bond",
             UnsupportedSetting::BoostItem => "selected_boost_item",
@@ -160,6 +160,11 @@ impl fmt::Display for UnsupportedSetting {
                 "the selected apple ({}) must be copper while copper apples are used for AP refills",
                 self.key()
             ),
+            UnsupportedSetting::RefillCopperCount => write!(
+                f,
+                "the copper apple count ({}) is negative; set it to the number of copper apples you have",
+                self.key()
+            ),
             UnsupportedSetting::ScreenshotDrops => write!(
                 f,
                 "screenshots of the drops ({}) are not supported; turn it off",
@@ -207,6 +212,12 @@ impl fmt::Display for ExitReason {
             ExitReason::CEGet => f.write_str("a craft essence was obtained"),
             ExitReason::FirstClearRewards => f.write_str("first clear rewards were shown"),
             ExitReason::InventoryFull => f.write_str("the inventory is full"),
+            ExitReason::PodUseConfirmation => f.write_str(
+                "the game asks to confirm using Ordeal Call pods; stopped before confirming",
+            ),
+            ExitReason::SupportNotFromRun => f.write_str(
+                "the support screen refresher was not built from this run's checked configuration",
+            ),
             ExitReason::LimitRuns(count) => write!(f, "run limit reached after {count} runs"),
             ExitReason::DirectCardsUnavailable(sequence) => {
                 write!(f, "direct cards unavailable: {sequence}")
@@ -238,12 +249,6 @@ impl fmt::Display for ExitReason {
                 f.write_str("the party was wiped out and withdrawing is turned off")
             }
             ExitReason::LimitCEs(count) => write!(f, "CE drop limit reached after {count} drops"),
-            ExitReason::QuestItemSettingFailed => {
-                f.write_str("the teapot or storm pod setting could not be confirmed")
-            }
-            ExitReason::QuestItemStateUnknown => f.write_str(
-                "the teapot or storm pod control could not be read, so it may still be on; stopped before the quest starts",
-            ),
         }
     }
 }
@@ -259,7 +264,7 @@ pub struct ExitState {
     pub times_ran: i32,
     pub run_limit: Option<i32>,
     pub times_refilled: i32,
-    pub refill_limit: i32,
+    pub refill_limit: Option<i32>,
     pub ce_drop_count: i32,
     pub wipe_withdraw_count: i32,
     pub turn_limit_retreat_count: i32,
@@ -350,19 +355,19 @@ where
 {
     pub fn new(
         fgo: &'a FgoAutomataApi<'a, A>,
-        config: &'a BattleConfig,
+        run: SupportedRun<'a>,
         screen: &'a dyn SupportScreen,
         refresher: &'a SupportScreenRefresher<'a, A>,
         clock: Rc<dyn Clock>,
     ) -> ScriptResult<Self> {
-        let parts = SupportedRun::check(config, fgo.prefs)?.into_parts();
+        let parts = run.into_parts();
         let supported = parts.supported;
+        if !refresher.is_for(screen, supported) {
+            return Err(ExitReason::SupportNotFromRun.into());
+        }
         let battle = Battle::new(fgo, supported, Rc::clone(&clock))?;
         let support = Support::new(fgo, supported, screen, refresher);
-        let quest_launch = QuestLaunch::new(
-            config.party,
-            QuestItems::new(parts.quest_items, fgo.prefs.quest_tuning()),
-        );
+        let quest_launch = QuestLaunch::new(supported.config().party, fgo.prefs.quest_tuning());
         Ok(Self {
             fgo,
             supported,
@@ -422,7 +427,7 @@ where
                 .should_limit_runs
                 .then_some(per_server.limit_runs),
             times_refilled: self.refill.times_refilled(),
-            refill_limit: per_server.current_apple_count(),
+            refill_limit: self.refill.copper_count(),
             ce_drop_count: self.ce_drops.count(),
             wipe_withdraw_count: retreat.wipe_count(),
             turn_limit_retreat_count: retreat.turn_limit_count(),
@@ -816,8 +821,7 @@ where
             return Err(ExitReason::InventoryFull.into());
         }
         if confirm_pod_usage {
-            fgo.api
-                .click_region(l.ordeal_call_confirm_pod_use_region, 1)?;
+            return Err(ExitReason::PodUseConfirmation.into());
         }
         self.refill.refill(fgo)
     }
