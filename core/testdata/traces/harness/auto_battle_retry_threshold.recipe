@@ -1,0 +1,19 @@
+screen 1280 720
+server Kr
+pref ignore_teapot_storm_pod_usage true
+config support_mode "First"
+frame retry_above 100
+paste 751 557 Retry
+fill 751 557 38 36 128
+frame retry_below 100
+paste 751 557 Retry
+fill 751 557 39 36 128
+frame menu 100
+paste 1082 630 Menu
+frame stamina 40
+noise 280 80 190 190 20 220 11
+paste 328 128 Stamina
+show retry_below after click 1
+show menu at 4000
+show stamina after click 2
+step autoBattle

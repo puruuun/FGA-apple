@@ -1,0 +1,22 @@
+screen 1280 720
+server Kr
+pref ignore_teapot_storm_pod_usage true
+config support_mode "First"
+frame bond10_below 100
+paste 528 611 Bond10Reward
+fill 528 611 3 1 128
+frame bond10_between 100
+paste 528 611 Bond10Reward
+fill 528 611 1 3 128
+frame bond10 100
+paste 528 611 Bond10Reward
+frame menu 100
+paste 1082 630 Menu
+frame stamina 40
+noise 280 80 190 190 20 220 11
+paste 328 128 Stamina
+show bond10_between at 1500
+show bond10 after click 1
+show menu after click 2
+show stamina after click 3
+step autoBattle

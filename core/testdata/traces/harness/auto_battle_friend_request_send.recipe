@@ -1,0 +1,14 @@
+screen 1280 720
+server Kr
+pref ignore_teapot_storm_pod_usage true
+config support_auto_friend_request true
+frame friend 100
+paste 950 83 SupportExtra
+frame repeat 100
+paste 825 556 Repeat
+frame stamina 40
+noise 280 80 190 190 20 220 11
+paste 328 128 Stamina
+show repeat after click 1
+show stamina after click 2
+step autoBattle

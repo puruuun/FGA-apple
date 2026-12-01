@@ -1,0 +1,148 @@
+0 log FaceCardCheck
+0 log CaptureMode false
+0 screenshot menu
+40000000 click 1145,220 x1
+160000000 sleep 2500000000
+2660000000 screenshot support
+2700000000 screenshot support
+2740000000 sleep 500000000
+3240000000 screenshot support
+3280000000 screenshot support
+3320000000 screenshot support
+3360000000 screenshot support
+3400000000 sleep 500000000
+3900000000 screenshot support
+3940000000 sleep 500000000
+4440000000 click 640,250 x1
+4560000000 screenshot party
+4600000000 sleep 4000000000
+8600000000 sleep 1000000000
+9600000000 sleep 1000000000
+10600000000 click 1200,675 x1
+10720000000 sleep 2000000000
+12720000000 sleep 5000000000
+17720000000 sleep 500000000
+18220000000 screenshot battle
+18260000000 sleep 500000000
+18760000000 screenshot battle
+18800000000 log DefaultMasterOffset
+18800000000 screenshot battle
+18840000000 log ServantEnteredSlot
+18840000000 screenshot battle
+18880000000 screenshot battle
+18920000000 log ServantEnteredSlot
+18920000000 screenshot battle
+18960000000 screenshot battle
+19000000000 log ServantEnteredSlot
+19000000000 screenshot battle
+19040000000 click 1150,600 x1
+19160000000 screenshot cards
+19200000000 sleep 2000000000
+21200000000 screenshot cards
+21240000000 log CardDecision
+21240000000 log ClickingCards
+21240000000 click 150,500 x1
+21360000000 click 900,500 x1
+21480000000 click 375,500 x1
+21600000000 sleep 500000000
+22100000000 sleep 500000000
+22600000000 screenshot result
+22640000000 click 800,675 x15
+22760000000 sleep 500000000
+23260000000 screenshot repeat
+23300000000 screenshot repeat
+23340000000 click 900,575 x1
+23460000000 notify BetweenRuns
+23460000000 sleep 2500000000
+25960000000 screenshot support
+26000000000 screenshot support
+26040000000 sleep 500000000
+26540000000 screenshot support
+26580000000 screenshot support
+26620000000 screenshot support
+26660000000 screenshot support
+26700000000 sleep 500000000
+27200000000 screenshot support
+27240000000 sleep 500000000
+27740000000 click 640,250 x1
+27860000000 screenshot battle
+27900000000 sleep 500000000
+28400000000 screenshot battle
+28440000000 sleep 500000000
+28940000000 screenshot battle
+28980000000 screenshot battle
+29020000000 screenshot battle
+29060000000 screenshot battle
+29100000000 screenshot battle
+29140000000 screenshot battle
+29180000000 screenshot battle
+29220000000 screenshot battle
+29260000000 screenshot battle
+29300000000 screenshot battle
+29340000000 click 1150,600 x1
+29460000000 screenshot cards
+29500000000 sleep 2000000000
+31500000000 screenshot cards
+31540000000 log CardDecision
+31540000000 log ClickingCards
+31540000000 click 150,500 x1
+31660000000 click 900,500 x1
+31780000000 click 375,500 x1
+31900000000 sleep 500000000
+32400000000 sleep 500000000
+32900000000 screenshot result
+32940000000 click 800,675 x15
+33060000000 sleep 500000000
+33560000000 screenshot repeat
+33600000000 screenshot repeat
+33640000000 click 900,575 x1
+33760000000 notify BetweenRuns
+33760000000 sleep 2500000000
+36260000000 screenshot support
+36300000000 screenshot support
+36340000000 sleep 500000000
+36840000000 screenshot support
+36880000000 screenshot support
+36920000000 screenshot support
+36960000000 screenshot support
+37000000000 sleep 500000000
+37500000000 screenshot support
+37540000000 sleep 500000000
+38040000000 click 640,250 x1
+38160000000 screenshot battle
+38200000000 sleep 500000000
+38700000000 screenshot battle
+38740000000 sleep 500000000
+39240000000 screenshot battle
+39280000000 screenshot battle
+39320000000 screenshot battle
+39360000000 screenshot battle
+39400000000 screenshot battle
+39440000000 screenshot battle
+39480000000 screenshot battle
+39520000000 screenshot battle
+39560000000 screenshot battle
+39600000000 screenshot battle
+39640000000 click 1150,600 x1
+39760000000 screenshot cards
+39800000000 sleep 2000000000
+41800000000 screenshot cards
+41840000000 log CardDecision
+41840000000 log ClickingCards
+41840000000 click 150,500 x1
+41960000000 click 900,500 x1
+42080000000 click 375,500 x1
+42200000000 sleep 500000000
+42700000000 sleep 500000000
+43200000000 screenshot result
+43240000000 click 800,675 x15
+43360000000 sleep 500000000
+43860000000 screenshot menu
+43900000000 notify BetweenRuns
+43900000000 click 1145,220 x1
+44020000000 sleep 2500000000
+46520000000 screenshot outofpods
+= autoBattle LimitRuns
+= state runs=3 runLimit=- refills=0 refillLimit=- ces=0 wipes=0 retreats=0 streak=0
+= persist limitRuns=false 1 copper=0 limitCEs=false 1 completed=3
+= end

@@ -16,7 +16,7 @@ use automata::{
     RealWaiter, Region, Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size,
     Sleep, StandardAutomataApi, Swiper, TextLineOcrOptions, Transformer, VisionPattern,
 };
-use scripts::entrypoints::auto_battle::{AutoBattle, is_in_support};
+use scripts::entrypoints::auto_battle::{AutoBattle, AutoBattleExit, is_in_support};
 use scripts::enums::game_server_enum::GameServer;
 use scripts::enums::refill_resource_enum::RefillResourceEnum;
 use scripts::enums::support_class::SupportClass;
@@ -131,6 +131,7 @@ pub struct Recipe {
     pub screenshot_fails_at: Option<u64>,
     pub tap_fails: Option<u32>,
     pub server: GameServer,
+    click_costs: Vec<(Location, u64)>,
 }
 
 impl Recipe {
@@ -145,6 +146,7 @@ impl Recipe {
         let mut stop_after_at = None;
         let mut screenshot_fails_at = None;
         let mut tap_fails = None;
+        let mut click_costs = Vec::new();
         let mut server = GameServer::Kr;
         for raw in text.lines() {
             let line = raw.trim();
@@ -158,11 +160,9 @@ impl Recipe {
                     assert_eq!(words[2].parse::<usize>().unwrap(), SCREEN_HEIGHT);
                 }
                 "server" => {
-                    server = match words[1] {
-                        "Kr" => GameServer::Kr,
-                        "Jp" => GameServer::Jp(scripts::enums::game_server_enum::Jp::Original),
-                        other => panic!("server {other}"),
-                    }
+                    let name = words[1..].join(" ");
+                    server = scripts::enums::game_server_enum::GameServers::deserialize(&name)
+                        .unwrap_or_else(|| panic!("server {name}"));
                 }
                 "pref" => prefs.push((
                     words[1].to_string(),
@@ -189,6 +189,10 @@ impl Recipe {
                 }
                 "frame" => frames.push((words[1].to_string(), vec![line.to_string()])),
                 "tapFails" => tap_fails = Some(words[1].parse::<u32>().unwrap()),
+                "clickCost" => click_costs.push((
+                    Location::new(words[1].parse().unwrap(), words[2].parse().unwrap()),
+                    words[3].parse::<u64>().unwrap() * 1_000_000,
+                )),
                 "fill" | "noise" | "paste" | "pasteSupport" | "pasteShift" => {
                     frames.last_mut().unwrap().1.push(line.to_string())
                 }
@@ -234,6 +238,7 @@ impl Recipe {
             screenshot_fails_at,
             tap_fails,
             server,
+            click_costs,
         }
     }
 
@@ -347,11 +352,15 @@ fn read_gray(path: &Path) -> GrayImage {
 
 pub struct HarnessAssets {
     root: PathBuf,
+    opened: Rc<RefCell<Vec<String>>>,
 }
 
 impl HarnessAssets {
     pub fn at(root: PathBuf) -> Self {
-        Self { root }
+        Self {
+            root,
+            opened: Rc::new(RefCell::new(Vec::new())),
+        }
     }
 }
 
@@ -375,6 +384,7 @@ impl TemplateAssets for HarnessAssets {
         tag: &str,
         masked: bool,
     ) -> AutomataResult<VisionPattern> {
+        self.opened.borrow_mut().push(path.to_string());
         let file = self.root.join(path);
         if !file.is_file() {
             return Err(AutomataError::Platform(format!("no template {path}")));
@@ -452,6 +462,8 @@ pub struct Host {
     pub screenshots: Cell<u32>,
     stop_after_fired: Cell<bool>,
     screenshot_failed: Cell<bool>,
+    pub notified: RefCell<Vec<(u64, String)>>,
+    pub opened: Rc<RefCell<Vec<String>>>,
 }
 
 fn paste_template(pixels: &mut [u8], x: usize, y: usize, template: &VisionPattern) {
@@ -481,13 +493,9 @@ impl Host {
         let prefs = recipe.preferences();
         let color = Rc::new(ColorManager::new());
         let for_loader = Rc::clone(&color);
-        let images = ImageLoader::new(
-            HarnessAssets {
-                root: core_dir().join("testdata/synthetic/harness"),
-            },
-            move || server,
-            move || for_loader.is_color(),
-        );
+        let assets = HarnessAssets::at(core_dir().join("testdata/synthetic/harness"));
+        let opened = Rc::clone(&assets.opened);
+        let images = ImageLoader::new(assets, move || server, move || for_loader.is_color());
         Rc::new(Host {
             recipe,
             color,
@@ -503,6 +511,8 @@ impl Host {
             screenshots: Cell::new(0),
             stop_after_fired: Cell::new(false),
             screenshot_failed: Cell::new(false),
+            notified: RefCell::new(Vec::new()),
+            opened,
         })
     }
 
@@ -672,7 +682,13 @@ impl GestureService for Host {
 
     fn click(&self, at: Location, times: i32) -> AutomataResult<()> {
         self.record(&format!("click {},{} x{times}", at.x, at.y));
-        self.advance(CLICK_NS);
+        let cost = self
+            .recipe
+            .click_costs
+            .iter()
+            .find(|(location, _)| *location == at)
+            .map_or(CLICK_NS, |(_, cost)| *cost);
+        self.advance(cost);
         self.clicks.set(self.clicks.get() + 1);
         if self.recipe.tap_fails == Some(self.clicks.get()) {
             return Err(AutomataError::Platform("tap failed".to_string()));
@@ -763,6 +779,10 @@ fn variant_name(debug: String) -> String {
 
 impl IScriptMessages for Messages<'_> {
     fn notify(&self, action: ScriptNotify) {
+        self.host
+            .notified
+            .borrow_mut()
+            .push((self.host.now.get(), format!("{action:?}")));
         self.host
             .record(&format!("notify {}", variant_name(format!("{action:?}"))));
     }
@@ -1473,7 +1493,7 @@ pub fn run(recipe_text: &str) -> Vec<String> {
     with_harness(&host, |mut r| {
         let steps = r.host.recipe.steps.clone();
         if steps == ["autoBattle"] {
-            run_auto_battle(&r, Rc::clone(&host) as Rc<dyn Clock>);
+            let _ = run_auto_battle(&r, Rc::clone(&host) as Rc<dyn Clock>);
             return;
         }
         if steps
@@ -1907,14 +1927,14 @@ fn run_support(r: &Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
     r.host.push("= end".to_string());
 }
 
-fn run_auto_battle(r: &Run<'_, '_>, clock: Rc<dyn Clock>) {
+fn run_auto_battle(r: &Run<'_, '_>, clock: Rc<dyn Clock>) -> Option<(AutoBattleExit, i32)> {
     let config = r.host.recipe.battle_config();
     let run = match SupportedRun::check(&config, &r.host.prefs) {
         Ok(run) => run,
         Err(reason) => {
             r.host
                 .push(format!("= error {}", variant_name(format!("{reason:?}"))));
-            return;
+            return None;
         }
     };
     let screen = RealSupportScreen::new(r.fgo, r.swipe);
@@ -1930,7 +1950,7 @@ fn run_auto_battle(r: &Run<'_, '_>, clock: Rc<dyn Clock>) {
         Ok(auto) => auto,
         Err(error) => {
             r.host.push(ending_of(&error));
-            return;
+            return None;
         }
     };
     let Err(exit) = auto.script();
@@ -1962,6 +1982,33 @@ fn run_auto_battle(r: &Run<'_, '_>, clock: Rc<dyn Clock>) {
         r.host.prefs.completed_runs().unwrap_or(0)
     ));
     r.host.push("= end".to_string());
+    let stage = auto.battle().state().stage();
+    Some((exit, stage))
+}
+
+pub struct AutoBattleRun {
+    pub trace: Vec<String>,
+    pub exit: Option<AutoBattleExit>,
+    pub stage: Option<i32>,
+    pub completed_runs: Option<i32>,
+    pub notified: Vec<(u64, String)>,
+    pub opened: Vec<String>,
+}
+
+pub fn run_auto_battle_recipe(recipe_text: &str) -> AutoBattleRun {
+    let host = Host::new(recipe_text);
+    let ended = with_harness(&host, |r| {
+        assert_eq!(r.host.recipe.steps, ["autoBattle"]);
+        run_auto_battle(&r, Rc::clone(&host) as Rc<dyn Clock>)
+    });
+    AutoBattleRun {
+        trace: host.trace(),
+        exit: ended.as_ref().map(|(exit, _)| exit.clone()),
+        stage: ended.map(|(_, stage)| stage),
+        completed_runs: host.prefs.completed_runs(),
+        notified: host.notified.borrow().clone(),
+        opened: host.opened.borrow().clone(),
+    }
 }
 
 pub fn bounds_candidates(recipe_text: &str) -> Candidates {

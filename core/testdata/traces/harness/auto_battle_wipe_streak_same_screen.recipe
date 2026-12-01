@@ -1,0 +1,10 @@
+screen 1280 720
+server Kr
+pref ignore_teapot_storm_pod_usage true
+config support_mode "First"
+config turn_limit_retreat_enabled true
+config turn_limit_retreat_stop_after_streak true
+frame wipe 40
+noise 0 0 1280 720 30 90 21
+paste 599 340 Withdraw
+step autoBattle

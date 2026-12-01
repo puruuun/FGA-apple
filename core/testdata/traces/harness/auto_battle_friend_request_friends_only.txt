@@ -1,0 +1,16 @@
+0 log FaceCardCheck
+0 log CaptureMode false
+0 screenshot friend
+40000000 click 300,600 x1
+160000000 log FriendRequest false false
+160000000 sleep 500000000
+660000000 screenshot repeat
+700000000 screenshot repeat
+740000000 click 900,575 x1
+860000000 sleep 2500000000
+3360000000 screenshot stamina
+3400000000 screenshot stamina
+= autoBattle APRanOut
+= state runs=0 runLimit=- refills=0 refillLimit=- ces=0 wipes=0 retreats=0 streak=0
+= persist limitRuns=false 1 copper=0 limitCEs=false 1 completed=0
+= end
