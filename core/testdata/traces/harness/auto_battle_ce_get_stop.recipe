@@ -1,0 +1,8 @@
+screen 1280 720
+server Kr
+pref ignore_teapot_storm_pod_usage true
+config support_mode "First"
+pref stop_on_ce_get true
+frame ce 100
+paste 11 264 CEDetails
+step autoBattle

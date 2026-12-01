@@ -1,0 +1,19 @@
+screen 1280 720
+server Kr
+pref ignore_teapot_storm_pod_usage true
+config support_mode "First"
+frame ce_below 100
+paste 11 264 CEDetails
+fill 11 264 16 42 128
+frame ce_above 100
+paste 11 264 CEDetails
+fill 11 264 15 42 128
+frame menu 100
+paste 1082 630 Menu
+frame stamina 40
+noise 280 80 190 190 20 220 11
+paste 328 128 Stamina
+show ce_above at 1500
+show menu after click 1
+show stamina after click 2
+step autoBattle

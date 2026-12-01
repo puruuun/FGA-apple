@@ -1,0 +1,26 @@
+0 log FaceCardCheck
+0 log CaptureMode false
+0 screenshot support
+40000000 screenshot support
+80000000 screenshot support
+120000000 screenshot support
+160000000 sleep 500000000
+660000000 screenshot support
+700000000 screenshot support
+740000000 sleep 500000000
+1240000000 click 640,250 x1
+1360000000 screenshot party
+1400000000 sleep 4000000000
+5400000000 screenshot party
+5440000000 log CurrentParty 3
+5440000000 click 490,50 x1
+5560000000 sleep 1200000000
+6760000000 sleep 1000000000
+7760000000 sleep 1000000000
+8760000000 click 1200,675 x1
+8880000000 sleep 2000000000
+10880000000 sleep 5000000000
+= autoBattle Abort
+= state runs=0 runLimit=- refills=0 refillLimit=- ces=0 wipes=0 retreats=0 streak=0
+= persist limitRuns=false 1 copper=0 limitCEs=false 1 completed=0
+= end

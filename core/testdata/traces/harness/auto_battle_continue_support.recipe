@@ -1,0 +1,17 @@
+screen 1280 720
+server Kr
+pref ignore_teapot_storm_pod_usage true
+config support_mode "First"
+frame repeat 100
+paste 825 556 Repeat
+frame support 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+frame party 40
+noise 0 0 1280 720 30 90 21
+show support after click 1
+show party after click 2
+exit at 4700
+step autoBattle

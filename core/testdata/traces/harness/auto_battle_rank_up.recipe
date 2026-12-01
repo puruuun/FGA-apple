@@ -1,0 +1,19 @@
+screen 1280 720
+server Kr
+pref ignore_teapot_storm_pod_usage true
+config support_mode "First"
+frame rank_below 100
+paste 812 436 RankUp
+fill 812 436 36 1 128
+frame rank_above 100
+paste 812 436 RankUp
+fill 812 436 1 28 128
+frame menu 100
+paste 1082 630 Menu
+frame stamina 40
+noise 280 80 190 190 20 220 11
+paste 328 128 Stamina
+show rank_above at 1500
+show menu after click 1
+show stamina after click 2
+step autoBattle
