@@ -96,6 +96,10 @@ scenarios!(
     mission_popup_short,
     mission_popup_default,
     mission_popup_clamped,
+    mission_popup_exact,
+    withdraw_wait_multiplier,
+    items_poll_interval_capped,
+    items_subpixel_x,
 );
 
 macro_rules! unknown_scenarios {

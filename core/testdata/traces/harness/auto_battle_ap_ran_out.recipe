@@ -1,0 +1,10 @@
+screen 1280 720
+server Kr
+config support_mode "First"
+frame menu 100
+paste 1082 630 Menu
+frame stamina 40
+noise 280 80 190 190 20 220 11
+paste 328 128 Stamina
+show stamina after click 1
+step autoBattle

@@ -16,7 +16,7 @@ use automata::{
     RealWaiter, Region, Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size,
     Sleep, StandardAutomataApi, Swiper, TextLineOcrOptions, Transformer, VisionPattern,
 };
-use scripts::entrypoints::auto_battle::is_in_support;
+use scripts::entrypoints::auto_battle::{AutoBattle, is_in_support};
 use scripts::enums::game_server_enum::GameServer;
 use scripts::enums::refill_resource_enum::RefillResourceEnum;
 use scripts::enums::support_class::SupportClass;
@@ -62,7 +62,6 @@ use scripts::modules::command_hand::CommandHand;
 use scripts::modules::command_start_gate::CommandStartGate;
 use scripts::modules::connection_retry::ConnectionRetry;
 use scripts::modules::mission_popup_clear::MissionPopupClear;
-use scripts::modules::party_selection::PartySelection;
 use scripts::modules::quest_item_reader::{QuestItemReader, View};
 use scripts::modules::quest_items::QuestItems;
 use scripts::modules::quest_launch::QuestLaunch;
@@ -132,6 +131,7 @@ pub struct Recipe {
     pub exit_at: Option<u64>,
     pub stop_after_at: Option<u64>,
     pub screenshot_fails_at: Option<u64>,
+    pub tap_fails: Option<u32>,
 }
 
 impl Recipe {
@@ -145,6 +145,7 @@ impl Recipe {
         let mut exit_at = None;
         let mut stop_after_at = None;
         let mut screenshot_fails_at = None;
+        let mut tap_fails = None;
         for raw in text.lines() {
             let line = raw.trim();
             if line.is_empty() {
@@ -181,7 +182,8 @@ impl Recipe {
                     stop_after_at = Some(words[2].parse::<u64>().unwrap() * 1_000_000);
                 }
                 "frame" => frames.push((words[1].to_string(), vec![line.to_string()])),
-                "fill" | "noise" | "paste" | "pasteSupport" => {
+                "tapFails" => tap_fails = Some(words[1].parse::<u32>().unwrap()),
+                "fill" | "noise" | "paste" | "pasteSupport" | "pasteShift" => {
                     frames.last_mut().unwrap().1.push(line.to_string())
                 }
                 "show" => rules.push(match words[2] {
@@ -224,6 +226,7 @@ impl Recipe {
             exit_at,
             stop_after_at,
             screenshot_fails_at,
+            tap_fails,
         }
     }
 
@@ -444,6 +447,19 @@ pub struct Host {
     screenshot_failed: Cell<bool>,
 }
 
+fn paste_template(pixels: &mut [u8], x: usize, y: usize, template: &VisionPattern) {
+    let image = template.pattern().image();
+    let mask = template.pattern().mask();
+    for ty in 0..image.height() {
+        for tx in 0..image.width() {
+            let index = ty * image.width() + tx;
+            if mask.is_none_or(|m| m.pixels()[index] != 0) {
+                pixels[(y + ty) * SCREEN_WIDTH + x + tx] = image.pixels()[index];
+            }
+        }
+    }
+}
+
 fn image_by_name(name: &str) -> Images {
     *Images::ENTRIES
         .iter()
@@ -564,17 +580,18 @@ impl Host {
                 }
                 "paste" => {
                     let template = self.images.get(image_by_name(w[3]), None)?;
-                    let image = template.pattern().image();
-                    let mask = template.pattern().mask();
-                    for ty in 0..image.height() {
-                        for tx in 0..image.width() {
-                            let index = ty * image.width() + tx;
-                            if mask.is_none_or(|m| m.pixels()[index] != 0) {
-                                let x = n(1) as usize + tx;
-                                let y = n(2) as usize + ty;
-                                pixels[y * SCREEN_WIDTH + x] = image.pixels()[index];
-                            }
-                        }
+                    paste_template(&mut pixels, n(1) as usize, n(2) as usize, &template);
+                }
+                "pasteShift" => {
+                    let template = self.images.get(image_by_name(w[3]), None)?;
+                    let mut a = pixels.clone();
+                    paste_template(&mut a, n(1) as usize, n(2) as usize, &template);
+                    let mut b = pixels.clone();
+                    paste_template(&mut b, n(1) as usize + 1, n(2) as usize, &template);
+                    let p = n(4) as u32;
+                    for (i, pixel) in pixels.iter_mut().enumerate() {
+                        let mixed = ((100 - p) * u32::from(a[i]) + p * u32::from(b[i]) + 50) / 100;
+                        *pixel = mixed as u8;
                     }
                 }
                 "pasteSupport" => {
@@ -645,6 +662,9 @@ impl GestureService for Host {
         self.record(&format!("click {},{} x{times}", at.x, at.y));
         self.advance(CLICK_NS);
         self.clicks.set(self.clicks.get() + 1);
+        if self.recipe.tap_fails == Some(self.clicks.get()) {
+            return Err(AutomataError::Platform("tap failed".to_string()));
+        }
         Ok(())
     }
 }
@@ -772,6 +792,10 @@ impl IScriptMessages for Messages<'_> {
                 format!(" {}", party.map_or("-".to_string(), |p| p.to_string()))
             }
             ScriptLog::CaptureMode(enabled) => format!(" {enabled}"),
+            ScriptLog::FriendRequest {
+                sent,
+                fallback_reject,
+            } => format!(" {sent} {fallback_reject}"),
             ScriptLog::GrandScoreIgnored { server } => format!(" {server}"),
             _ => String::new(),
         };
@@ -1436,6 +1460,10 @@ pub fn run(recipe_text: &str) -> Vec<String> {
     let host = Host::new(recipe_text);
     with_harness(&host, |mut r| {
         let steps = r.host.recipe.steps.clone();
+        if steps == ["autoBattle"] {
+            run_auto_battle(&r, Rc::clone(&host) as Rc<dyn Clock>);
+            return;
+        }
         if steps
             .iter()
             .any(|step| LAUNCH_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
@@ -1548,11 +1576,7 @@ fn run_launch(r: &mut Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
     };
     let tuning = r.host.prefs.quest_tuning();
     let parts = run.into_parts();
-    let mut launch = QuestLaunch::new(
-        PartySelection::new(config.party),
-        QuestItems::new(parts.quest_items, tuning),
-        tuning.quest,
-    );
+    let mut launch = QuestLaunch::new(config.party, QuestItems::new(parts.quest_items, tuning));
     let reader = launch.items().reader();
     let mut retreat = TurnLimitRetreat::new(&config, r.host.prefs.game_server());
     let mut drops = CEDropsTracker::new();
@@ -1600,10 +1624,7 @@ fn launch_steps(
     for step in steps {
         let fgo = r.fgo;
         let result: ScriptResult<String> = match step.as_str() {
-            "party" => launch
-                .party_selection_mut()
-                .select_party(fgo)
-                .map(|()| "ok".to_string()),
+            "party" => launch.select_party(fgo).map(|()| "ok".to_string()),
             "launch" => launch.start(fgo).map(|()| "ok".to_string()),
             "items" => launch.items().prepare(fgo).map(|()| "ok".to_string()),
             "readItems" => reader.read(fgo).map(view_text),
@@ -1902,6 +1923,63 @@ fn run_support(r: &Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
             }
         }
     }
+    r.host.push("= end".to_string());
+}
+
+fn run_auto_battle(r: &Run<'_, '_>, clock: Rc<dyn Clock>) {
+    let config = r.host.recipe.battle_config();
+    let supported = match SupportedConfig::check(&config, r.fgo.prefs.game_server()) {
+        Ok(supported) => supported,
+        Err(reason) => {
+            r.host
+                .push(format!("= error {}", variant_name(format!("{reason:?}"))));
+            return;
+        }
+    };
+    let screen = RealSupportScreen::new(r.fgo, r.swipe);
+    let picker = SupportClassPicker::new(&screen, supported);
+    let refresher = SupportScreenRefresher::new(
+        r.fgo,
+        &screen,
+        ConnectionRetry::new(),
+        picker,
+        Rc::clone(&clock),
+    );
+    let mut auto = match AutoBattle::new(r.fgo, &config, &screen, &refresher, clock) {
+        Ok(auto) => auto,
+        Err(error) => {
+            r.host.push(ending_of(&error));
+            return;
+        }
+    };
+    let Err(exit) = auto.script();
+    let s = &exit.state;
+    r.host.push(format!(
+        "= autoBattle {}",
+        variant_name(format!("{:?}", exit.reason))
+    ));
+    r.host.push(format!(
+        "= state runs={} runLimit={} refills={} refillLimit={} ces={} wipes={} retreats={} streak={}",
+        s.times_ran,
+        s.run_limit.map_or("-".to_string(), |l| l.to_string()),
+        s.times_refilled,
+        s.refill_limit,
+        s.ce_drop_count,
+        s.wipe_withdraw_count,
+        s.turn_limit_retreat_count,
+        auto.battle().turn_limit_retreat().streak()
+    ));
+    let copper = s
+        .copper_apples_after
+        .unwrap_or(r.host.prefs.selected_server_config_pref().copper_apple);
+    r.host.push(format!(
+        "= persist limitRuns={} {} copper={copper} limitCEs={} {} completed={}",
+        s.run_limit_after.should_limit_runs,
+        s.run_limit_after.limit_runs,
+        s.ce_limit_after.should_limit_ces,
+        s.ce_limit_after.limit_ces,
+        r.host.prefs.completed_runs().unwrap_or(0)
+    ));
     r.host.push("= end".to_string());
 }
 

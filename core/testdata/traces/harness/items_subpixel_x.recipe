@@ -1,0 +1,7 @@
+screen 1280 720
+server Kr
+frame shifted 40
+noise 0 0 1280 720 30 90 21
+paste 712 660 QuestItemTeapot
+pasteShift 930 658 QuestItemOnMain 30
+step readItems

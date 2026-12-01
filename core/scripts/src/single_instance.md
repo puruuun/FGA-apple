@@ -119,3 +119,62 @@ fn once(run: SupportedRun<'_>) -> Refill {
     Refill::new(run.into_parts().refill)
 }
 ```
+
+```compile_fail,E0599
+use scripts::modules::party_selection::PartySelection;
+let _ = PartySelection::default();
+```
+
+```compile_fail,E0624
+use scripts::modules::party_selection::PartySelection;
+let _ = PartySelection::new(3);
+```
+
+```compile_fail,E0599
+use scripts::modules::quest_launch::QuestLaunch;
+fn swap(launch: &mut QuestLaunch) {
+    let _ = launch.party_selection_mut();
+}
+```
+
+```compile_fail,E0061
+use scripts::modules::quest_items::QuestItems;
+use scripts::modules::quest_launch::QuestLaunch;
+use scripts::prefs::i_added_feature_tuning::FeatureTuning;
+fn build(items: QuestItems) -> QuestLaunch {
+    QuestLaunch::new(-1, items, FeatureTuning::default())
+}
+```
+
+```
+use scripts::modules::unsupported_settings::{CopperRefill, QuestItemsPlan, RefillPlan, SupportedRun};
+fn read(plan: &RefillPlan, items: &QuestItemsPlan) -> (Option<i32>, bool) {
+    (plan.copper().map(CopperRefill::count), items.keeps_items_off())
+}
+fn parts(run: SupportedRun<'_>) -> (RefillPlan, QuestItemsPlan) {
+    let parts = run.into_parts();
+    (parts.refill, parts.quest_items)
+}
+```
+
+```
+use scripts::modules::refill::Refill;
+fn moved(refill: Refill) -> Refill {
+    refill
+}
+```
+
+```
+use scripts::modules::party_selection::PartySelection;
+use scripts::modules::quest_items::QuestItems;
+use scripts::modules::quest_launch::QuestLaunch;
+use scripts::modules::unsupported_settings::SupportedRun;
+use scripts::prefs::i_added_feature_tuning::QuestTuning;
+fn build(run: SupportedRun<'_>) -> QuestLaunch {
+    QuestLaunch::new(-1, QuestItems::new(run.into_parts().quest_items, QuestTuning::default()))
+}
+fn items(launch: &QuestLaunch) -> &QuestItems {
+    launch.items()
+}
+fn named(_: &PartySelection) {}
+```

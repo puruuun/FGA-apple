@@ -33,6 +33,10 @@ impl QuestItems {
         self.reader
     }
 
+    pub(crate) fn tuning(&self) -> QuestTuning {
+        self.tuning
+    }
+
     pub fn prepare<A: AutomataApi>(&self, fgo: &FgoAutomataApi<'_, A>) -> ScriptResult<()> {
         if !self.plan.keeps_items_off() {
             return Ok(());

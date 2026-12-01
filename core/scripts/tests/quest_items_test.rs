@@ -15,7 +15,6 @@ use scripts::enums::game_server_enum::{En, GameServer, Jp};
 use scripts::fgo_automata_api::FgoAutomataApi;
 use scripts::images::Images;
 use scripts::locations::locations::Locations;
-use scripts::modules::party_selection::PartySelection;
 use scripts::modules::quest_item_reader::{Kind, View};
 use scripts::modules::quest_items::QuestItems;
 use scripts::modules::quest_launch::QuestLaunch;
@@ -365,8 +364,7 @@ impl World {
 
     fn launch(&self, api: &Fixture) -> ScriptResult<()> {
         let items = self.items();
-        QuestLaunch::new(PartySelection::new(-1), items, QuestTuning::default().quest)
-            .start(&self.fgo(api))
+        QuestLaunch::new(-1, items).start(&self.fgo(api))
     }
 
     fn prepare(&self, api: &Fixture) -> ScriptResult<()> {
@@ -750,13 +748,9 @@ fn custom_item_milliseconds_and_feature_multiplier_reach_taps_polls_launch_and_m
         .unwrap()
         .into_parts()
         .quest_items;
-    QuestLaunch::new(
-        PartySelection::new(-1),
-        QuestItems::new(plan, tuning),
-        tuning.quest,
-    )
-    .start(&w.fgo(&f))
-    .unwrap();
+    QuestLaunch::new(-1, QuestItems::new(plan, tuning))
+        .start(&w.fgo(&f))
+        .unwrap();
     let waits = f.waits.borrow();
     let count = |d: Duration, scaled: bool| waits.iter().filter(|w| **w == (d, scaled)).count();
     assert_eq!(count(Duration::from_millis(500), false), 4);

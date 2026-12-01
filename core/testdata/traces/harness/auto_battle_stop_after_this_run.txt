@@ -1,0 +1,58 @@
+0 log FaceCardCheck
+0 log CaptureMode false
+0 screenshot menu
+40000000 click 1145,220 x1
+160000000 sleep 2500000000
+2660000000 screenshot support
+2700000000 screenshot support
+2740000000 sleep 500000000
+3240000000 screenshot support
+3280000000 screenshot support
+3320000000 screenshot support
+3360000000 screenshot support
+3400000000 sleep 500000000
+3900000000 screenshot support
+3940000000 sleep 500000000
+4440000000 click 640,250 x1
+4560000000 screenshot party
+4600000000 sleep 4000000000
+8600000000 sleep 1000000000
+9600000000 sleep 300000000
+9900000000 screenshot party
+9940000000 sleep 1000000000
+10940000000 click 1200,675 x1
+11060000000 sleep 2000000000
+13060000000 sleep 5000000000
+18060000000 sleep 500000000
+18560000000 screenshot battle
+18600000000 sleep 500000000
+19100000000 screenshot battle
+19140000000 log DefaultMasterOffset
+19140000000 screenshot battle
+19180000000 log ServantEnteredSlot
+19180000000 screenshot battle
+19220000000 screenshot battle
+19260000000 log ServantEnteredSlot
+19260000000 screenshot battle
+19300000000 screenshot battle
+19340000000 log ServantEnteredSlot
+19340000000 screenshot battle
+19380000000 click 1150,600 x1
+19500000000 screenshot cards
+19540000000 sleep 2000000000
+21540000000 screenshot cards
+21580000000 log CardDecision
+21580000000 log ClickingCards
+21580000000 click 1175,500 x1
+21700000000 click 150,500 x1
+21820000000 click 900,500 x1
+21940000000 sleep 500000000
+22440000000 sleep 500000000
+22940000000 screenshot result
+22980000000 click 800,675 x15
+23100000000 sleep 500000000
+23600000000 screenshot repeat
+= autoBattle StopAfterThisRun
+= state runs=1 runLimit=- refills=0 refillLimit=0 ces=0 wipes=0 retreats=0 streak=0
+= persist limitRuns=false 1 copper=0 limitCEs=false 1 completed=1
+= end
