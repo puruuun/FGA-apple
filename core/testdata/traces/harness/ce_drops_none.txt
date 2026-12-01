@@ -1,0 +1,13 @@
+0 screenshot plain
+40000000 screenshot plain
+= ceDrops ok
+= idle 1000 ok
+1080000000 screenshot flat
+= ceDrops ok
+= idle 1000 ok
+2120000000 screenshot nearflat
+= ceDrops ok
+= ceCount 0
+= ceAfter false 1
+= end
+= state runs=0

@@ -1,0 +1,13 @@
+0 screenshot drops
+40000000 screenshot drops
+80000000 screenshot drops
+120000000 screenshot drops
+160000000 notify CEDropped
+= ceDrops ok
+= ceCount 2
+160000000 screenshot drops
+200000000 screenshot drops
+240000000 screenshot drops
+280000000 screenshot drops
+= error LimitCEs
+= state runs=1 ces=false 1

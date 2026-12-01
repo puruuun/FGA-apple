@@ -44,16 +44,23 @@ pub mod modules {
     pub mod auto_skill;
     pub mod battle;
     pub mod battle_execution;
+    pub mod capture_battle_tracker;
     pub mod card;
     pub mod card_parser;
     pub mod card_swap_icon;
     pub mod caster;
+    pub mod ce_drops_tracker;
     pub mod command_hand;
     pub mod command_start_gate;
     pub mod connection_retry;
     pub mod face_card_check_policy;
     pub mod face_card_grouping;
     pub mod face_card_priority;
+    pub mod mission_popup_clear;
+    pub mod party_selection;
+    pub mod quest_item_reader;
+    pub mod quest_items;
+    pub mod quest_launch;
     pub mod refill;
     pub mod servant_tracker;
     pub mod shuffle_checker;
@@ -69,8 +76,13 @@ pub mod modules {
     pub mod support_selection_loop;
     pub mod turn_limit_retreat;
     pub mod unsupported_settings;
+    pub mod withdraw;
 }
 pub mod script_error;
 pub mod script_log;
 pub mod support_image_kind;
 pub mod support_selection;
+
+#[cfg(doctest)]
+#[doc = include_str!("single_instance.md")]
+pub struct SingleInstance;

@@ -1,0 +1,10 @@
+screen 1280 720
+server Kr
+frame apart 40
+noise 0 0 1280 720 30 90 21
+paste 466 100 QuestItemDialog
+paste 601 539 QuestItemDialogClose
+paste 547 391 QuestItemOff
+paste 766 391 QuestItemOn
+paste 803 391 QuestItemOn
+step readItems

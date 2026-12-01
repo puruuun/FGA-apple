@@ -1,0 +1,4 @@
+0 log CaptureMode false
+= capture ok
+= capture ok
+= end

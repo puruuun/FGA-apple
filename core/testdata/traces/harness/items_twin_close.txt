@@ -1,0 +1,3 @@
+0 screenshot twin
+= readItems Dialog:false:1130,811:false:1630,811:1051,1126
+= end

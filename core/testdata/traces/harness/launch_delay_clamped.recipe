@@ -1,0 +1,6 @@
+screen 1280 720
+server Kr
+pref added_tuning_quest_delay 20
+frame party 40
+noise 0 0 1280 720 30 90 21
+step launch

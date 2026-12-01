@@ -1,0 +1,4 @@
+0 screenshot party
+40000000 log CurrentParty 4
+= party ok
+= end

@@ -15,6 +15,7 @@ use scripts::prefs::preferences::{Preferences, PrefsCore};
 fn offset(similarity_offset_percent: i32) -> FeatureTuning {
     FeatureTuning {
         similarity_offset_percent,
+        ..FeatureTuning::default()
     }
 }
 

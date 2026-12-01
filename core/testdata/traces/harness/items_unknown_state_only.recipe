@@ -1,0 +1,6 @@
+screen 1280 720
+server Kr
+frame state 40
+noise 0 0 1280 720 30 90 21
+paste 930 658 QuestItemOnMain
+step items

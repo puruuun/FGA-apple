@@ -52,13 +52,20 @@ use scripts::modules::auto_choose_target::AutoChooseTarget;
 use scripts::modules::auto_skill::AutoSkill;
 use scripts::modules::battle::Battle;
 use scripts::modules::battle_execution::BattleExecution;
+use scripts::modules::capture_battle_tracker::CaptureBattleTracker;
 use scripts::modules::card::{Card, CardContext};
 use scripts::modules::card_parser::CardParser;
 use scripts::modules::card_swap_icon::CardSwapIcon;
 use scripts::modules::caster::{Caster, CasterOps, DEFAULT_ANIMATION_TIMEOUT};
+use scripts::modules::ce_drops_tracker::CEDropsTracker;
 use scripts::modules::command_hand::CommandHand;
 use scripts::modules::command_start_gate::CommandStartGate;
 use scripts::modules::connection_retry::ConnectionRetry;
+use scripts::modules::mission_popup_clear::MissionPopupClear;
+use scripts::modules::party_selection::PartySelection;
+use scripts::modules::quest_item_reader::{QuestItemReader, View};
+use scripts::modules::quest_items::QuestItems;
+use scripts::modules::quest_launch::QuestLaunch;
 use scripts::modules::refill::Refill;
 use scripts::modules::servant_tracker::ServantTracker;
 use scripts::modules::shuffle_until::{BattleHand, ShuffleUntil};
@@ -69,7 +76,9 @@ use scripts::modules::support_class_picker::SupportClassPicker;
 use scripts::modules::support_screen::{RealSupportScreen, SupportScreen};
 use scripts::modules::support_screen_refresher::SupportScreenRefresher;
 use scripts::modules::support_selection_loop::SupportSelectionLoop;
+use scripts::modules::turn_limit_retreat::TurnLimitRetreat;
 use scripts::modules::unsupported_settings::{SupportedConfig, SupportedRun};
+use scripts::modules::withdraw::Withdraw;
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
 use scripts::prefs::i_preferences::IPreferences;
@@ -271,6 +280,10 @@ impl Recipe {
                     per_server.gold_apple = value.as_str().unwrap().parse().unwrap();
                 }
                 "should_limit_mats" => per_server.should_limit_mats = value.as_bool().unwrap(),
+                "quest_use_teapot" => per_server.use_teapot = value.as_bool().unwrap(),
+                "quest_use_storm_pod" => per_server.use_storm_pod = value.as_bool().unwrap(),
+                "should_limit_ces" => per_server.should_limit_ces = value.as_bool().unwrap(),
+                "limit_ces" => per_server.limit_ces = value.as_str().unwrap().parse().unwrap(),
                 "wait_for_ap_regeneration" => {
                     per_server.wait_for_ap_regen = value.as_bool().unwrap();
                 }
@@ -755,6 +768,10 @@ impl IScriptMessages for Messages<'_> {
                 };
                 format!(" {}/{}", flags(need_maxed_skills), flags(is_skill_maxed))
             }
+            ScriptLog::CurrentParty(party) => {
+                format!(" {}", party.map_or("-".to_string(), |p| p.to_string()))
+            }
+            ScriptLog::CaptureMode(enabled) => format!(" {enabled}"),
             ScriptLog::GrandScoreIgnored { server } => format!(" {server}"),
             _ => String::new(),
         };
@@ -1421,6 +1438,13 @@ pub fn run(recipe_text: &str) -> Vec<String> {
         let steps = r.host.recipe.steps.clone();
         if steps
             .iter()
+            .any(|step| LAUNCH_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
+        {
+            run_launch(&mut r, &steps, Rc::clone(&host) as Rc<dyn Clock>);
+            return;
+        }
+        if steps
+            .iter()
             .any(|step| REFILL_STEPS.contains(&step.split(' ').next().unwrap_or_default()))
         {
             run_refill(&r, &steps);
@@ -1469,6 +1493,165 @@ pub fn run(recipe_text: &str) -> Vec<String> {
 
 pub const REFILL_STEPS: [&str; 3] = ["refill", "refills", "autoDecrement"];
 
+pub const LAUNCH_STEPS: [&str; 12] = [
+    "party",
+    "launch",
+    "items",
+    "readItems",
+    "needsWithdraw",
+    "withdraw",
+    "ceDrops",
+    "ceCount",
+    "ceAfter",
+    "runs",
+    "capture",
+    "missionPopup",
+];
+
+fn location_text(l: Location) -> String {
+    format!("{},{}", l.x, l.y)
+}
+
+fn view_text(view: View) -> String {
+    match view {
+        View::Single { kind, button } => format!(
+            "Single:{kind:?}:{}:{}",
+            button.on,
+            location_text(button.click)
+        ),
+        View::Dialog {
+            storm_pod,
+            teapot,
+            close,
+        } => format!(
+            "Dialog:{}:{}:{}:{}:{}",
+            storm_pod.on,
+            location_text(storm_pod.click),
+            teapot.on,
+            location_text(teapot.click),
+            location_text(close)
+        ),
+        View::Unavailable => "Unavailable".to_string(),
+        View::Unknown => "Unknown".to_string(),
+    }
+}
+
+fn run_launch(r: &mut Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
+    let config = r.host.recipe.battle_config();
+    let run = match SupportedRun::check(&config, &r.host.prefs) {
+        Ok(run) => run,
+        Err(reason) => {
+            r.host
+                .push(format!("= error {}", variant_name(format!("{reason:?}"))));
+            return;
+        }
+    };
+    let tuning = r.host.prefs.quest_tuning();
+    let parts = run.into_parts();
+    let mut launch = QuestLaunch::new(
+        PartySelection::new(config.party),
+        QuestItems::new(parts.quest_items, tuning),
+        tuning.quest,
+    );
+    let reader = launch.items().reader();
+    let mut retreat = TurnLimitRetreat::new(&config, r.host.prefs.game_server());
+    let mut drops = CEDropsTracker::new();
+    let mut capture = CaptureBattleTracker::new();
+    let popup = MissionPopupClear::new(r.fgo.locations.mission_popup_clear_click);
+    let ending = launch_steps(
+        r,
+        steps,
+        &clock,
+        &mut launch,
+        reader,
+        &mut retreat,
+        &mut drops,
+        &mut capture,
+        popup,
+    );
+    r.host.push(ending);
+    if steps.iter().any(|step| {
+        ["ceDrops", "ceCount", "ceAfter", "runs"]
+            .contains(&step.split(' ').next().unwrap_or_default())
+    }) {
+        let ces = if steps.iter().any(|step| step == "ceAfter") {
+            String::new()
+        } else {
+            let after = drops.limit_after(&r.host.prefs);
+            format!(" ces={} {}", after.should_limit_ces, after.limit_ces)
+        };
+        r.host.push(format!("= state runs={}{ces}", r.state.runs()));
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn launch_steps(
+    r: &mut Run<'_, '_>,
+    steps: &[String],
+    clock: &Rc<dyn Clock>,
+    launch: &mut QuestLaunch,
+    reader: QuestItemReader,
+    retreat: &mut TurnLimitRetreat,
+    drops: &mut CEDropsTracker,
+    capture: &mut CaptureBattleTracker,
+    popup: MissionPopupClear,
+) -> String {
+    let withdraw = Withdraw::new();
+    for step in steps {
+        let fgo = r.fgo;
+        let result: ScriptResult<String> = match step.as_str() {
+            "party" => launch
+                .party_selection_mut()
+                .select_party(fgo)
+                .map(|()| "ok".to_string()),
+            "launch" => launch.start(fgo).map(|()| "ok".to_string()),
+            "items" => launch.items().prepare(fgo).map(|()| "ok".to_string()),
+            "readItems" => reader.read(fgo).map(view_text),
+            "needsWithdraw" => withdraw.needs_to_withdraw(fgo).map(|v| v.to_string()),
+            "withdraw" => withdraw.withdraw(fgo, retreat).map(|done| {
+                format!(
+                    "{done} wipes={} streak={}",
+                    retreat.wipe_count(),
+                    retreat.streak()
+                )
+            }),
+            "ceDrops" => drops
+                .look_for_ce_drops(fgo, r.state)
+                .map(|()| "ok".to_string()),
+            "ceCount" => Ok(drops.count().to_string()),
+            "ceAfter" => {
+                let after = drops.limit_after(&r.host.prefs);
+                Ok(format!("{} {}", after.should_limit_ces, after.limit_ces))
+            }
+            "runs" => Ok(r.state.runs().to_string()),
+            "capture" => {
+                capture.start(fgo);
+                Ok("ok".to_string())
+            }
+            "missionPopup" => popup
+                .clear(
+                    fgo.api,
+                    &**clock,
+                    r.host.prefs.mission_popup_clear_duration(),
+                )
+                .map(|()| "ok".to_string()),
+            other => {
+                if let Some(ms) = other.strip_prefix("idle ") {
+                    r.host.idle(ms.parse::<u64>().unwrap() * 1_000_000);
+                    Ok("ok".to_string())
+                } else {
+                    panic!("launch step {other}")
+                }
+            }
+        };
+        match result {
+            Ok(value) => r.host.push(format!("= {step} {value}")),
+            Err(error) => return ending_of(&error),
+        }
+    }
+    "= end".to_string()
+}
+
 fn run_refill(r: &Run<'_, '_>, steps: &[String]) {
     let config = r.host.recipe.battle_config();
     let supported = match SupportedRun::check(&config, &r.host.prefs) {
@@ -1479,12 +1662,20 @@ fn run_refill(r: &Run<'_, '_>, steps: &[String]) {
             return;
         }
     };
-    let mut refill = Refill::new(supported.refill());
+    let mut refill = Refill::new(supported.into_parts().refill);
     for step in steps {
         let result: ScriptResult<String> = match step.as_str() {
             "refill" => refill.refill(r.fgo).map(|()| "ok".to_string()),
             "refills" => Ok(refill.times_refilled().to_string()),
-            "autoDecrement" => Ok(refill.current_apple_count_after(&r.host.prefs).to_string()),
+            "autoDecrement" => Ok(refill
+                .copper_count_after()
+                .unwrap_or_else(|| {
+                    r.host
+                        .prefs
+                        .selected_server_config_pref()
+                        .current_apple_count()
+                })
+                .to_string()),
             other => {
                 if let Some(ms) = other.strip_prefix("idle ") {
                     r.host.idle(ms.parse::<u64>().unwrap() * 1_000_000);

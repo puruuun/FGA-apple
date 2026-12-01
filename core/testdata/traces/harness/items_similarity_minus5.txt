@@ -1,0 +1,6 @@
+0 screenshot heading_low
+= readItems Dialog:false:1130,811:false:1630,811:1279,1126
+= idle 1000 ok
+1040000000 screenshot state_low
+= readItems Single:Teapot:false:1898,1346
+= end

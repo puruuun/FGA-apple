@@ -1,0 +1,18 @@
+screen 1280 720
+server Kr
+frame plain 40
+noise 0 0 1280 720 30 90 21
+paste 200 200 DropCE
+frame flat 40
+fill 100 150 600 200 128
+frame nearflat 40
+noise 100 150 600 200 127 128 9
+show flat at 1000
+show nearflat at 2000
+step ceDrops
+step idle 1000
+step ceDrops
+step idle 1000
+step ceDrops
+step ceCount
+step ceAfter
