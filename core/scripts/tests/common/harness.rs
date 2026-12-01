@@ -1547,9 +1547,13 @@ fn run_launch(r: &mut Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
         }
     };
     let tuning = r.host.prefs.quest_tuning();
-    let items = QuestItems::new(run.quest_items(), tuning);
-    let mut launch = QuestLaunch::new(PartySelection::new(config.party), items, tuning.quest);
-    let reader = items.reader();
+    let parts = run.into_parts();
+    let mut launch = QuestLaunch::new(
+        PartySelection::new(config.party),
+        QuestItems::new(parts.quest_items, tuning),
+        tuning.quest,
+    );
+    let reader = launch.items().reader();
     let mut retreat = TurnLimitRetreat::new(&config, r.host.prefs.game_server());
     let mut drops = CEDropsTracker::new();
     let mut capture = CaptureBattleTracker::new();
@@ -1559,7 +1563,6 @@ fn run_launch(r: &mut Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
         steps,
         &clock,
         &mut launch,
-        &items,
         reader,
         &mut retreat,
         &mut drops,
@@ -1587,7 +1590,6 @@ fn launch_steps(
     steps: &[String],
     clock: &Rc<dyn Clock>,
     launch: &mut QuestLaunch,
-    items: &QuestItems,
     reader: QuestItemReader,
     retreat: &mut TurnLimitRetreat,
     drops: &mut CEDropsTracker,
@@ -1603,7 +1605,7 @@ fn launch_steps(
                 .select_party(fgo)
                 .map(|()| "ok".to_string()),
             "launch" => launch.start(fgo).map(|()| "ok".to_string()),
-            "items" => items.prepare(fgo).map(|()| "ok".to_string()),
+            "items" => launch.items().prepare(fgo).map(|()| "ok".to_string()),
             "readItems" => reader.read(fgo).map(view_text),
             "needsWithdraw" => withdraw.needs_to_withdraw(fgo).map(|v| v.to_string()),
             "withdraw" => withdraw.withdraw(fgo, retreat).map(|done| {
@@ -1660,7 +1662,7 @@ fn run_refill(r: &Run<'_, '_>, steps: &[String]) {
             return;
         }
     };
-    let mut refill = Refill::new(supported.refill());
+    let mut refill = Refill::new(supported.into_parts().refill);
     for step in steps {
         let result: ScriptResult<String> = match step.as_str() {
             "refill" => refill.refill(r.fgo).map(|()| "ok".to_string()),

@@ -82,3 +82,7 @@ pub mod script_error;
 pub mod script_log;
 pub mod support_image_kind;
 pub mod support_selection;
+
+#[cfg(doctest)]
+#[doc = include_str!("single_instance.md")]
+pub struct SingleInstance;

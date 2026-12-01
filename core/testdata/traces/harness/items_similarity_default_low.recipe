@@ -1,0 +1,18 @@
+screen 1280 720
+server Kr
+frame heading_low 40
+noise 0 0 1280 720 30 90 21
+paste 466 100 QuestItemDialog
+paste 601 539 QuestItemDialogClose
+paste 547 391 QuestItemOff
+paste 797 391 QuestItemOff
+fill 466 100 76 40 128
+frame state_low 40
+noise 0 0 1280 720 30 90 21
+paste 712 660 QuestItemTeapot
+paste 930 658 QuestItemOffMain
+fill 930 658 8 30 128
+show state_low at 1000
+step readItems
+step idle 1000
+step readItems

@@ -9,7 +9,7 @@ use crate::script_error::{ScriptError, ScriptResult};
 
 const READS: usize = 10;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct QuestItems {
     plan: QuestItemsPlan,
     reader: QuestItemReader,

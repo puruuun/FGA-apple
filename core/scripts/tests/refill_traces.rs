@@ -251,9 +251,12 @@ fn the_cap_is_the_checked_copper_count_whatever_the_preferences_say_later() {
     );
     let host = harness::Host::new(&running);
     let config = host.recipe.battle_config();
-    let run = SupportedRun::check(&config, &checked).unwrap();
+    let plan = SupportedRun::check(&config, &checked)
+        .unwrap()
+        .into_parts()
+        .refill;
     let outcomes = harness::with_harness(&host, |r| {
-        let mut refill = Refill::new(run.refill());
+        let mut refill = Refill::new(plan);
         let outcomes: Vec<Result<(), ScriptError>> = (0..4).map(|_| refill.refill(r.fgo)).collect();
         (
             outcomes,

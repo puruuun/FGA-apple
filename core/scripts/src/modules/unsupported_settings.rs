@@ -106,29 +106,33 @@ impl<'c> SupportedConfig<'c> {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct CopperRefill {
     count: i32,
 }
 
 impl CopperRefill {
-    pub fn count(self) -> i32 {
+    pub fn count(&self) -> i32 {
         self.count
     }
 
-    pub(crate) fn locations(self, locations: &Locations<'_>) -> Vec<Location> {
+    pub(crate) fn locations(&self, locations: &Locations<'_>) -> Vec<Location> {
         locations.locate_refill_resource(RefillResourceEnum::Copper)
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct RefillPlan {
     copper: Option<CopperRefill>,
 }
 
 impl RefillPlan {
-    pub fn copper(self) -> Option<CopperRefill> {
-        self.copper
+    pub fn copper(&self) -> Option<&CopperRefill> {
+        self.copper.as_ref()
+    }
+
+    pub fn copper_count(&self) -> Option<i32> {
+        self.copper.as_ref().map(CopperRefill::count)
     }
 }
 
@@ -153,13 +157,13 @@ fn refill_plan(per_server: &PerServerConfigPrefs) -> Result<RefillPlan, ExitReas
     })
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct QuestItemsPlan {
     keep_off: bool,
 }
 
 impl QuestItemsPlan {
-    pub fn keeps_items_off(self) -> bool {
+    pub fn keeps_items_off(&self) -> bool {
         self.keep_off
     }
 }
@@ -216,7 +220,14 @@ fn refuse_unsupported_run(
     Ok((plan, quest_items))
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug)]
+pub struct RunParts<'c> {
+    pub supported: SupportedConfig<'c>,
+    pub refill: RefillPlan,
+    pub quest_items: QuestItemsPlan,
+}
+
+#[derive(Debug)]
 pub struct SupportedRun<'c> {
     supported: SupportedConfig<'c>,
     refill: RefillPlan,
@@ -238,11 +249,19 @@ impl<'c> SupportedRun<'c> {
         self.supported
     }
 
-    pub fn refill(&self) -> RefillPlan {
-        self.refill
+    pub fn refill(&self) -> &RefillPlan {
+        &self.refill
     }
 
-    pub fn quest_items(&self) -> QuestItemsPlan {
-        self.quest_items
+    pub fn quest_items(&self) -> &QuestItemsPlan {
+        &self.quest_items
+    }
+
+    pub fn into_parts(self) -> RunParts<'c> {
+        RunParts {
+            supported: self.supported,
+            refill: self.refill,
+            quest_items: self.quest_items,
+        }
     }
 }

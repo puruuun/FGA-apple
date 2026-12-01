@@ -9,7 +9,7 @@ use crate::images::Images;
 use crate::modules::unsupported_settings::RefillPlan;
 use crate::script_error::ScriptResult;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct Refill {
     plan: RefillPlan,
     times_refilled: i32,

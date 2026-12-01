@@ -7,7 +7,7 @@ use crate::i_script_messages::ScriptLog;
 use crate::images::Images;
 use crate::script_error::ScriptResult;
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct PartySelection {
     party: i32,
     party_selected: bool,

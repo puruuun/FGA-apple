@@ -40,8 +40,7 @@ fn check(
 ) -> Result<Option<i32>, ExitReason> {
     let config = config_of(config);
     let prefs = prefs_of(global, server, per_server);
-    SupportedRun::check(&config, &prefs)
-        .map(|run| run.refill().copper().map(|copper| copper.count()))
+    SupportedRun::check(&config, &prefs).map(|run| run.refill().copper_count())
 }
 
 fn plan_of(per_server: PerServerConfigPrefs) -> Result<Option<i32>, ExitReason> {
@@ -248,8 +247,7 @@ fn the_bond_tracking_refusal_equals_the_originals_enabled_flag() {
             PerServerConfigPrefs::default(),
         );
         assert_eq!(bond_tracking_enabled(&config, &prefs), enabled, "{line}");
-        let result = SupportedRun::check(&config, &prefs)
-            .map(|run| run.refill().copper().map(|copper| copper.count()));
+        let result = SupportedRun::check(&config, &prefs).map(|run| run.refill().copper_count());
         let expected = if enabled {
             refused(UnsupportedSetting::BondTracking)
         } else {

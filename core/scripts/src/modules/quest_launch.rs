@@ -8,7 +8,7 @@ use crate::modules::quest_items::QuestItems;
 use crate::prefs::i_added_feature_tuning::FeatureTuning;
 use crate::script_error::ScriptResult;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct QuestLaunch {
     party_selection: PartySelection,
     items: QuestItems,
@@ -22,6 +22,10 @@ impl QuestLaunch {
             items,
             tuning,
         }
+    }
+
+    pub fn items(&self) -> &QuestItems {
+        &self.items
     }
 
     pub fn party_selection_mut(&mut self) -> &mut PartySelection {

@@ -71,6 +71,7 @@ struct Fixture {
     waits: RefCell<Vec<(Duration, bool)>>,
     snapshots: Cell<u32>,
     snapshot: Cell<bool>,
+    matches: RefCell<Vec<(&'static str, Region, Option<f64>)>>,
 }
 
 fn hit(region: Region) -> Match {
@@ -97,6 +98,7 @@ impl Fixture {
             waits: RefCell::new(Vec::new()),
             snapshots: Cell::new(0),
             snapshot: Cell::new(false),
+            matches: RefCell::new(Vec::new()),
         }
     }
 
@@ -231,8 +233,11 @@ impl AutomataApi for Fixture {
         region: Region,
         image: &VisionPattern,
         _timeout: Duration,
-        _similarity: Option<f64>,
+        similarity: Option<f64>,
     ) -> AutomataResult<bool> {
+        self.matches
+            .borrow_mut()
+            .push(("exists", region, similarity));
         assert!(
             self.snapshot.get(),
             "All state evidence must come from one fresh frame"
@@ -273,8 +278,11 @@ impl AutomataApi for Fixture {
         &self,
         region: Region,
         pattern: &VisionPattern,
-        _similarity: Option<f64>,
+        similarity: Option<f64>,
     ) -> AutomataResult<Vec<Match>> {
+        self.matches
+            .borrow_mut()
+            .push(("findAll", region, similarity));
         assert!(self.snapshot.get());
         let on = self.on_state(region);
         let s = self.state.borrow();
@@ -338,7 +346,7 @@ impl World {
 
     fn items(&self) -> QuestItems {
         let run = SupportedRun::check(&self.config, &self.prefs).unwrap();
-        QuestItems::new(run.quest_items(), QuestTuning::default())
+        QuestItems::new(run.into_parts().quest_items, QuestTuning::default())
     }
 
     fn fgo<'a>(&'a self, api: &'a Fixture) -> FgoAutomataApi<'a, Fixture> {
@@ -412,7 +420,7 @@ fn custom_polling_still_stops_after_ten_unsuccessful_reads() {
     f.state.borrow_mut().hide_state = true;
     let tuning = QuestTuning::new(100, 0, 100, 1000);
     let run = SupportedRun::check(&w.config, &w.prefs).unwrap();
-    let result = QuestItems::new(run.quest_items(), tuning).prepare(&w.fgo(&f));
+    let result = QuestItems::new(run.into_parts().quest_items, tuning).prepare(&w.fgo(&f));
     assert_eq!(
         f.waits.borrow().as_slice(),
         vec![(Duration::from_secs(1), true); 10].as_slice()
@@ -725,4 +733,43 @@ fn using_teapots_or_storm_pods_is_refused_only_where_quest_items_act() {
             Ok(acts)
         );
     }
+}
+
+#[test]
+fn custom_item_milliseconds_and_feature_multiplier_reach_taps_polls_launch_and_matches_turning_items_off()
+ {
+    let w = jp_world();
+    let f = w.fixture(true, Kind::Teapot);
+    {
+        let mut s = f.state.borrow_mut();
+        s.storm = true;
+        s.tea = true;
+    }
+    let tuning = QuestTuning::new(200, 3, 250, 700);
+    let plan = SupportedRun::check(&w.config, &w.prefs)
+        .unwrap()
+        .into_parts()
+        .quest_items;
+    QuestLaunch::new(
+        PartySelection::new(-1),
+        QuestItems::new(plan, tuning),
+        tuning.quest,
+    )
+    .start(&w.fgo(&f))
+    .unwrap();
+    let waits = f.waits.borrow();
+    let count = |d: Duration, scaled: bool| waits.iter().filter(|w| **w == (d, scaled)).count();
+    assert_eq!(count(Duration::from_millis(500), false), 4);
+    assert!(count(Duration::from_millis(1400), true) >= 4);
+    assert_eq!(count(Duration::from_secs(2), true), 2);
+    assert_eq!(count(Duration::from_secs(4), true), 1);
+    let matches = f.matches.borrow();
+    assert!(matches.contains(&("exists", f.heading, Some(0.9 + 0.03))));
+    assert!(matches.contains(&("exists", f.main, Some(0.88 + 0.03))));
+    assert!(
+        matches
+            .iter()
+            .any(|(kind, _, similarity)| *kind == "findAll" && *similarity == Some(0.88 + 0.03))
+    );
+    assert_eq!(trace(&f), vec!["main", "storm", "tea", "close", "quest"]);
 }
