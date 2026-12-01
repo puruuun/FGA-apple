@@ -62,6 +62,7 @@ scenarios!(
     auto_battle_out_of_pods,
     auto_battle_inventory_full,
     auto_battle_wipe_after_repeat,
+    auto_battle_wipe_then_support,
     auto_battle_death_animation,
     auto_battle_story_skip,
     auto_battle_jp_repeat_fallback,
