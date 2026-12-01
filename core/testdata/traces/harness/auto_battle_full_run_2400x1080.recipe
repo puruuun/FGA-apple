@@ -1,0 +1,62 @@
+screen 2400 1080
+server Kr
+pref ignore_teapot_storm_pod_usage true
+config support_mode "First"
+perServer should_limit_runs true
+perServer limit_runs "1"
+frame menu 100
+paste 1367 630 Menu
+frame support 60
+paste 108 17 SupportScreen
+paste 703 117 SupportExtra
+paste 1294 205 SupportConfirmSetupButton
+paste 1294 420 SupportConfirmSetupButton
+frame party 40
+noise 0 0 1600 720 30 90 21
+frame battle 30
+paste 1329 638 BattleScreen
+paste 345 615 ServantExist
+noise 226 433 20 40 0 255 11
+noise 139 573 15 15 0 255 110
+noise 227 573 15 15 0 255 111
+noise 315 573 15 15 0 255 112
+paste 663 615 ServantExist
+noise 544 433 20 40 0 255 12
+noise 457 573 15 15 0 255 120
+noise 545 573 15 15 0 255 121
+noise 633 573 15 15 0 255 122
+paste 980 615 ServantExist
+noise 861 433 20 40 0 255 13
+noise 774 573 15 15 0 255 130
+noise 862 573 15 15 0 255 131
+noise 950 573 15 15 0 255 132
+noise 1166 12 17 27 0 255 61
+frame cards 20
+paste 243 567 Buster
+paste 525 563 Arts
+paste 766 565 Quick
+paste 1011 567 Buster
+paste 1293 563 Arts
+paste 1363 353 Weak
+frame black 20
+frame result 100
+paste 368 182 Result
+frame drops 100
+paste 1213 626 MatRewards
+frame reward 100
+paste 992 83 QuestReward
+frame friend 100
+paste 1110 83 SupportExtra
+frame repeat 100
+paste 985 556 Repeat
+show support after click 1
+show party after click 2
+show battle after click 3
+show cards after click 4
+show black after click 7
+show result after click 8
+show drops after click 9
+show reward after click 10
+show friend after click 11
+show repeat after click 12
+step autoBattle

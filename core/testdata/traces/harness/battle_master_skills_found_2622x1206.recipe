@@ -1,0 +1,46 @@
+screen 2622 1206
+server Kr
+pref master_skill_menu_delay 300
+config autoskill_cmd "j1k,x11"
+candidates menu
+frame battle 30
+paste 1294 638 BattleScreen
+paste 344 615 ServantExist
+noise 226 432 20 40 0 255 11
+noise 139 572 15 15 0 255 110
+noise 227 572 15 15 0 255 111
+noise 315 572 15 15 0 255 112
+paste 662 615 ServantExist
+noise 544 432 20 40 0 255 12
+noise 457 572 15 15 0 255 120
+noise 545 572 15 15 0 255 121
+noise 633 572 15 15 0 255 122
+paste 979 615 ServantExist
+noise 861 432 20 40 0 255 13
+noise 774 572 15 15 0 255 130
+noise 862 572 15 15 0 255 131
+noise 950 572 15 15 0 255 132
+paste 1445 189 BattleMenu
+paste 720 166 SkillUse
+noise 1180 11 16 26 0 255 61
+frame cards1 20
+paste 225 567 Buster
+paste 507 563 Arts
+paste 748 565 Quick
+paste 993 567 Buster
+paste 1275 563 Arts
+paste 1345 353 Weak
+frame cards2 20
+paste 236 565 Quick
+paste 492 565 Quick
+paste 763 563 Arts
+paste 993 567 Buster
+paste 1275 563 Arts
+paste 319 353 Weak
+frame result 20
+show cards1 after click 10
+show battle after click 13
+show cards2 after click 21
+show result after click 24
+step battleLoop
+step resetState

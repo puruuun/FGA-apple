@@ -1,0 +1,9 @@
+screen 2622 1206
+server Kr
+config turn_limit_retreat_enabled true
+frame wipe 40
+noise 0 0 1565 720 30 90 21
+paste 741 340 Withdraw
+step needsWithdraw
+step withdraw
+step withdraw
