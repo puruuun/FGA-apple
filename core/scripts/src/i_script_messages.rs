@@ -13,6 +13,12 @@ pub enum ScriptNotify {
         minutes: i32,
     },
     CEDropped,
+    CEGet,
+    BetweenRuns {
+        refills: i32,
+        runs: i32,
+        ce_drops: i32,
+    },
     FailedToDetermineCards {
         cards: Vec<Face>,
         unknown_card_types: bool,
@@ -31,6 +37,10 @@ pub struct FaceCardReading {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScriptLog {
     CaptureMode(bool),
+    FriendRequest {
+        sent: bool,
+        fallback_reject: bool,
+    },
     CurrentParty(Option<i32>),
     GrandScoreIgnored {
         server: String,

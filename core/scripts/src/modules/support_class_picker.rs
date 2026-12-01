@@ -20,6 +20,15 @@ impl<'a> SupportClassPicker<'a> {
         }
     }
 
+    pub(crate) fn is_for(
+        &self,
+        screen: &dyn SupportScreen,
+        supported: SupportedConfig<'_>,
+    ) -> bool {
+        std::ptr::addr_eq(self.screen, screen)
+            && std::ptr::eq(self.support_prefs, &supported.config().support)
+    }
+
     pub fn select_support_class(&self) -> ScriptResult<()> {
         self.select(self.support_prefs.support_class)
     }

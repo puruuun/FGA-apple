@@ -7,14 +7,14 @@ use crate::i_script_messages::ScriptLog;
 use crate::images::Images;
 use crate::script_error::ScriptResult;
 
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct PartySelection {
     party: i32,
     party_selected: bool,
 }
 
 impl PartySelection {
-    pub fn new(party: i32) -> Self {
+    pub(crate) fn new(party: i32) -> Self {
         Self {
             party,
             party_selected: false,

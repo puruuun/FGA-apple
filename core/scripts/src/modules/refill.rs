@@ -38,8 +38,8 @@ impl Refill {
             }
 
             fgo.api.wait(Duration::from_secs(1), true)?;
-            fgo.api.click(fgo.locations.stamina_ok_click, 1)?;
             self.times_refilled += 1;
+            fgo.api.click(fgo.locations.stamina_ok_click, 1)?;
 
             fgo.api.wait(Duration::from_secs(3), true)?;
         } else if per_server_config_pref.wait_for_ap_regen {
@@ -64,6 +64,10 @@ impl Refill {
             self.refill_once(fgo)?;
         }
         Ok(())
+    }
+
+    pub fn copper_count(&self) -> Option<i32> {
+        self.plan.copper_count()
     }
 
     pub fn copper_count_after(&self) -> Option<i32> {

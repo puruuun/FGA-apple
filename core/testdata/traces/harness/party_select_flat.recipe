@@ -8,4 +8,3 @@ noise 455 31 370 36 127 128 3
 show nearflat at 3000
 step party
 step idle 3000
-step readItems

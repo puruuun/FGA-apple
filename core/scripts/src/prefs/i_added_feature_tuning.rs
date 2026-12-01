@@ -4,8 +4,6 @@ use automata::AutomataResult;
 use automata::kotlin_duration::times;
 
 const DEFAULT_DELAY_PERCENT: i32 = 100;
-const QUEST_TAP_SETTLE_MS: (i32, i32) = (50, 1000);
-const QUEST_POLL_INTERVAL_MS: (i32, i32) = (100, 2000);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FeatureTuning {
@@ -41,40 +39,5 @@ impl FeatureTuning {
         } else {
             Some(self.similarity(base()))
         }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct QuestTuning {
-    pub quest: FeatureTuning,
-    pub tap_settle: Duration,
-    pub poll_interval: Duration,
-}
-
-fn clamped_millis(value: i32, (lo, hi): (i32, i32)) -> Duration {
-    Duration::from_millis(u64::try_from(value.clamp(lo, hi)).unwrap_or(0))
-}
-
-impl QuestTuning {
-    pub fn new(
-        delay_percent: i32,
-        similarity_offset_percent: i32,
-        tap_settle_ms: i32,
-        poll_interval_ms: i32,
-    ) -> Self {
-        Self {
-            quest: FeatureTuning {
-                delay_percent,
-                similarity_offset_percent,
-            },
-            tap_settle: clamped_millis(tap_settle_ms, QUEST_TAP_SETTLE_MS),
-            poll_interval: clamped_millis(poll_interval_ms, QUEST_POLL_INTERVAL_MS),
-        }
-    }
-}
-
-impl Default for QuestTuning {
-    fn default() -> Self {
-        Self::new(100, 0, 100, 300)
     }
 }

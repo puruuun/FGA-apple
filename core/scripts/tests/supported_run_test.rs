@@ -343,3 +343,53 @@ fn copper_with_copper_selected_proceeds_capped_at_the_copper_count() {
         Ok(Some(5))
     );
 }
+
+#[test]
+fn a_negative_copper_count_is_accepted_while_refills_are_off() {
+    let per_server = PerServerConfigPrefs {
+        copper_apple: -1,
+        ..PerServerConfigPrefs::default()
+    };
+    assert_eq!(plan_of(per_server.clone()), Ok(None));
+    assert_eq!(
+        plan_of(PerServerConfigPrefs {
+            resources: vec![RefillResourceEnum::Copper],
+            ..per_server
+        }),
+        refused(UnsupportedSetting::RefillCopperCount)
+    );
+}
+
+#[test]
+fn quest_item_use_is_refused_only_where_the_fork_would_act() {
+    for server in GameServers::VALUES {
+        let acts = matches!(server, GameServer::Kr | GameServer::Jp(_));
+        for (teapot, storm_pod) in [(true, false), (false, true), (true, true)] {
+            let per_server = PerServerConfigPrefs {
+                use_teapot: teapot,
+                use_storm_pod: storm_pod,
+                ..PerServerConfigPrefs::default()
+            };
+            let expected = if acts {
+                refused(UnsupportedSetting::QuestItemUse)
+            } else {
+                Ok(None)
+            };
+            assert_eq!(
+                check("{}", "{}", server, per_server.clone()),
+                expected,
+                "{server} {teapot} {storm_pod}"
+            );
+            assert_eq!(
+                check(
+                    "{}",
+                    r#"{"ignore_teapot_storm_pod_usage":true}"#,
+                    server,
+                    per_server
+                ),
+                Ok(None),
+                "{server} ignored"
+            );
+        }
+    }
+}

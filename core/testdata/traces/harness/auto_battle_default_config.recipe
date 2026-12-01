@@ -1,0 +1,12 @@
+screen 1280 720
+server Kr
+pref ignore_teapot_storm_pod_usage true
+frame menu 100
+paste 1082 630 Menu
+frame support 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+paste 1112 420 SupportConfirmSetupButton
+show support after click 1
+step autoBattle

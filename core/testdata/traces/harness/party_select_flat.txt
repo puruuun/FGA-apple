@@ -6,6 +6,4 @@
 1280000000 sleep 1200000000
 = party ok
 = idle 3000 ok
-5480000000 screenshot nearflat
-= readItems Unavailable
 = end
