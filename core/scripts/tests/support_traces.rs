@@ -87,6 +87,15 @@ scenarios!(
     support_grand_servant_label_edges,
     support_ce_grand_label_edges,
     support_servant_friend_lock,
+    support_grand16_kr,
+    support_grand16_kr_not_set,
+    support_friend_names_second,
+    support_star_region_corner,
+    support_servant_friend_lock_crops,
+    support_blank_ce_threshold,
+    support_grand16_kr_blank_rows,
+    support_grand16_kr_no_servant,
+    support_star_region_far_corner,
 );
 
 #[test]
@@ -127,7 +136,6 @@ fn a_refused_configuration_reaches_no_screenshot_tap_or_log_through_support() {
     let (recipe, _) = harness::scenario("support_preferred_first_page");
     for refused in [
         "config support_score_62_check true",
-        "config support_grand_score_16_check true",
         "config support_np_level_check true",
         "config support_pref_np_list [\"Excalibur\"]",
         "config support_append_skill_check true\nconfig support_append_skill_max_1 true",

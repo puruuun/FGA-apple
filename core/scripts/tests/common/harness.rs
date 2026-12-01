@@ -772,6 +772,7 @@ impl IScriptMessages for Messages<'_> {
                 format!(" {}", party.map_or("-".to_string(), |p| p.to_string()))
             }
             ScriptLog::CaptureMode(enabled) => format!(" {enabled}"),
+            ScriptLog::GrandScoreIgnored { server } => format!(" {server}"),
             _ => String::new(),
         };
         self.host.record(&format!(
@@ -1732,8 +1733,10 @@ fn parse_region(text: &str) -> Region {
     Region::new(n[0], n[1], n[2], n[3]).unwrap()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn support_step<'a>(
     r: &Run<'_, 'a>,
+    support: &mut Support<'_, Api<'a>>,
     supported: SupportedConfig<'_>,
     screen: &dyn SupportScreen,
     refresher: &SupportScreenRefresher<'_, Api<'a>>,
@@ -1829,7 +1832,7 @@ fn support_step<'a>(
             "ok".to_string()
         }
         "selectSupport" => {
-            Support::new(r.fgo, supported, screen, refresher).select_support()?;
+            support.select_support()?;
             "ok".to_string()
         }
         "preferred" => format!(
@@ -1878,8 +1881,18 @@ fn run_support(r: &Run<'_, '_>, steps: &[String], clock: Rc<dyn Clock>) {
     let refresher =
         SupportScreenRefresher::new(r.fgo, &screen, ConnectionRetry::new(), picker, clock);
     let mut bounds = Vec::new();
+    let mut support = Support::new(r.fgo, supported, &screen, &refresher);
     for step in steps {
-        match support_step(r, supported, &screen, &refresher, picker, &mut bounds, step) {
+        match support_step(
+            r,
+            &mut support,
+            supported,
+            &screen,
+            &refresher,
+            picker,
+            &mut bounds,
+            step,
+        ) {
             Ok(value) => r.host.push(format!("= {step} {value}")),
             Err(error) => {
                 r.host.push(ending_of(&error));

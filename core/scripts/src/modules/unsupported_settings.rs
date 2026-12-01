@@ -10,6 +10,7 @@ use crate::prefs::battle_config::BattleConfig;
 use crate::prefs::i_preferences::IPreferences;
 use crate::prefs::per_server_config_prefs::PerServerConfigPrefs;
 use crate::prefs::support_preferences::SupportPreferences;
+use crate::support_selection::support_score_selection::SupportScoreSelection;
 use automata::Location;
 
 pub fn refuse_card_count_start(config: &BattleConfig) -> Result<(), ExitReason> {
@@ -34,16 +35,22 @@ pub fn refuse_turn_limit_retreat(
     Ok(())
 }
 
-pub fn refuse_unsupported_support(support: &SupportPreferences) -> Result<(), ExitReason> {
+pub fn refuse_unsupported_support(
+    support: &SupportPreferences,
+    game_server: GameServer,
+) -> Result<(), ExitReason> {
     let preferred_reachable = support.selection_mode == SupportSelectionModeEnum::Preferred
         || support.fallback_to == SupportSelectionModeEnum::Preferred;
     if !preferred_reachable {
         return Ok(());
     }
-    refuse_preferred_features(support)
+    refuse_preferred_features(support, game_server)
 }
 
-pub fn refuse_preferred_features(support: &SupportPreferences) -> Result<(), ExitReason> {
+pub fn refuse_preferred_features(
+    support: &SupportPreferences,
+    game_server: GameServer,
+) -> Result<(), ExitReason> {
     let refuse = |setting| Err(ExitReason::UnsupportedSetting(setting));
     let append_enabled = support.append_skill_check
         && !support.preferred_servants.is_empty()
@@ -54,7 +61,7 @@ pub fn refuse_preferred_features(support: &SupportPreferences) -> Result<(), Exi
     if support.score62_check {
         return refuse(UnsupportedSetting::SupportScore62);
     }
-    if support.grand_score16_check {
+    if support.grand_score16_check && SupportScoreSelection::shows_grand_score(game_server) {
         return refuse(UnsupportedSetting::SupportGrandScore16);
     }
     if support.np_level_check {
@@ -72,7 +79,7 @@ pub fn refuse_unsupported(
 ) -> Result<(), ExitReason> {
     refuse_card_count_start(config)?;
     refuse_turn_limit_retreat(config, game_server)?;
-    refuse_unsupported_support(&config.support)
+    refuse_unsupported_support(&config.support, game_server)
 }
 
 #[derive(Debug, Clone, Copy)]

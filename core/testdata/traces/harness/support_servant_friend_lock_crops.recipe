@@ -1,0 +1,24 @@
+screen 1280 720
+server Kr
+config support_pref_servant_list ["Alpha"]
+frame crop16 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Alpha/0.png
+fill 40 180 15 44 0
+fill 156 180 9 44 0
+fill 55 180 26 1 0
+frame narrow 60
+paste 22 17 SupportScreen
+paste 617 117 SupportExtra
+paste 1112 205 SupportConfirmSetupButton
+pasteSupport 40 180 servant/Alpha/0.png
+fill 40 180 15 44 0
+fill 155 180 10 44 0
+show narrow at 3000
+step bounds
+step servantCheck 0
+step idle 3000
+step bounds
+step servantCheck 0

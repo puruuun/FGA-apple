@@ -1,0 +1,12 @@
+0 screenshot crop16
+= bounds 76,340,2356,428
+40000000 screenshot crop16
+80000000 screenshot crop16
+= servantCheck 0 true
+= idle 3000 ok
+3120000000 screenshot narrow
+= bounds 76,340,2356,428
+3160000000 screenshot narrow
+3200000000 screenshot narrow
+= servantCheck 0 false
+= end
