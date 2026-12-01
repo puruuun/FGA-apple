@@ -1,0 +1,11 @@
+screen 2622 1206
+server Kr
+perServer refill_resource_x ["Copper"]
+perServer selected_apple "Copper"
+perServer copperApple "3"
+frame stamina 40
+noise 422 80 190 190 20 220 11
+paste 470 128 Stamina
+step refill
+step refills
+step autoDecrement
