@@ -13,8 +13,8 @@ use automata::{
     AutomataApi, AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
     HighlightColor, Location, Match, OcrService, OcrText, Pattern, PlatformImpl, PlatformPrefs,
     RealClicker, RealHighlighter, RealImageMatcher, RealScale, RealSwiper, RealTransformer,
-    RealWaiter, Region, Screenshot, ScreenshotManager, ScreenshotService, ScriptControl, Size,
-    Sleep, StandardAutomataApi, Swiper, TextLineOcrOptions, Transformer, VisionPattern,
+    RealWaiter, Region, Scale, Screenshot, ScreenshotManager, ScreenshotService, ScriptControl,
+    Size, Sleep, StandardAutomataApi, Swiper, TextLineOcrOptions, Transformer, VisionPattern,
 };
 use scripts::entrypoints::auto_battle::{AutoBattle, AutoBattleExit, is_in_support};
 use scripts::enums::game_server_enum::GameServer;
@@ -96,8 +96,6 @@ use scripts::support_selection::support_selection_star_checker::SupportSelection
 use scripts::support_selection::support_skill_level_reader::SupportSkillLevelReader;
 use vision::{CvPattern, GrayImage};
 
-pub const SCREEN_WIDTH: usize = 1280;
-pub const SCREEN_HEIGHT: usize = 720;
 const SCREENSHOT_NS: u64 = 40_000_000;
 const CLICK_NS: u64 = 120_000_000;
 const SWIPE_NS: u64 = 400_000_000;
@@ -120,6 +118,7 @@ struct Rule {
 }
 
 pub struct Recipe {
+    pub screen: (i32, i32),
     frames: Vec<(String, Vec<String>)>,
     rules: Vec<Rule>,
     pub steps: Vec<String>,
@@ -148,6 +147,7 @@ impl Recipe {
         let mut tap_fails = None;
         let mut click_costs = Vec::new();
         let mut server = GameServer::Kr;
+        let mut screen = None;
         for raw in text.lines() {
             let line = raw.trim();
             if line.is_empty() {
@@ -156,8 +156,7 @@ impl Recipe {
             let words: Vec<&str> = line.split(' ').collect();
             match words[0] {
                 "screen" => {
-                    assert_eq!(words[1].parse::<usize>().unwrap(), SCREEN_WIDTH);
-                    assert_eq!(words[2].parse::<usize>().unwrap(), SCREEN_HEIGHT);
+                    screen = Some((words[1].parse().unwrap(), words[2].parse().unwrap()));
                 }
                 "server" => {
                     let name = words[1..].join(" ");
@@ -227,6 +226,7 @@ impl Recipe {
             }
         }
         Recipe {
+            screen: screen.expect("screen"),
             frames,
             rules,
             steps,
@@ -449,6 +449,7 @@ pub type Loader = ImageLoader<HarnessAssets>;
 
 pub struct Host {
     pub recipe: Recipe,
+    pub frame: (usize, usize),
     pub color: Rc<ColorManager>,
     pub images: Loader,
     pub prefs: Preferences,
@@ -466,17 +467,30 @@ pub struct Host {
     pub opened: Rc<RefCell<Vec<String>>>,
 }
 
-fn paste_template(pixels: &mut [u8], x: usize, y: usize, template: &VisionPattern) {
+fn paste_template(pixels: &mut [u8], stride: usize, x: usize, y: usize, template: &VisionPattern) {
     let image = template.pattern().image();
     let mask = template.pattern().mask();
     for ty in 0..image.height() {
         for tx in 0..image.width() {
             let index = ty * image.width() + tx;
             if mask.is_none_or(|m| m.pixels()[index] != 0) {
-                pixels[(y + ty) * SCREEN_WIDTH + x + tx] = image.pixels()[index];
+                pixels[(y + ty) * stride + x + tx] = image.pixels()[index];
             }
         }
     }
+}
+
+fn game_area(screen: (i32, i32)) -> FgoGameAreaManager {
+    FgoGameAreaManager::new(Size::new(screen.0, screen.1).unwrap(), Location::default).unwrap()
+}
+
+pub fn frame_size(screen: (i32, i32)) -> (usize, usize) {
+    let area = game_area(screen);
+    let ratio = RealScale::new(&area).screen_to_image().unwrap_or(1.0);
+    (
+        (f64::from(screen.0) * ratio).round() as usize,
+        (f64::from(screen.1) * ratio).round() as usize,
+    )
 }
 
 fn image_by_name(name: &str) -> Images {
@@ -496,8 +510,10 @@ impl Host {
         let assets = HarnessAssets::at(core_dir().join("testdata/synthetic/harness"));
         let opened = Rc::clone(&assets.opened);
         let images = ImageLoader::new(assets, move || server, move || for_loader.is_color());
+        let frame = frame_size(recipe.screen);
         Rc::new(Host {
             recipe,
+            frame,
             color,
             images,
             prefs,
@@ -574,7 +590,8 @@ impl Host {
             .unwrap()
             .1;
         let header: Vec<&str> = ops[0].split(' ').collect();
-        let mut pixels = vec![header[2].parse::<u8>().unwrap(); SCREEN_WIDTH * SCREEN_HEIGHT];
+        let (width, height) = self.frame;
+        let mut pixels = vec![header[2].parse::<u8>().unwrap(); width * height];
         for op in &ops[1..] {
             let w: Vec<&str> = op.split(' ').collect();
             let n = |i: usize| w[i].parse::<i64>().unwrap();
@@ -582,7 +599,7 @@ impl Host {
                 "fill" => {
                     for y in n(2)..n(2) + n(4) {
                         for x in n(1)..n(1) + n(3) {
-                            pixels[y as usize * SCREEN_WIDTH + x as usize] = n(5) as u8;
+                            pixels[y as usize * width + x as usize] = n(5) as u8;
                         }
                     }
                 }
@@ -591,7 +608,7 @@ impl Host {
                     let mut random = Xorshift64::new(n(7));
                     for y in n(2)..n(2) + n(4) {
                         for x in n(1)..n(1) + n(3) {
-                            pixels[y as usize * SCREEN_WIDTH + x as usize] =
+                            pixels[y as usize * width + x as usize] =
                                 (lo + random.next_int(hi - lo + 1)) as u8;
                         }
                     }
@@ -602,14 +619,14 @@ impl Host {
                         scripts::enums::game_server_enum::GameServers::DEFAULT
                     });
                     let template = self.images.get(image_by_name(w[3]), server)?;
-                    paste_template(&mut pixels, n(1) as usize, n(2) as usize, &template);
+                    paste_template(&mut pixels, width, n(1) as usize, n(2) as usize, &template);
                 }
                 "pasteShift" => {
                     let template = self.images.get(image_by_name(w[3]), None)?;
                     let mut a = pixels.clone();
-                    paste_template(&mut a, n(1) as usize, n(2) as usize, &template);
+                    paste_template(&mut a, width, n(1) as usize, n(2) as usize, &template);
                     let mut b = pixels.clone();
-                    paste_template(&mut b, n(1) as usize + 1, n(2) as usize, &template);
+                    paste_template(&mut b, width, n(1) as usize + 1, n(2) as usize, &template);
                     let p = n(4) as u32;
                     for (i, pixel) in pixels.iter_mut().enumerate() {
                         let mixed = ((100 - p) * u32::from(a[i]) + p * u32::from(b[i]) + 50) / 100;
@@ -626,7 +643,7 @@ impl Host {
                         for tx in 0..image.width() {
                             let x = n(1) as usize + tx;
                             let y = n(2) as usize + ty;
-                            pixels[y * SCREEN_WIDTH + x] = image.pixels()[ty * image.width() + tx];
+                            pixels[y * width + x] = image.pixels()[ty * image.width() + tx];
                         }
                     }
                 }
@@ -634,7 +651,7 @@ impl Host {
             }
         }
         let frame = VisionPattern::new(
-            CvPattern::new(GrayImage::new(SCREEN_WIDTH, SCREEN_HEIGHT, pixels)?),
+            CvPattern::new(GrayImage::new(width, height, pixels)?),
             &format!("harness-{name}"),
         );
         self.frames
@@ -726,7 +743,7 @@ impl ScriptControl for Host {
 
 impl PlatformImpl<VisionPattern> for Host {
     fn window_region(&self) -> Region {
-        Region::new(0, 0, SCREEN_WIDTH as i32, SCREEN_HEIGHT as i32).unwrap()
+        Region::new(0, 0, self.recipe.screen.0, self.recipe.screen.1).unwrap()
     }
 
     fn can_long_swipe(&self) -> bool {
@@ -851,11 +868,7 @@ pub struct Run<'r, 'a> {
 
 pub fn with_harness<T>(host: &Rc<Host>, body: impl FnOnce(Run<'_, '_>) -> T) -> T {
     let h: &Host = host;
-    let game_area = FgoGameAreaManager::new(
-        Size::new(SCREEN_WIDTH as i32, SCREEN_HEIGHT as i32).unwrap(),
-        Location::default,
-    )
-    .unwrap();
+    let game_area = game_area(h.recipe.screen);
     let scale = RealScale::new(&game_area);
     let transform = RealTransformer::new(&game_area, &scale);
     let exit_manager = ExitManager::new(h, h);

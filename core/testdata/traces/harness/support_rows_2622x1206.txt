@@ -1,0 +1,43 @@
+0 screenshot rows
+= bounds 405,340,2356,428 405,770,2356,428
+40000000 screenshot rows
+= friend true
+80000000 screenshot rows
+= friendRow 0 true
+120000000 screenshot rows
+160000000 screenshot rows
+200000000 screenshot rows
+= friendRow 1 true
+240000000 screenshot rows
+280000000 screenshot rows
+320000000 screenshot rows
+= skills 0 normal true,true,true
+360000000 screenshot rows
+400000000 screenshot rows
+440000000 screenshot rows
+480000000 screenshot rows
+520000000 screenshot rows
+= skills 0 append true,true,false,false,false
+560000000 screenshot rows
+600000000 screenshot rows
+640000000 screenshot rows
+= skills 1 normal true,true,false
+680000000 screenshot rows
+720000000 screenshot rows
+760000000 screenshot rows
+800000000 screenshot rows
+840000000 screenshot rows
+= skills 1 append true,true,false,false,false
+880000000 screenshot rows
+= star 693,340,40,170 true
+920000000 screenshot rows
+= star 693,770,40,170 true
+960000000 screenshot rows
+= star 693,1200,40,170 false
+1000000000 screenshot rows
+= grand 758,460,60,60 true
+1040000000 screenshot rows
+= grand 758,890,60,60 false
+1080000000 screenshot rows
+= grand 758,1320,60,60 false
+= end

@@ -1,0 +1,13 @@
+screen 2622 1206
+server Kr
+config support_pref_servant_list ["Alpha"]
+config support_max_ascended true
+pref mlb_similarity 95
+frame list 60
+paste 107 17 SupportScreen
+paste 702 117 SupportExtra
+paste 1276 205 SupportConfirmSetupButton
+pasteSupport 204 180 servant/Alpha/0.png
+paste 359 258 LimitBroken
+step bounds
+step servantCheck 0

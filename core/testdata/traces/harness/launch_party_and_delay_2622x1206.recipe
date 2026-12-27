@@ -1,0 +1,10 @@
+screen 2622 1206
+server Kr
+pref ignore_teapot_storm_pod_usage true
+pref added_tuning_quest_delay 150
+config autoskill_party "1"
+frame party 40
+noise 0 0 1565 720 30 90 21
+paste 677 33 SelectedParty
+step launch
+step launch

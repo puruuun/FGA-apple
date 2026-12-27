@@ -1,0 +1,10 @@
+0 screenshot stamina
+40000000 click 1763,780 x1
+160000000 click 803,735 x1
+280000000 sleep 1000000000
+1280000000 click 1478,840 x1
+1400000000 sleep 3000000000
+= refill ok
+= refills 1
+= autoDecrement 2
+= end
