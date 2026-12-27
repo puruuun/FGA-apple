@@ -50,6 +50,9 @@ macro_rules! scenarios {
 
 scenarios!(
     auto_battle_full_run,
+    auto_battle_turn_wait_1280x720,
+    auto_battle_turn_wait_2622x1206,
+    auto_battle_turn_wait_2400x1080,
     auto_battle_limit_runs,
     auto_battle_copper_refill,
     auto_battle_copper_exhausted,

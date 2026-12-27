@@ -1,0 +1,70 @@
+0 log FaceCardCheck
+0 log CaptureMode false
+0 screenshot menu
+40000000 click 2055,330 x1
+160000000 sleep 3750000000
+3910000000 screenshot support
+3950000000 screenshot support
+3990000000 sleep 750000000
+4740000000 screenshot support
+4780000000 screenshot support
+4820000000 screenshot support
+4860000000 screenshot support
+4900000000 sleep 500000000
+5400000000 screenshot support
+5440000000 sleep 750000000
+6190000000 click 1200,375 x1
+6310000000 screenshot party
+6350000000 sleep 6000000000
+12350000000 sleep 1500000000
+13850000000 sleep 1500000000
+15350000000 click 2138,960 x1
+15470000000 sleep 3000000000
+18470000000 sleep 7500000000
+25970000000 sleep 750000000
+26720000000 screenshot battle
+26760000000 sleep 1050000000
+27810000000 screenshot battle
+27850000000 log DefaultMasterOffset
+27850000000 screenshot battle
+27890000000 log ServantEnteredSlot
+27890000000 screenshot battle
+27930000000 screenshot battle
+27970000000 log ServantEnteredSlot
+27970000000 screenshot battle
+28010000000 screenshot battle
+28050000000 log ServantEnteredSlot
+28050000000 screenshot battle
+28090000000 click 2055,908 x1
+28210000000 screenshot cards
+28250000000 sleep 3000000000
+31250000000 screenshot cards
+31290000000 log CardDecision
+31290000000 log ClickingCards
+31290000000 click 2003,750 x1
+31410000000 click 465,750 x1
+31530000000 click 1590,750 x1
+31650000000 sleep 750000000
+32400000000 sleep 750000000
+33150000000 screenshot black
+33190000000 click 1200,413 x1
+33310000000 sleep 750000000
+34060000000 screenshot result
+34100000000 click 1440,1013 x15
+34220000000 sleep 750000000
+34970000000 screenshot drops
+35010000000 screenshot drops
+35050000000 click 1905,964 x1
+35170000000 sleep 750000000
+35920000000 screenshot reward
+35960000000 click 1440,1013 x1
+36080000000 sleep 750000000
+36830000000 screenshot friend
+36870000000 click 690,900 x1
+36990000000 log FriendRequest false false
+36990000000 sleep 750000000
+37740000000 screenshot repeat
+= autoBattle LimitRuns
+= state runs=1 runLimit=1 refills=0 refillLimit=- ces=0 wipes=0 retreats=0 streak=0
+= persist limitRuns=false 1 copper=0 limitCEs=false 1 completed=1
+= end
