@@ -247,7 +247,7 @@ fn execute(
             size,
             platform.target,
             (area.game_area() * scale.screen_to_image().unwrap_or(1.0))?,
-            platform.prefs().min_similarity(),
+            prefs,
             &locations,
             &transform,
             &images,
@@ -453,6 +453,120 @@ mod tests {
                 );
             }
         }
+    }
+
+    fn check_burst(np: bool) {
+        use image::{GrayImage, Luma, codecs::jpeg::JpegEncoder, imageops};
+        use scripts::{
+            enums::game_server_enum::{GameServer, Jp},
+            prefs::{battle_config::BattleConfig, pref_maker::PrefStore, preferences::PrefsCore},
+        };
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let assets = path.join("../../fga/app/src/main/assets");
+        let store = PrefStore::new();
+        let config = BattleConfig::from_store("", &store);
+        // Kotlin battleSafeMiddleOfScreenClick and missionPopupClearClick.
+        for (width, height, plane, x, np_y, popup_y) in [
+            (1280, 720, 1280, 640, 275, 50),
+            (2622, 1206, 1565, 1311, 461, 84),
+            (2400, 1080, 1600, 1200, 413, 75),
+        ] {
+            let y = if np { np_y } else { popup_y };
+            let mut gray = GrayImage::from_pixel(plane, 720, Luma([90]));
+            let encode = |area: &GrayImage| {
+                let frame = imageops::resize(
+                    area,
+                    width as u32,
+                    height as u32,
+                    imageops::FilterType::Nearest,
+                );
+                let mut jpeg = Vec::new();
+                JpegEncoder::new_with_quality(&mut jpeg, 100)
+                    .encode_image(&frame)
+                    .unwrap();
+                jpeg
+            };
+            let mut area = gray.clone();
+            let center = i64::from(plane / 2);
+            let mut region_only = Vec::new();
+            if np {
+                imageops::replace(
+                    &mut area,
+                    &GrayImage::from_pixel(404, 204, Luma([255])),
+                    center - 202,
+                    248,
+                );
+                region_only = encode(&area);
+                let menu =
+                    image::open(path.join("../testdata/synthetic/harness/Jp/battle_menu.png"))
+                        .unwrap()
+                        .to_luma8();
+                imageops::replace(&mut area, &menu, i64::from(plane) - 120, 189);
+                imageops::replace(&mut gray, &menu, i64::from(plane) - 120, 189);
+            } else {
+                let name = if width == 1280 {
+                    "Jp/repeat.png"
+                } else {
+                    "En/repeat.png"
+                };
+                let marker = image::open(path.join("../testdata/synthetic/harness").join(name))
+                    .unwrap()
+                    .to_luma8();
+                imageops::replace(&mut area, &marker, center + 185, 556);
+            }
+            let jpeg = encode(&area);
+            for enabled in [false, true] {
+                let mut core = PrefsCore::from_store(&store);
+                core.mission_popup_clear = !np && enabled;
+                let server = if np && enabled {
+                    Jp::BetterFgo
+                } else {
+                    Jp::Original
+                };
+                let prefs = Preferences::new(core, GameServer::Jp(server), Default::default());
+                let port = Rc::new(Fake {
+                    guard: Some(std::cell::OnceCell::new()),
+                    ..Fake::default()
+                });
+                let out = run(
+                    port.clone(),
+                    &prefs,
+                    SupportedRun::check(&config, &prefs).unwrap(),
+                    Screen::checked(width, height).unwrap(),
+                    &assets,
+                    path,
+                )
+                .unwrap();
+                assert!(matches!(out.reason, ExitReason::Unexpected(_)));
+                let guard = port.guard.as_ref().unwrap().get().unwrap();
+                let tap = |x, times| Gesture::Tap { x, y, times };
+                assert_eq!(
+                    guard.confirms(&jpeg, tap(x, 10)).unwrap(),
+                    enabled,
+                    "{width}"
+                );
+                if enabled {
+                    if np {
+                        assert!(!guard.confirms(&region_only, tap(x, 10)).unwrap());
+                        let white = GrayImage::from_pixel(plane, 720, Luma([255]));
+                        assert!(!guard.confirms(&encode(&white), tap(x, 10)).unwrap());
+                    }
+                    assert!(!guard.confirms(&jpeg, tap(x + 1, 10)).unwrap());
+                    assert!(!guard.confirms(&jpeg, tap(x, 9)).unwrap());
+                    assert!(!guard.confirms(&encode(&gray), tap(x, 10)).unwrap());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn burst_np_requires_better_fgo_white_region_and_battle_menu() {
+        check_burst(true);
+    }
+
+    #[test]
+    fn burst_mission_requires_enabled_repeat_including_jp_english_fallback() {
+        check_burst(false);
     }
 
     #[test]

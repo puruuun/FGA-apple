@@ -54,6 +54,8 @@ enum Delivery {
     ScreenChanged,
 }
 
+type ConfirmTap = dyn Fn(&[u8], Gesture) -> AutomataResult<bool>;
+
 pub struct Live {
     transport: RefCell<Box<dyn Transport>>,
     screen: Screen,
@@ -64,7 +66,7 @@ pub struct Live {
     stopped: Cell<bool>,
     error: Cell<Option<&'static str>>,
     valid_until: Cell<Option<Instant>>,
-    guard: OnceCell<ScreenGuard>,
+    guard: OnceCell<Box<ConfirmTap>>,
 }
 
 impl Live {
@@ -183,19 +185,16 @@ impl Live {
             .valid_until
             .get()
             .ok_or_else(|| self.fail("input before first screenshot"))?;
-        let burst = self
-            .guard
-            .get()
-            .is_some_and(|guard| guard.is_result_burst(pending));
-        // Results can advance with any acknowledged tap, even within one frame lifetime.
+        // A tap can change the screen before its frame expires.
+        let burst = matches!(pending, Gesture::Tap { times, .. } if times > 1);
         if burst || Instant::now() > deadline {
             let bytes = self.screenshot_jpeg()?;
-            let confirmed = match self.guard.get() {
-                Some(guard) => guard
-                    .confirms(&bytes, pending)
-                    .map_err(|_| self.fail("invalid refreshed frame"))?,
-                None => false,
-            };
+            let confirm = self
+                .guard
+                .get()
+                .ok_or_else(|| self.fail("missing screen guard"))?;
+            let confirmed =
+                confirm(&bytes, pending).map_err(|_| self.fail("invalid refreshed frame"))?;
             if self
                 .valid_until
                 .get()
@@ -207,8 +206,7 @@ impl Live {
             self.valid_until.set(Some(deadline));
             self.check()?;
             if !confirmed {
-                // A result sequence deliberately spans multiple screens. Let
-                // AutoBattle detect the next one before sending another tap.
+                // Return control to the script without sending the remaining taps.
                 if burst {
                     return Ok(Delivery::ScreenChanged);
                 }
@@ -264,8 +262,9 @@ impl Clock for Live {
 
 impl Port for Live {
     fn prepare(&self, make: &dyn Fn() -> AutomataResult<ScreenGuard>) -> AutomataResult<()> {
+        let guard = make()?;
         self.guard
-            .set(make()?)
+            .set(Box::new(move |frame, tap| guard.confirms(frame, tap)))
             .map_err(|_| self.fail("session already prepared"))
     }
 
@@ -381,11 +380,40 @@ mod tests {
             }
         }
         fn open(self, band: Option<(i32, i32)>) -> Result<Live, String> {
+            self.timed(band, FAST)
+        }
+
+        fn timed(self, band: Option<(i32, i32)>, timing: Timing) -> Result<Live, String> {
             let stop = self.stop_after.as_ref().map_or_else(
                 || PathBuf::from("no-such-live-test-marker"),
                 |(_, p)| p.clone(),
             );
-            Live::new(Box::new(self), SCREEN, band, FAST, stop)
+            Live::new(Box::new(self), SCREEN, band, timing, stop)
+        }
+
+        // A known two-tap target for the transport protocol tests. Session tests
+        // exercise the actual game templates and transitions.
+        fn prepared(mut self, band: Option<(i32, i32)>, timing: Timing) -> Live {
+            use image::{GrayImage, Luma, codecs::jpeg::JpegEncoder, imageops};
+            let mut frame = GrayImage::from_pixel(1280, 720, Luma([90]));
+            imageops::replace(
+                &mut frame,
+                &GrayImage::from_pixel(32, 32, Luma([210])),
+                624,
+                344,
+            );
+            let mut known = Vec::new();
+            JpegEncoder::new(&mut known).encode_image(&frame).unwrap();
+            self.frames = vec![(known.clone(), 10); 3].into();
+            let live = self.timed(band, timing).unwrap();
+            assert!(
+                live.guard
+                    .set(Box::new(move |bytes, tap| {
+                        Ok(tap == TAP && bytes == known)
+                    }))
+                    .is_ok()
+            );
+            live
         }
     }
 
@@ -431,10 +459,22 @@ mod tests {
     }
 
     #[test]
+    fn a_repeated_tap_without_a_screen_guard_cannot_start() {
+        let mut fake = Fake::new(&[STAT, "OK", "OK", "OK"]);
+        fake.frames.push_back((jpeg(), 0));
+        let log = fake.log.clone();
+        let live = fake.open(BAND).unwrap();
+        live.screenshot_jpeg().unwrap();
+        assert!(live.gesture(TAP).is_err());
+        assert_eq!(log.borrow().commands.len(), 2);
+        assert!(live.is_exit_requested());
+    }
+
+    #[test]
     fn starts_in_order_then_scales_and_waits_for_each_ack() {
         let fake = Fake::new(&[STAT, "OK", "OK", "OK", "OK", "OK"]);
         let log = fake.log.clone();
-        let live = fake.open(BAND).unwrap();
+        let live = fake.prepared(BAND, FAST);
         live.screenshot_jpeg().unwrap();
         live.gesture(TAP).unwrap();
         live.gesture(Gesture::Swipe {
@@ -468,11 +508,11 @@ mod tests {
     fn dry_run_only_reads_frames() {
         let fake = Fake::new(&[]);
         let log = fake.log.clone();
-        let live = fake.open(None).unwrap();
+        let live = fake.prepared(None, FAST);
         live.screenshot_jpeg().unwrap();
         live.gesture(TAP).unwrap();
         assert!(log.borrow().commands.is_empty());
-        assert_eq!(log.borrow().frames, 1);
+        assert_eq!(log.borrow().frames, 3);
     }
 
     #[test]
@@ -514,7 +554,7 @@ mod tests {
         ] {
             let fake = Fake::new(replies);
             let log = fake.log.clone();
-            let live = fake.open(BAND).unwrap();
+            let live = fake.prepared(BAND, FAST);
             live.screenshot_jpeg().unwrap();
             assert!(live.gesture(TAP).is_err());
             assert!(live.is_exit_requested());
@@ -522,7 +562,7 @@ mod tests {
             assert!(live.screenshot_jpeg().is_err());
             assert!(live.gesture(TAP).is_err());
             assert_eq!(log.borrow().commands.len(), 3);
-            assert_eq!(log.borrow().frames, 1);
+            assert_eq!(log.borrow().frames, 2);
         }
     }
 
@@ -588,7 +628,7 @@ mod tests {
         let mut fake = Fake::new(&[STAT, "OK", "OK", "OK"]);
         fake.stop_after = Some((3, path.clone()));
         let log = fake.log.clone();
-        let live = fake.open(BAND).unwrap();
+        let live = fake.prepared(BAND, FAST);
         live.screenshot_jpeg().unwrap();
         let result = live.gesture(TAP);
         std::fs::remove_file(path).unwrap();
@@ -633,14 +673,7 @@ mod tests {
             swipe_ms: 850,
             ..FAST
         };
-        let live = Live::new(
-            Box::new(fake),
-            SCREEN,
-            BAND,
-            timing,
-            "no-such-live-test-marker".into(),
-        )
-        .unwrap();
+        let live = fake.prepared(BAND, timing);
         live.screenshot_jpeg().unwrap();
         let start = live.now();
         live.gesture(TAP).unwrap();

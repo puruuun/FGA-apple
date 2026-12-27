@@ -490,12 +490,18 @@ mod tests {
             }
         }
     }
-    #[test]
-    fn result_burst_stops_on_transition_and_returns_to_detection() {
+
+    fn check_burst_transition(
+        cfg: &Settings,
+        before: Vec<u8>,
+        after: Vec<u8>,
+        delay: Duration,
+        expected: [(i32, i32); 2],
+    ) {
         struct Transition {
             delay: Duration,
-            result: Vec<u8>,
-            drops: Vec<u8>,
+            before: Vec<u8>,
+            after: Vec<u8>,
             remaining: usize,
             taps: Rc<std::cell::RefCell<Vec<String>>>,
         }
@@ -506,9 +512,9 @@ mod tests {
                     .checked_sub(1)
                     .ok_or("unexpected extra screenshot")?;
                 if self.taps.borrow().is_empty() {
-                    Ok((self.result.clone(), 0))
+                    Ok((self.before.clone(), 0))
                 } else {
-                    Ok((self.drops.clone(), 0))
+                    Ok((self.after.clone(), 0))
                 }
             }
             fn command(&mut self, line: &str, _: Duration) -> Result<String, String> {
@@ -529,33 +535,129 @@ mod tests {
         }
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let assets = root.join("../../fga/app/src/main/assets");
+        let taps = Rc::new(std::cell::RefCell::new(Vec::new()));
+        let result = start(cfg, host(), Mode::Live, &assets, root, |_, _| {
+            Ok(Box::new(Transition {
+                delay,
+                remaining: 10,
+                before,
+                after,
+                taps: taps.clone(),
+            }))
+        });
+        let expected =
+            expected.map(|(x, y)| format!("TAP {} {} 50", x * 32767 / 1280, y * 32767 / 720));
+        assert_eq!(*taps.borrow(), expected);
+        assert_eq!(result.unwrap_err(), "board communication failed");
+    }
+
+    #[test]
+    fn result_burst_stops_on_transition_and_returns_to_detection() {
         let cfg = settings(
             json!({"perServer":{"should_limit_runs":true,"limit_runs":"1"},
             "global":{"wait_multiplier":1,"ignore_teapot_storm_pod_usage":true}}),
         );
         for delay in [Duration::from_millis(210), Duration::from_millis(2050)] {
-            let taps = Rc::new(std::cell::RefCell::new(Vec::new()));
+            check_burst_transition(
+                &cfg,
+                marked_frame(
+                    include_bytes!("../../testdata/synthetic/harness/Kr/result.png"),
+                    208,
+                    182,
+                ),
+                marked_frame(
+                    include_bytes!("../../testdata/synthetic/harness/Kr/mat_rewards.png"),
+                    1053,
+                    626,
+                ),
+                delay,
+                [(800, 675), (1110, 643)],
+            );
+        }
+    }
+
+    #[test]
+    fn mission_burst_stops_when_the_repeat_button_disappears() {
+        let cfg = settings(json!({
+            "perServer":{"should_limit_runs":true,"limit_runs":"2"},
+            "global":{"mission_popup_clear":true,"mission_popup_clear_seconds":1,
+                      "ignore_teapot_storm_pod_usage":true}
+        }));
+        check_burst_transition(
+            &cfg,
+            marked_frame(
+                include_bytes!("../../testdata/synthetic/harness/Kr/repeat.png"),
+                825,
+                556,
+            ),
+            menu(),
+            Duration::from_millis(210),
+            [(640, 50), (1145, 220)],
+        );
+    }
+
+    #[test]
+    fn a_blank_white_startup_frame_never_sends_a_better_fgo_skip_tap() {
+        use image::{GrayImage, Luma, codecs::jpeg::JpegEncoder};
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let assets = root.join("../../fga/app/src/main/assets");
+        let mut white = Vec::new();
+        JpegEncoder::new_with_quality(&mut white, 100)
+            .encode_image(&GrayImage::from_pixel(1280, 720, Luma([255])))
+            .unwrap();
+        for server in ["En BFGO", "Jp BFGO"] {
+            let cfg = settings(json!({
+                "server":server,
+                "perServer":{"should_limit_runs":true,"limit_runs":"1"},
+                "global":{"wait_multiplier":1, "ignore_teapot_storm_pod_usage":true}
+            }));
+            let sent = Rc::new(std::cell::RefCell::new(Vec::new()));
             let result = start(&cfg, host(), Mode::Live, &assets, root, |_, _| {
-                Ok(Box::new(Transition {
-                    delay,
-                    remaining: 10,
-                    result: marked_frame(
-                        include_bytes!("../../testdata/synthetic/harness/Kr/result.png"),
-                        208,
-                        182,
-                    ),
-                    drops: marked_frame(
-                        include_bytes!("../../testdata/synthetic/harness/Kr/mat_rewards.png"),
-                        1053,
-                        626,
-                    ),
-                    taps: taps.clone(),
+                Ok(Box::new(Fake {
+                    frames: [(white.clone(), 0), (white.clone(), 0)].into(),
+                    sent: sent.clone(),
                 }))
             });
-            let expected =
-                |x: i32, y: i32| format!("TAP {} {} 50", x * 32767 / 1280, y * 32767 / 720);
-            assert_eq!(*taps.borrow(), [expected(800, 675), expected(1110, 643)]);
-            assert_eq!(result.unwrap_err(), "board communication failed");
+            assert_eq!(
+                *sent.borrow(),
+                ["STAT", "AVOID 120 150", "frame", "frame", "frame"],
+                "{server}"
+            );
+            assert_eq!(result.unwrap_err(), "frame capture failed");
         }
+    }
+
+    #[test]
+    fn better_fgo_np_burst_stops_when_the_battle_menu_disappears() {
+        use image::{ExtendedColorType, GrayImage, Luma, codecs::jpeg::JpegEncoder, imageops};
+        let cfg = settings(json!({
+            "server":"En BFGO",
+            "perServer":{"should_limit_runs":true,"limit_runs":"1"},
+            "global":{"wait_multiplier":1,"ignore_teapot_storm_pod_usage":true}
+        }));
+        let marker = image::load_from_memory(include_bytes!(
+            "../../testdata/synthetic/harness/En/battle_menu.png"
+        ))
+        .unwrap()
+        .to_luma8();
+        let mut image = GrayImage::from_pixel(1280, 720, Luma([80]));
+        imageops::replace(
+            &mut image,
+            &GrayImage::from_pixel(410, 210, Luma([230])),
+            435,
+            245,
+        );
+        imageops::replace(&mut image, &marker, 1160, 189);
+        let mut before = Vec::new();
+        JpegEncoder::new_with_quality(&mut before, 100)
+            .encode(image.as_raw(), 1280, 720, ExtendedColorType::L8)
+            .unwrap();
+        check_burst_transition(
+            &cfg,
+            before,
+            menu(),
+            Duration::from_millis(210),
+            [(640, 275), (1145, 220)],
+        );
     }
 }
