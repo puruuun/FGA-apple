@@ -27,10 +27,10 @@ Usage:
   cli inspect <recording>
   cli replay <recording> --config=FILE [--assets=DIR] [--data=DIR]
   cli battle <config.json> --host=FILE (--dry-run | --live)
-             [--fga=FILE] [--assets=DIR] [--data=DIR] [--allow-refill=N]
+             [--fga=FILE] [--assets=DIR] [--data=DIR]
 
 check, inspect and replay are offline. Both battle modes read a frame server.
-Only --live can send input. A live refill needs an explicit copper budget.";
+Only --live can send input. AP refills are only supported in offline checks and replays.";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -128,17 +128,17 @@ fn execute(args: &[&str]) -> Result<String, String> {
             let reason = exit_name(&exit.reason);
             let runs = settings.prefs.completed_runs().unwrap_or(0);
             let matched = replay.finish(reason, runs).map_err(|failure| {
-                if let ExitReason::Unexpected(detail) = &exit.reason {
-                    if detail.contains("JPEG") {
-                        return format!("{failure} (JPEG decode or frame size error)");
-                    }
-                    if detail.contains("template") || detail.contains("asset") {
-                        return format!("{failure} (template error)");
-                    }
+                if let ExitReason::Unexpected(detail) = &exit.reason
+                    && (detail.contains("template") || detail.contains("asset"))
+                {
+                    return format!("{failure} (template error)");
                 }
                 failure
             })?;
-            Ok(format!("matched={matched} exit={reason} runs={runs}"))
+            Ok(format!(
+                "matched={matched} exit={reason} runs={runs} refills={}",
+                exit.state.times_refilled
+            ))
         }
         _ => Err(USAGE.to_owned()),
     }

@@ -24,29 +24,17 @@ struct Host {
 #[derive(Clone, Copy)]
 enum Mode {
     Dry,
-    Live(Option<i32>),
+    Live,
 }
 
 impl Mode {
     fn parse(options: &mut Options<'_>) -> Result<Self, String> {
         let dry = options.flag("--dry-run");
         let live = options.flag("--live");
-        let amount = options
-            .value("--allow-refill")?
-            .map(|n| {
-                n.parse::<i32>()
-                    .ok()
-                    .filter(|n| *n > 0)
-                    .ok_or("--allow-refill requires a positive copper count")
-            })
-            .transpose()?;
-        match (dry, live, amount) {
-            (true, false, None) => Ok(Self::Dry),
-            (false, true, count) => Ok(Self::Live(count)),
-            _ => Err(
-                "choose exactly one of --dry-run and --live, with a refill budget only for --live"
-                    .into(),
-            ),
+        match (dry, live) {
+            (true, false) => Ok(Self::Dry),
+            (false, true) => Ok(Self::Live),
+            _ => Err("choose exactly one of --dry-run and --live".into()),
         }
     }
 }
@@ -67,7 +55,7 @@ pub fn battle(
     let settings = FileConfig::load(input, export)?.decode()?;
     let file = open_config(Path::new(host))?;
     // Hold the lock on the handle we actually read until the driver shuts down.
-    if matches!(mode, Mode::Live(_)) {
+    if matches!(mode, Mode::Live) {
         file.try_lock()
             .map_err(|_| "host profile is in use or cannot be locked")?;
     }
@@ -83,6 +71,14 @@ fn start(
     connect: impl FnOnce(&str, Option<&str>) -> Result<Box<dyn Transport>, String>,
 ) -> Result<String, String> {
     let run = settings.checked()?;
+    let per = settings.prefs.selected_server_config_pref();
+    // The host has no visual evidence for the resource on the final confirmation.
+    if run.refill().copper_count().is_some() || per.wait_for_ap_regen {
+        return Err(
+            "AP recovery is offline only. Disable refill resources and AP waiting for battle"
+                .into(),
+        );
+    }
     let screen = Screen::checked(host.screen_width, host.screen_height)?;
 
     let stop = data.join("stop");
@@ -94,15 +90,9 @@ fn start(
     }
     let (port, avoid) = match mode {
         Mode::Dry => (None, None),
-        Mode::Live(allow) => {
-            let per = settings.prefs.selected_server_config_pref();
+        Mode::Live => {
             if !per.should_limit_runs || per.limit_runs <= 0 {
                 return Err("live input requires a positive run limit".into());
-            }
-            if run.refill().copper_count() != allow {
-                return Err(
-                    "live copper budget must match the configured count (--allow-refill=N)".into(),
-                );
             }
             let port = host
                 .serial_port
@@ -175,7 +165,7 @@ mod tests {
         let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fga/app/src/main/assets");
         start(settings, host, mode, &assets, data, |_, port| {
             opened.set(opened.get() + 1);
-            assert_eq!(port.is_some(), matches!(mode, Mode::Live(_)));
+            assert_eq!(port.is_some(), matches!(mode, Mode::Live));
             Err("test boundary".into())
         })
     }
@@ -187,6 +177,7 @@ mod tests {
             vec!["--live", "--dry-run"],
             vec!["--live", "--allow-refill"],
             vec!["--live", "--allow-refill=0"],
+            vec!["--live", "--allow-refill=3"],
             vec!["--dry-run", "--allow-refill=3"],
             vec!["--live", "--live"],
         ] {
@@ -204,24 +195,25 @@ mod tests {
             json!({"perServer":{"should_limit_runs":true,"limit_runs":"2",
             "refill_resource_x":["Copper"],"copperApple":"3"}}),
         );
-        for (input, limit) in [
-            (&unrestricted, None),
-            (&copper, None),
-            (&copper, Some(1)),
-            (&copper, Some(4)),
-        ] {
-            assert!(start_with_fake(input, host(), Mode::Live(limit), root, &opened).is_err());
-        }
+        assert!(start_with_fake(&unrestricted, host(), Mode::Live, root, &opened).is_err());
+        let empty = settings(
+            json!({"perServer":{"should_limit_runs":true,"limit_runs":"2",
+             "refill_resource_x":["Copper"],"copperApple":"0"}}),
+        );
         let mixed = settings(
-            json!({"perServer":{"should_limit_runs":true,"limit_runs":"2","refill_resource_x":["Copper","Gold"],"copperApple":"3"}}),
+            json!({"perServer":{"should_limit_runs":true,"limit_runs":"2",
+             "refill_resource_x":["Copper","Gold"],"copperApple":"3"}}),
         );
-        assert!(start_with_fake(&mixed, host(), Mode::Live(Some(3)), root, &opened).is_err());
+        let wait = settings(
+            json!({"perServer":{"should_limit_runs":true,"limit_runs":"1",
+             "wait_for_ap_regeneration":true}}),
+        );
+        for input in [&copper, &empty, &mixed, &wait] {
+            for mode in [Mode::Live, Mode::Dry] {
+                assert!(start_with_fake(input, host(), mode, root, &opened).is_err());
+            }
+        }
         assert_eq!(opened.get(), 0);
-        assert_eq!(
-            start_with_fake(&copper, host(), Mode::Live(Some(3)), root, &opened).unwrap_err(),
-            "test boundary"
-        );
-        assert_eq!(opened.get(), 1);
     }
 
     #[test]
@@ -231,7 +223,7 @@ mod tests {
         let config = settings(json!({"perServer":{"should_limit_runs":true,"limit_runs":"1"}}));
         let mut missing = host();
         missing.avoid_hi = None;
-        assert!(start_with_fake(&config, missing, Mode::Live(None), root, &opened).is_err());
+        assert!(start_with_fake(&config, missing, Mode::Live, root, &opened).is_err());
         assert_eq!(opened.get(), 0);
         assert_eq!(
             start_with_fake(&config, host(), Mode::Dry, root, &opened).unwrap_err(),
@@ -250,7 +242,7 @@ mod tests {
         let stop = dir.join("stop");
         fs::write(&stop, b"stop").unwrap();
         let config = settings(json!({"perServer":{"should_limit_runs":true,"limit_runs":"1"}}));
-        assert!(start_with_fake(&config, host(), Mode::Live(None), &dir, &opened).is_err());
+        assert!(start_with_fake(&config, host(), Mode::Live, &dir, &opened).is_err());
         assert_eq!(opened.get(), 0);
         assert_eq!(fs::read(&stop).unwrap(), b"stop");
         fs::remove_file(stop).unwrap();
@@ -326,7 +318,7 @@ mod tests {
         }));
         let opened = Cell::new(0);
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let result = start_with_fake(&cfg, host(), Mode::Live(None), root, &opened);
+        let result = start_with_fake(&cfg, host(), Mode::Live, root, &opened);
         assert_eq!(opened.get(), 0);
         assert_eq!(result.unwrap_err(), "invalid skill command");
     }
@@ -345,7 +337,7 @@ mod tests {
         fn command(&mut self, line: &str, _: Duration) -> Result<String, String> {
             self.sent.borrow_mut().push(line.into());
             match line {
-                "STAT" => Ok("OK connected=1".into()),
+                "STAT" => Ok("OK connected=1 encrypted=1 hidsub=1 down=0".into()),
                 "AVOID 120 150" => Ok("OK".into()),
                 _ => Err("private".into()),
             }
@@ -354,14 +346,17 @@ mod tests {
 
     // First frame of auto_battle_turn_wait_1280x720.recipe and its Kotlin trace.
     fn menu() -> Vec<u8> {
+        marked_frame(
+            include_bytes!("../../testdata/synthetic/harness/En/menu.png"),
+            1082,
+            630,
+        )
+    }
+    fn marked_frame(png: &[u8], x: i64, y: i64) -> Vec<u8> {
         use image::{ExtendedColorType, GrayImage, Luma, codecs::jpeg::JpegEncoder, imageops};
-        let template = image::load_from_memory(include_bytes!(
-            "../../testdata/synthetic/harness/En/menu.png"
-        ))
-        .unwrap()
-        .to_luma8();
+        let template = image::load_from_memory(png).unwrap().to_luma8();
         let mut background = GrayImage::from_pixel(1280, 720, Luma([100]));
-        imageops::replace(&mut background, &template, 1082, 630);
+        imageops::replace(&mut background, &template, x, y);
         let mut jpeg = Vec::new();
         JpegEncoder::new_with_quality(&mut jpeg, 100)
             .encode(background.as_raw(), 1280, 720, ExtendedColorType::L8)
@@ -373,7 +368,7 @@ mod tests {
     fn live_script_sends_one_mapped_tap_and_stops_on_lost_ack_while_dry_run_sends_none() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let assets = root.join("../../fga/app/src/main/assets");
-        for mode in [Mode::Live(None), Mode::Dry] {
+        for mode in [Mode::Live, Mode::Dry] {
             let cfg = settings(json!({
                 "perServer":{"should_limit_runs":true,"limit_runs":"1"},
                 "global":{"wait_multiplier":1,"click_wait_time":0,"ignore_teapot_storm_pod_usage":true},
@@ -381,14 +376,14 @@ mod tests {
             }));
             let sent = Rc::new(std::cell::RefCell::new(Vec::new()));
             let result = start(&cfg, host(), mode, &assets, root, |_, port| {
-                assert_eq!(port.is_some(), matches!(mode, Mode::Live(_)));
+                assert_eq!(port.is_some(), matches!(mode, Mode::Live));
                 Ok(Box::new(Fake {
                     frames: [(menu(), 0)].into(),
                     sent: sent.clone(),
                 }))
             });
             match mode {
-                Mode::Live(_) => {
+                Mode::Live => {
                     assert_eq!(result.unwrap_err(), "board communication failed");
                     let expected = format!("TAP {} {} 50", 1145 * 32767 / 1280, 220 * 32767 / 720);
                     assert_eq!(
@@ -423,7 +418,7 @@ mod tests {
                 "battleConfig":{"support_mode":"First"}
             }));
             let sent = Rc::new(std::cell::RefCell::new(Vec::new()));
-            let result = start(&cfg, host(), Mode::Live(None), &assets, root, |_, _| {
+            let result = start(&cfg, host(), Mode::Live, &assets, root, |_, _| {
                 Ok(Box::new(Fake {
                     frames: [(menu(), 2000), (next, 0)].into(),
                     sent: sent.clone(),
@@ -440,6 +435,74 @@ mod tests {
             } else {
                 assert_eq!(error, "expired input no longer matches the screen");
             }
+        }
+    }
+    #[test]
+    fn result_burst_stops_on_transition_and_returns_to_detection() {
+        struct Transition {
+            delay: Duration,
+            result: Vec<u8>,
+            drops: Vec<u8>,
+            remaining: usize,
+            taps: Rc<std::cell::RefCell<Vec<String>>>,
+        }
+        impl Transport for Transition {
+            fn frame(&mut self) -> Result<(Vec<u8>, u64), String> {
+                self.remaining = self
+                    .remaining
+                    .checked_sub(1)
+                    .ok_or("unexpected extra screenshot")?;
+                if self.taps.borrow().is_empty() {
+                    Ok((self.result.clone(), 0))
+                } else {
+                    Ok((self.drops.clone(), 0))
+                }
+            }
+            fn command(&mut self, line: &str, _: Duration) -> Result<String, String> {
+                match line {
+                    "STAT" => Ok("OK connected=1 encrypted=1 hidsub=1 down=0".into()),
+                    "AVOID 120 150" => Ok("OK".into()),
+                    _ => {
+                        self.taps.borrow_mut().push(line.into());
+                        if self.taps.borrow().len() == 1 {
+                            std::thread::sleep(self.delay);
+                            Ok("OK".into())
+                        } else {
+                            Err("end of script".into())
+                        }
+                    }
+                }
+            }
+        }
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let assets = root.join("../../fga/app/src/main/assets");
+        let cfg = settings(
+            json!({"perServer":{"should_limit_runs":true,"limit_runs":"1"},
+            "global":{"wait_multiplier":1,"ignore_teapot_storm_pod_usage":true}}),
+        );
+        for delay in [Duration::from_millis(210), Duration::from_millis(2050)] {
+            let taps = Rc::new(std::cell::RefCell::new(Vec::new()));
+            let result = start(&cfg, host(), Mode::Live, &assets, root, |_, _| {
+                Ok(Box::new(Transition {
+                    delay,
+                    remaining: 10,
+                    result: marked_frame(
+                        include_bytes!("../../testdata/synthetic/harness/Kr/result.png"),
+                        208,
+                        182,
+                    ),
+                    drops: marked_frame(
+                        include_bytes!("../../testdata/synthetic/harness/Kr/mat_rewards.png"),
+                        1053,
+                        626,
+                    ),
+                    taps: taps.clone(),
+                }))
+            });
+            let expected =
+                |x: i32, y: i32| format!("TAP {} {} 50", x * 32767 / 1280, y * 32767 / 720);
+            assert_eq!(*taps.borrow(), [expected(800, 675), expected(1110, 643)]);
+            assert_eq!(result.unwrap_err(), "board communication failed");
         }
     }
 }

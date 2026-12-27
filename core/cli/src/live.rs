@@ -49,6 +49,11 @@ pub fn stop_requested(marker: &std::path::Path) -> Result<bool, &'static str> {
     }
 }
 
+enum Delivery {
+    Sent,
+    ScreenChanged,
+}
+
 pub struct Live {
     transport: RefCell<Box<dyn Transport>>,
     screen: Screen,
@@ -97,13 +102,22 @@ impl Live {
                 .command("STAT", COMMAND_TIMEOUT)
                 .map_err(|e| e.to_string())?;
             let mut fields = status.split_ascii_whitespace();
-            if status.contains(['\r', '\n'])
-                || fields.next() != Some("OK")
-                || !fields
-                    .filter(|s| s.starts_with("connected="))
-                    .eq(["connected=1"])
-            {
-                return Err("board connection not confirmed".into());
+            let ok = fields.next() == Some("OK");
+            let ready = [
+                ("connected=", "1"),
+                ("encrypted=", "1"),
+                ("hidsub=", "1"),
+                ("down=", "0"),
+            ]
+            .into_iter()
+            .all(|(key, want)| {
+                fields
+                    .clone()
+                    .filter_map(|s| s.strip_prefix(key))
+                    .eq([want])
+            });
+            if status.contains(['\r', '\n']) || !ok || !ready {
+                return Err("board connection or HID readiness not confirmed".into());
             }
             live.ack(&format!("AVOID {lo} {hi}"), COMMAND_TIMEOUT)
                 .map_err(|e| e.to_string())?;
@@ -163,14 +177,18 @@ impl Live {
         ))
     }
 
-    fn send(&self, pending: Gesture, line: &str, timeout: Duration) -> AutomataResult<()> {
+    fn send(&self, pending: Gesture, line: &str, timeout: Duration) -> AutomataResult<Delivery> {
         self.check()?;
         let deadline = self
             .valid_until
             .get()
             .ok_or_else(|| self.fail("input before first screenshot"))?;
-        // Scripted waits and repeated result taps can outlast the last capture.
-        if Instant::now() > deadline {
+        let burst = self
+            .guard
+            .get()
+            .is_some_and(|guard| guard.is_result_burst(pending));
+        // Results can advance with any acknowledged tap, even within one frame lifetime.
+        if burst || Instant::now() > deadline {
             let bytes = self.screenshot_jpeg()?;
             let confirmed = match self.guard.get() {
                 Some(guard) => guard
@@ -178,9 +196,6 @@ impl Live {
                     .map_err(|_| self.fail("invalid refreshed frame"))?,
                 None => false,
             };
-            if !confirmed {
-                return Err(self.fail("expired input no longer matches the screen"));
-            }
             if self
                 .valid_until
                 .get()
@@ -191,13 +206,21 @@ impl Live {
             // This check authorizes a single tap, not another gesture.
             self.valid_until.set(Some(deadline));
             self.check()?;
+            if !confirmed {
+                // A result sequence deliberately spans multiple screens. Let
+                // AutoBattle detect the next one before sending another tap.
+                if burst {
+                    return Ok(Delivery::ScreenChanged);
+                }
+                return Err(self.fail("expired input no longer matches the screen"));
+            }
         }
         if self.dry_run {
             eprintln!("[dry-run] {line}");
-            Ok(())
         } else {
-            self.ack(line, timeout)
+            self.ack(line, timeout)?;
         }
+        Ok(Delivery::Sent)
     }
 }
 
@@ -270,6 +293,10 @@ impl Port for Live {
         Ok(bytes)
     }
 
+    fn frame_error(&self, _: AutomataError) -> AutomataError {
+        self.fail("invalid JPEG frame or dimensions")
+    }
+
     fn gesture(&self, gesture: Gesture) -> AutomataResult<()> {
         self.check()?;
         let wait_ms = match gesture {
@@ -280,7 +307,9 @@ impl Port for Live {
                 }
                 let line = format!("TAP {x} {y} {}", self.timing.click_hold_ms);
                 for _ in 0..times {
-                    self.send(gesture, &line, COMMAND_TIMEOUT)?;
+                    if let Delivery::ScreenChanged = self.send(gesture, &line, COMMAND_TIMEOUT)? {
+                        break;
+                    }
                 }
                 self.timing.click_wait_ms
             }
@@ -453,6 +482,13 @@ mod tests {
             "OK disconnected=1",
             "OK connected=10",
             "OK connected=0 connected=1",
+            "OK connected=1",
+            "OK connected=1 encrypted=1 hidsub=0 down=0",
+            "OK connected=1 encrypted=1 hidsub=-1 down=0",
+            "OK connected=1 encrypted=1 hidsub=1 down=1",
+            "OK connected=1 encrypted=1 hidsub=1 hidsub=0 down=0",
+            "OK connected=0 connected=1 encrypted=1 hidsub=1 down=0",
+            "OK connected=1 encrypted=0 hidsub=1 down=0",
             "OKAY connected=1",
         ] {
             let fake = Fake::new(&[stat, "OK"]);

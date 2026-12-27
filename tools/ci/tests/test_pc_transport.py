@@ -49,7 +49,7 @@ class TransportTest(unittest.TestCase):
     def test_control_lines_are_set_before_open_and_replies_are_framed(self):
         response = self.exchange(b"BOARD 5000 STAT\nBOARD 5000 AVOID 120 150\n", "COM9999")
         self.assertEqual(self.board.before_open, (False, True, 115200, "COM9999", True))
-        self.assertEqual(response, b"READY\nACK OK connected=1\nACK OK\n")
+        self.assertEqual(response, b"READY\nACK OK connected=1 encrypted=1 hidsub=1 down=0\nACK OK\n")
         self.assertEqual(self.board.writes, [b"STAT\n", b"AVOID 120 150\n"])
         self.assertEqual(self.opens, 1)
         self.assertTrue(self.board.closed)
@@ -93,7 +93,7 @@ class TransportTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.board = Board()
                 requests = b"BOARD 5000 STAT\nBOARD 5000 " + command + b"\n"
-                self.assertEqual(self.exchange(requests, "COM9999"), b"READY\nACK OK connected=1\nERROR\n")
+                self.assertEqual(self.exchange(requests, "COM9999"), b"READY\nACK OK connected=1 encrypted=1 hidsub=1 down=0\nERROR\n")
                 self.assertEqual(self.board.writes, [b"STAT\n"])
                 self.assertTrue(self.board.closed)
 
@@ -101,7 +101,7 @@ class TransportTest(unittest.TestCase):
         self.board.lines += [b"ERR failed\n", b"OK\n"]
         request = (b"BOARD 5000 STAT\nBOARD 5000 AVOID 120 150\n"
                    b"BOARD 5000 TAP 45 27 50\nBOARD 5300 SWIPE 2 3 4 5 300\n")
-        self.assertEqual(self.exchange(request, "COM9999"), b"READY\nACK OK connected=1\nACK OK\nERROR\n")
+        self.assertEqual(self.exchange(request, "COM9999"), b"READY\nACK OK connected=1 encrypted=1 hidsub=1 down=0\nACK OK\nERROR\n")
         self.assertEqual(self.board.writes, [b"STAT\n", b"AVOID 120 150\n", b"TAP 45 27 50\n"])
         self.assertTrue(self.board.closed)
 

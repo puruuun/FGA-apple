@@ -149,11 +149,40 @@ impl FileConfig {
     pub fn decode(self) -> Result<Settings, String> {
         let server = GameServers::deserialize(self.server.as_deref().unwrap_or("Kr"))
             .ok_or("unknown game server")?;
+        // Global settings are supplied in the host profile, never by a .fga export.
+        // Refuse unrecognized keys so a misspelled stop condition cannot be ignored.
+        if self.global.keys().any(|key| {
+            !PrefsCore::pref_types().contains_key(key)
+                && !matches!(
+                    key.as_str(),
+                    "click_duration"
+                        | "click_wait_time"
+                        | "swipe_duration"
+                        | "swipe_wait_time"
+                        | "script_mode"
+                )
+        }) {
+            return Err("unknown global setting".into());
+        }
+        if self
+            .global
+            .get("script_mode")
+            .is_some_and(|mode| mode != "Battle")
+        {
+            return Err("only Battle script_mode is supported".into());
+        }
         let prefs = PrefsCore::from_store(&decode_prefs(
             &self.global,
             PrefsCore::pref_types(),
             "global",
         )?);
+        // Battle::new resets this runtime switch. Require an explicit run limit instead.
+        if prefs.stop_after_this_run {
+            return Err(
+                "stop_after_this_run is a runtime switch. Use should_limit_runs and limit_runs"
+                    .into(),
+            );
+        }
         if prefs.wait_multiplier <= 0 || prefs.swipe_multiplier <= 0 {
             return Err("wait_multiplier and swipe_multiplier must be positive".into());
         }
@@ -200,6 +229,13 @@ impl FileConfig {
         // PrefMaker falls back to defaults for malformed strings and drops unknown materials.
         check_integer(&self.global, "selected_boost_item")?;
         check_integer(&self.battle_config, "autoskill_party")?;
+        // BoostItem::of and Locations::party_selection_array define these indices.
+        if !(-1..=3).contains(&prefs.boost_item_selection_mode) {
+            return Err("invalid selected_boost_item index".into());
+        }
+        if !(-1..=14).contains(&battle.party) {
+            return Err("invalid autoskill_party index".into());
+        }
         let retreat = TurnLimitRetreat::new(&battle, server);
         if retreat.is_enabled() && retreat.is_supported_server() {
             check_integer(&self.battle_config, "turn_limit_retreat_turns")?;

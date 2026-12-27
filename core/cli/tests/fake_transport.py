@@ -43,7 +43,7 @@ class Connection:
 class Board:
     def __init__(self):
         self.before_open = None
-        self.lines = [b"boot\r\n", b"OK connected=1\r\n", b"OK\n"]
+        self.lines = [b"boot\r\n", b"OK connected=1 encrypted=1 hidsub=1 down=0\r\n", b"OK\n"]
         self.writes = []
         self.closed = False
 

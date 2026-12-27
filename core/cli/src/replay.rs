@@ -6,6 +6,13 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::time::Duration;
 
+#[derive(Clone, Copy)]
+struct Capture {
+    line: usize,
+    shot: u64,
+    frame: u64,
+}
+
 pub struct Replay {
     recording: Recording,
     next: Cell<usize>,
@@ -13,7 +20,7 @@ pub struct Replay {
     now: Cell<Duration>,
     idle_checks: Cell<u32>,
     decoded_frames: RefCell<HashSet<u64>>,
-    last_capture: Cell<Option<(u64, u64)>>,
+    last_capture: Cell<Option<Capture>>,
     last_message: Cell<Option<&'static str>>,
     failure: OnceCell<String>,
 }
@@ -112,7 +119,7 @@ impl Replay {
         let capture = self
             .last_capture
             .get()
-            .map(|(shot, frame)| format!(", last screenshot={shot}ms frame={frame}ms"))
+            .map(|c| format!(", last screenshot={}ms frame={}ms", c.shot, c.frame))
             .unwrap_or_default();
         let context = self
             .last_message
@@ -260,9 +267,24 @@ impl Port for Replay {
             .map_err(AutomataError::Platform)?;
         // Platform::take_screenshot decodes every returned JPEG before the run can succeed.
         self.decoded_frames.borrow_mut().insert(time);
-        self.last_capture.set(Some((event.t, time)));
+        self.last_capture.set(Some(Capture {
+            line: event.line,
+            shot: event.t,
+            frame: time,
+        }));
         self.advance(event);
         Ok(bytes)
+    }
+
+    fn frame_error(&self, _: AutomataError) -> AutomataError {
+        let message = match self.last_capture.get() {
+            Some(c) => format!(
+                "line {} (t={}ms): invalid JPEG or dimensions at frame={}ms",
+                c.line, c.shot, c.frame
+            ),
+            None => "invalid JPEG frame".to_owned(),
+        };
+        AutomataError::Platform(self.fail(message))
     }
 
     fn gesture(&self, gesture: Gesture) -> AutomataResult<()> {

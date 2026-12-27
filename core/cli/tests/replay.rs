@@ -13,8 +13,21 @@ use std::process::Output;
 // Render only the input frames. The expected actions come from the pinned
 // Kotlin traces, never from running the Rust script.
 fn sample(width: u32, height: u32) -> Fixture {
+    render(
+        width,
+        height,
+        &format!("auto_battle_turn_wait_{width}x{height}"),
+        json!({
+            "server":"Kr",
+            "global":{"wait_before_turn":700, "wait_multiplier":150, "ignore_teapot_storm_pod_usage":true},
+            "perServer":{"should_limit_runs":true,"limit_runs":"1"}
+        }),
+    )
+}
+
+fn render(width: u32, height: u32, scenario: &str, config: Value) -> Fixture {
     let case = Fixture::new();
-    let (recipe, trace) = harness::scenario(&format!("auto_battle_turn_wait_{width}x{height}"));
+    let (recipe, trace) = harness::scenario(scenario);
     let host = harness::Host::new(&recipe);
     let metadata = json!({
         "formatVersion":1, "screenWidth":width, "screenHeight":height,
@@ -22,11 +35,7 @@ fn sample(width: u32, height: u32) -> Fixture {
         "fgaCommit":null
     });
     case.write("meta.json", metadata.to_string());
-    case.write("run.json", json!({
-        "server":"Kr",
-        "global":{"wait_before_turn":700, "wait_multiplier":150, "ignore_teapot_storm_pod_usage":true},
-        "perServer":{"should_limit_runs":true,"limit_runs":"1"}
-    }).to_string());
+    case.write("run.json", config.to_string());
     fs::create_dir(case.0.join("frames")).unwrap();
     let mut last = "";
     let mut events = Vec::new();
@@ -82,6 +91,7 @@ fn sample(width: u32, height: u32) -> Fixture {
                 json!({"t":t,"type":"tap","x":x.parse::<i32>().unwrap(),"y":y.parse::<i32>().unwrap(),
                     "times":words[3].strip_prefix('x').unwrap().parse::<i32>().unwrap()})
             }
+            "notify" => json!({"t":t,"type":"notify","text":"unpublished"}),
             "log" => json!({"t":t,"type":"log","text":"unpublished"}),
             "sleep" => continue,
             action => panic!("unhandled trace action {action}"),
@@ -294,12 +304,64 @@ fn recorded_server_and_battle_config_are_authoritative() {
 fn first_corrupt_capture_reports_a_frame_error_without_private_values() {
     let case = sample(1280, 720);
     case.write("frames/00000000.jpg", b"unpublished invalid JPEG");
+    let mut events = read_events(&case);
+    let shot = events
+        .iter()
+        .position(|item| item["type"] == "screenshot")
+        .unwrap();
+    for pinch in [true, false] {
+        if pinch {
+            events.insert(
+                shot + 1,
+                json!({
+                    "t":1, "type":"pinch", "performed":true,"durationMs":100,
+                    "ax1":1, "ay1":2, "ax2":3, "ay2":4,
+                    "bx1":5, "by1":6, "bx2":7, "by2":8
+                }),
+            );
+        } else {
+            events.remove(shot + 1);
+        }
+        write_events(&case, &events);
+        let output = replay(&case);
+        let report = text(&output);
+        assert!(!output.status.success());
+        assert!(
+            report.contains("JPEG")
+                && report.contains("frame=0ms")
+                && report.contains(&format!("line {} ", shot + 1)),
+            "{report}"
+        );
+        assert!(
+            !report.contains("unpublished")
+                && !report.contains("pinch")
+                && !report.contains("expected Tap")
+        );
+    }
+}
+#[test]
+fn copper_refill_is_verifiable_offline_without_changing_the_profile() {
+    let config = json!({
+        "server":"Kr","global":{"ignore_teapot_storm_pod_usage":true},
+        "perServer":{"should_limit_runs":true,"limit_runs":"2","refill_resource_x":["Copper"],
+                     "selected_apple":"Copper","copperApple":"3"}
+    });
+    let case = render(1280, 720, "auto_battle_copper_refill", config.clone());
     let output = replay(&case);
     let report = text(&output);
-    assert!(!output.status.success());
+    assert!(output.status.success(), "{report}");
     assert!(
-        report.contains("JPEG") && report.contains("frame=0ms"),
+        report.contains("matched=21 exit=LimitRuns runs=2 refills=2"),
         "{report}"
     );
-    assert!(!report.contains("unpublished"));
+    assert_eq!(
+        fs::read_to_string(case.0.join("run.json")).unwrap(),
+        config.to_string()
+    );
+    let mut short = config;
+    short["perServer"]["copperApple"] = json!("1");
+    case.write("run.json", short.to_string());
+    let limited = replay(&case);
+    assert!(!limited.status.success());
+    assert!(text(&limited).contains("APRanOut"), "{}", text(&limited));
 }

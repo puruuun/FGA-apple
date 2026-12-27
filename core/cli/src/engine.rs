@@ -85,11 +85,9 @@ fn frame_size(size: Size, scale: &dyn Scale) -> AutomataResult<Size> {
 impl ScreenshotService<VisionPattern> for Platform<'_> {
     fn take_screenshot(&self) -> AutomataResult<Screenshot<'_, VisionPattern>> {
         let bytes = self.port.screenshot_jpeg()?;
-        Ok(Screenshot::Owned(images::frame(
-            &bytes,
-            self.size,
-            self.target,
-        )?))
+        images::frame(&bytes, self.size, self.target)
+            .map(Screenshot::Owned)
+            .map_err(|failure| self.port.frame_error(failure))
     }
 }
 impl PlatformImpl<VisionPattern> for Platform<'_> {
@@ -379,7 +377,7 @@ mod tests {
         };
         let path = Path::new(env!("CARGO_MANIFEST_DIR"));
         let assets = path.join("../../fga/app/src/main/assets");
-        let templates = path.join("../testdata/synthetic/harness/En");
+        let templates = path.join("../testdata/synthetic/harness");
         let store = PrefStore::new();
         let config = BattleConfig::from_store("", &store);
         // Physical taps from the Kotlin auto_battle_turn_wait traces.
@@ -411,12 +409,12 @@ mod tests {
             for ((x, y), name, px, py, other) in [
                 (
                     party,
-                    "selected_party.png",
+                    "En/selected_party.png",
                     i64::from(plane_width / 2),
                     41,
                     result,
                 ),
-                (result, "result.png", icon_x, 182, party),
+                (result, "Kr/result.png", icon_x, 182, party),
             ] {
                 let marker = image::open(templates.join(name)).unwrap().to_luma8();
                 let mut area = GrayImage::from_pixel(plane_width, 720, Luma([90]));

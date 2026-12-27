@@ -35,6 +35,9 @@ pub trait Port: Clock + ScriptControl {
     }
     fn message(&self, name: &'static str);
     fn screenshot_jpeg(&self) -> AutomataResult<Vec<u8>>;
+    fn frame_error(&self, error: automata::AutomataError) -> automata::AutomataError {
+        error
+    }
     fn gesture(&self, gesture: Gesture) -> AutomataResult<()>;
 }
 

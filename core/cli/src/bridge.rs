@@ -182,10 +182,14 @@ mod tests {
 
     #[test]
     fn replies_do_not_confuse_binary_frame_data_with_acknowledgments() {
-        let mut input = Cursor::new(b"READY\nFRAME 10 4\nO\nK\nACK OK connected=1\n");
+        let mut input = Cursor::new(
+            b"READY\nFRAME 10 4\nO\nK\nACK OK connected=1 encrypted=1 hidsub=1 down=0\n",
+        );
         assert!(matches!(response(&mut input), Ok(Reply::Ready)));
         assert!(matches!(response(&mut input), Ok(Reply::Frame(bytes,10)) if bytes == b"O\nK\n"));
-        assert!(matches!(response(&mut input), Ok(Reply::Board(line)) if line == "OK connected=1"));
+        assert!(
+            matches!(response(&mut input), Ok(Reply::Board(line)) if line == "OK connected=1 encrypted=1 hidsub=1 down=0")
+        );
     }
 
     #[test]
@@ -225,7 +229,10 @@ mod tests {
             bridge.exchange(settings, deadline),
             Ok(Reply::Ready)
         ));
-        assert_eq!(bridge.command("STAT", deadline).unwrap(), "OK connected=1");
+        assert_eq!(
+            bridge.command("STAT", deadline).unwrap(),
+            "OK connected=1 encrypted=1 hidsub=1 down=0"
+        );
         assert_eq!(bridge.command("AVOID 120 150", deadline).unwrap(), "OK");
         let (jpeg, age) = bridge.frame().unwrap();
         assert_eq!(jpeg, b"\xff\xd8\xff\xd9");

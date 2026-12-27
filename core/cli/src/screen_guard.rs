@@ -18,6 +18,7 @@ pub struct ScreenGuard {
     scaled: Size,
     game: Region,
     threshold: f64,
+    result_target: Location,
     markers: Vec<Marker>,
 }
 
@@ -46,6 +47,7 @@ impl ScreenGuard {
                 Images::SelectedParty,
             ),
             (l.result_click, l.result_screen_region, Images::Result),
+            (l.result_click, l.result_bond_region, Images::Bond),
             (
                 l.result_click,
                 l.result_master_lvl_up_region,
@@ -68,8 +70,13 @@ impl ScreenGuard {
             scaled,
             game,
             threshold,
+            result_target: transform.to_screen_location(l.result_click)?,
             markers,
         })
+    }
+
+    pub fn is_result_burst(&self, pending: Gesture) -> bool {
+        matches!(pending,Gesture::Tap{x,y,times} if times>1 && Location::new(x,y)==self.result_target)
     }
 
     pub fn confirms(&self, bytes: &[u8], pending: Gesture) -> AutomataResult<bool> {

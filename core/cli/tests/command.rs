@@ -227,3 +227,31 @@ fn check_keeps_empty_and_default_selections() {
         assert!(case.run("check", &file, &[]).status.success());
     }
 }
+
+#[test]
+fn check_rejects_unreachable_selections_and_unapplied_global_keys() {
+    let case = Fixture::new();
+    for invalid in [
+        json!({"battleConfig":{"autoskill_party":"15"}}),
+        json!({"battleConfig":{"autoskill_party":"-2"}}),
+        json!({"global":{"selected_boost_item":"4"}}),
+        json!({"global":{"selected_boost_item":"-2"}}),
+        json!({"global":{"stop_after_this_runn":true}}),
+        json!({"global":{"stop_after_this_run":true}}),
+        json!({"global":{"script_mode":"unpublished"}}),
+    ] {
+        let input = case.write("settings.json", invalid.to_string());
+        let out = case.run("check", &input, &[]);
+        assert!(!out.status.success(), "accepted {invalid}");
+        assert!(!text(&out).contains("unpublished"));
+    }
+    for index in ["-1", "0", "14"] {
+        let input = case.write(
+            "settings.json",
+            json!({"global":{"script_mode":"Battle","stop_after_this_run":false},
+            "battleConfig":{"autoskill_party":index}})
+            .to_string(),
+        );
+        assert!(case.run("check", &input, &[]).status.success());
+    }
+}
