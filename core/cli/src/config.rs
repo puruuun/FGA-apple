@@ -9,9 +9,13 @@ use automata::kotlin_duration::{times, to_delay_millis};
 use scripts::entrypoints::auto_battle::ExitReason;
 use scripts::enums::command_start_mode::CommandStartMode;
 use scripts::enums::game_server_enum::GameServers;
+use scripts::enums::material_enum::MaterialEnum;
 use scripts::enums::refill_resource_enum::RefillResourceEnum;
+use scripts::enums::support_class::SupportClass;
 use scripts::enums::support_selection_mode_enum::SupportSelectionModeEnum;
+use scripts::kotlin::to_int;
 use scripts::modules::battle_execution::BattleExecution;
+use scripts::modules::turn_limit_retreat::TurnLimitRetreat;
 use scripts::modules::unsupported_settings::SupportedRun;
 use scripts::prefs::battle_config::BattleConfig;
 use scripts::prefs::battle_config_file::BattleConfigFile;
@@ -27,11 +31,18 @@ use serde_json::{Map, Value};
 type Object = Map<String, Value>;
 const MAX_CONFIG_BYTES: u64 = 4 * 1024 * 1024;
 
-pub fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
+pub fn open_config(path: &Path) -> Result<File, String> {
     if !path.is_file() {
         return Err("configuration file unavailable".into());
     }
-    let file = File::open(path).map_err(|_| "cannot open configuration file")?;
+    File::open(path).map_err(|_| "cannot open configuration file".to_string())
+}
+
+fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
+    parse_config(&open_config(path)?)
+}
+
+pub fn parse_config<T: DeserializeOwned>(file: &File) -> Result<T, String> {
     if !file
         .metadata()
         .is_ok_and(|m| m.is_file() && m.len() <= MAX_CONFIG_BYTES)
@@ -158,11 +169,19 @@ impl FileConfig {
             return Err("matching thresholds must be in 50..=100".into());
         }
         let per_server = decode_server(&self.per_server)?;
-        for key in ["support_mode", "support_fallback", "command_start_mode"] {
+        for key in [
+            "support_mode",
+            "support_fallback",
+            "command_start_mode",
+            "autoskill_support_class",
+        ] {
             if let Some(value) = self.battle_config.get(key) {
                 let name = value.as_str().ok_or("invalid battle mode")?;
                 let known = match key {
                     "command_start_mode" => CommandStartMode::from_name(name).is_some(),
+                    "autoskill_support_class" => {
+                        name.is_empty() || SupportClass::from_name(name).is_some()
+                    }
                     _ => SupportSelectionModeEnum::from_name(name).is_some(),
                 };
                 if !known {
@@ -178,6 +197,20 @@ impl FileConfig {
                 "battleConfig",
             )?,
         );
+        // PrefMaker falls back to defaults for malformed strings and drops unknown materials.
+        check_integer(&self.global, "selected_boost_item")?;
+        check_integer(&self.battle_config, "autoskill_party")?;
+        let retreat = TurnLimitRetreat::new(&battle, server);
+        if retreat.is_enabled() && retreat.is_supported_server() {
+            check_integer(&self.battle_config, "turn_limit_retreat_turns")?;
+        }
+        if let Some(Value::Array(items)) = self.battle_config.get("battle_config_mat")
+            && items
+                .iter()
+                .any(|v| v.as_str().and_then(MaterialEnum::from_name).is_none())
+        {
+            return Err("unknown battle_config_mat".into());
+        }
         let prefs = Preferences::new(prefs, server, per_server);
         Ok(Settings {
             timing: timing(&self.global, &prefs)?,
@@ -185,6 +218,16 @@ impl FileConfig {
             battle,
         })
     }
+}
+
+fn check_integer(values: &Object, key: &str) -> Result<(), String> {
+    if let Some(Value::String(text)) = values.get(key)
+        && !text.is_empty()
+        && to_int(text).is_err()
+    {
+        return Err(format!("invalid {key}"));
+    }
+    Ok(())
 }
 
 fn decode_prefs(

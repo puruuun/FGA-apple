@@ -48,7 +48,7 @@ class Board:
         self.closed = False
 
     def open(self):
-        self.before_open = (self.rts, self.dtr, self.baudrate, self.port)
+        self.before_open = (self.rts, self.dtr, self.baudrate, self.port, getattr(self, "exclusive", None))
 
     def reset_input_buffer(self):
         pass

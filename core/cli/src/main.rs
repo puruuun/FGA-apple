@@ -8,6 +8,7 @@ mod live;
 mod port;
 mod recording;
 mod replay;
+mod screen_guard;
 mod session;
 
 use recording::Recording;

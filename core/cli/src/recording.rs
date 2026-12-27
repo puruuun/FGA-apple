@@ -106,7 +106,7 @@ enum WireEvent {
 }
 
 impl Event {
-    fn parse(bytes: &[u8], line: usize) -> Result<Option<Self>, String> {
+    fn parse(bytes: &[u8], line: usize) -> Result<(u64, Option<Kind>), String> {
         let invalid = || format!("invalid v1 event at line {line}");
         if bytes.len() > MAX_LINE_BYTES || !bytes.trim_ascii_start().starts_with(b"{") {
             return Err(invalid());
@@ -143,24 +143,20 @@ impl Event {
             } if t >= 0 && duration_ms >= 0 => {
                 let _ = (ax1, ay1, ax2, ay2, bx1, by1, bx2, by2);
                 if !performed {
-                    return Ok(None);
+                    return Ok((t as u64, None));
                 }
                 (t, Kind::PerformedPinch)
             }
             WireEvent::Log { t, text } | WireEvent::Notify { t, text } if t >= 0 => {
                 drop(text);
-                return Ok(None);
+                return Ok((t as u64, None));
             }
             WireEvent::Exit { t, reason, runs } if runs >= 0 && !reason.is_empty() => {
                 (t, Kind::Exit { reason, runs })
             }
             _ => return Err(invalid()),
         };
-        Ok(Some(Self {
-            line,
-            t: u64::try_from(t).map_err(|_| invalid())?,
-            kind,
-        }))
+        Ok((u64::try_from(t).map_err(|_| invalid())?, Some(kind)))
     }
 }
 
@@ -185,14 +181,25 @@ impl Recording {
         let mut events = Vec::new();
         let mut lines = 0;
         let mut exited = false;
+        let mut latest_start = 0;
         for bytes in bytes.split_inclusive(|&b| b == b'\n') {
             lines += 1;
             if exited || lines > MAX_ENTRIES {
                 return Err(format!("unexpected event at line {lines}"));
             }
-            if let Some(event) = Event::parse(bytes, lines)? {
-                exited = matches!(event.kind, Kind::Exit { .. });
-                events.push(event);
+            let (t, kind) = Event::parse(bytes, lines)?;
+            // Main.kt records exit after the script ends, even if earlier calls overlapped.
+            exited = matches!(kind, Some(Kind::Exit { .. }));
+            if exited && t < latest_start {
+                return Err(format!("line {lines}: exit precedes an earlier call"));
+            }
+            latest_start = latest_start.max(t);
+            if let Some(kind) = kind {
+                events.push(Event {
+                    line: lines,
+                    t,
+                    kind,
+                });
             }
         }
         let frames = index_frames(&path.join("frames"))?;
@@ -427,5 +434,16 @@ pub(crate) mod tests {
         fs::remove_file(&path).unwrap();
         fs::create_dir(&path).unwrap();
         assert!(dir.open().is_err());
+    }
+
+    #[test]
+    fn exit_cannot_predate_even_an_informational_event() {
+        let dir = Fixture::new(&format!(
+            "{{\"t\":39,\"type\":\"log\",\"text\":\"unpublished\"}}\n{SHOT}{EXIT}"
+        ));
+        assert!(
+            dir.open()
+                .is_err_and(|e| e.contains("line 3") && !e.contains("unpublished"))
+        );
     }
 }

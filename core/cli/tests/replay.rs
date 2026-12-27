@@ -143,16 +143,15 @@ fn kotlin_run_at_2400x1080() {
     full_run(2400, 1080);
 }
 
-#[test]
-fn first_mismatching_tap_stops_before_the_next_frame() {
-    let case = sample(1280, 720);
-    let events = fs::read_to_string(case.0.join("events.jsonl")).unwrap();
-    let mut lines: Vec<Value> = events
+fn read_events(case: &Fixture) -> Vec<Value> {
+    fs::read_to_string(case.0.join("events.jsonl"))
+        .unwrap()
         .lines()
         .map(|s| serde_json::from_str(s).unwrap())
-        .collect();
-    let first = lines.iter().position(|e| e["type"] == "tap").unwrap();
-    lines[first]["x"] = json!(1144);
+        .collect()
+}
+
+fn write_events(case: &Fixture, lines: &[Value]) {
     case.write(
         "events.jsonl",
         lines
@@ -162,8 +161,88 @@ fn first_mismatching_tap_stops_before_the_next_frame() {
             .join("\n")
             + "\n",
     );
-    case.write("frames/00003910.jpg", b"unpublished malformed JPEG");
+}
+
+#[test]
+fn exit_before_previous_calls_cannot_pass() {
+    let case = sample(1280, 720);
+    let mut lines = read_events(&case);
+    lines.last_mut().unwrap()["t"] = json!(0);
+    write_events(&case, &lines);
     let result = replay(&case);
+    assert!(!result.status.success());
+    assert!(text(&result).contains("exit precedes"), "{}", text(&result));
+}
+
+#[test]
+fn skipped_capture_must_reference_a_valid_jpeg() {
+    let case = sample(1280, 720);
+    let mut lines = read_events(&case);
+    let t = lines.last().unwrap()["t"].as_u64().unwrap() - 1;
+    lines.insert(lines.len() - 1, json!({"t":t,"type":"screenshot"}));
+    write_events(&case, &lines);
+    let frame = format!("frames/{t:08}.jpg");
+    case.write(&frame, b"unpublished invalid JPEG");
+    let result = replay(&case);
+    let report = text(&result);
+    assert!(!result.status.success());
+    assert!(
+        report.contains("JPEG")
+            && report.contains(&format!("frame={t}ms"))
+            && !report.contains("unpublished"),
+        "{report}"
+    );
+    case.write(
+        &frame,
+        fs::read(case.0.join("frames/00000000.jpg")).unwrap(),
+    );
+    let result = replay(&case);
+    assert!(result.status.success(), "{}", text(&result));
+}
+
+#[test]
+fn first_mismatching_tap_stops_before_the_next_frame() {
+    let case = sample(1280, 720);
+    let mut lines = read_events(&case);
+    let first = lines.iter().position(|e| e["type"] == "tap").unwrap();
+    lines[first]["x"] = json!(1144);
+    case.write("frames/00003910.jpg", b"unpublished malformed JPEG");
+    write_events(&case, &lines);
+    assert_first_difference(&case, first);
+
+    lines.insert(
+        first + 1,
+        json!({
+            "t":1, "type":"pinch", "performed":true, "durationMs":100,
+            "ax1":1, "ay1":2, "ax2":3, "ay2":4,
+            "bx1":5, "by1":6, "bx2":7, "by2":8
+        }),
+    );
+    write_events(&case, &lines);
+    assert_first_difference(&case, first);
+}
+
+#[test]
+fn missing_later_frame_cannot_mask_first_tap_difference() {
+    let case = sample(1280, 720);
+    let mut lines = read_events(&case);
+    let first = lines.iter().position(|e| e["type"] == "tap").unwrap();
+    lines[first]["x"] = json!(1144);
+    for event in &mut lines {
+        event["t"] = json!(event["t"].as_u64().unwrap() + 1);
+    }
+    fs::rename(
+        case.0.join("frames/00000000.jpg"),
+        case.0.join("frames/00000001.jpg"),
+    )
+    .unwrap();
+    lines.insert(first + 1, json!({"t":0,"type":"screenshot"}));
+    write_events(&case, &lines);
+    assert_first_difference(&case, first);
+}
+
+fn assert_first_difference(case: &Fixture, first: usize) {
+    let result = replay(case);
     let report = text(&result);
     assert!(!result.status.success());
     assert!(

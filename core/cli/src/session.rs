@@ -6,7 +6,7 @@ use scripts::prefs::i_preferences::IPreferences;
 use serde::Deserialize;
 
 use crate::Options;
-use crate::config::{FileConfig, Settings, read_json};
+use crate::config::{FileConfig, Settings, open_config, parse_config};
 use crate::live::{Live, Transport};
 use crate::port::Screen;
 
@@ -65,14 +65,13 @@ pub fn battle(
     let data = Path::new(options.value("--data")?.unwrap_or("data"));
     options.finish()?;
     let settings = FileConfig::load(input, export)?.decode()?;
-    start(
-        &settings,
-        read_json(Path::new(host))?,
-        mode,
-        assets,
-        data,
-        connect,
-    )
+    let file = open_config(Path::new(host))?;
+    // Hold the lock on the handle we actually read until the driver shuts down.
+    if matches!(mode, Mode::Live(_)) {
+        file.try_lock()
+            .map_err(|_| "host profile is in use or cannot be locked")?;
+    }
+    start(&settings, parse_config(&file)?, mode, assets, data, connect)
 }
 
 fn start(
@@ -274,6 +273,52 @@ mod tests {
     }
 
     #[test]
+    fn concurrent_live_session_is_rejected_and_released_on_failure() {
+        let data = std::env::temp_dir()
+            .join("codex/pc-runner")
+            .join(format!("session-lock-{}", std::process::id()));
+        fs::create_dir_all(&data).unwrap();
+        let profile = data.join("settings.json");
+        fs::write(
+            &profile,
+            r#"{"perServer":{"should_limit_runs":true,"limit_runs":"1"}}"#,
+        )
+        .unwrap();
+        let local_host = data.join("host.json");
+        let contents = r#"{"frameUrl":"http://frames.invalid","serialPort":"COM9999","screenWidth":1280,"screenHeight":720,"avoidLo":120,"avoidHi":150}"#;
+        fs::write(&local_host, contents).unwrap();
+        let host_arg = format!("--host={}", local_host.display());
+        let data_arg = format!("--data={}", data.display());
+        let assets_arg = format!(
+            "--assets={}/../../fga/app/src/main/assets",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let options = || Options(vec!["--live", &host_arg, &data_arg, &assets_arg]);
+        let opens = Cell::new(0);
+        for _ in 0..2 {
+            let result = battle(&profile, options(), |_, _| {
+                opens.set(opens.get() + 1);
+                let again = battle(&profile, options(), |_, _| {
+                    opens.set(opens.get() + 1);
+                    Err("second open".into())
+                });
+                assert_eq!(
+                    again.unwrap_err(),
+                    "host profile is in use or cannot be locked"
+                );
+                Err("test boundary".into())
+            });
+            assert_eq!(result.unwrap_err(), "test boundary");
+        }
+        let preserved = fs::read_to_string(&local_host).unwrap();
+        fs::remove_file(&local_host).unwrap();
+        fs::remove_file(&profile).unwrap();
+        fs::remove_dir(&data).unwrap();
+        assert_eq!(preserved, contents);
+        assert_eq!(opens.get(), 2);
+    }
+
+    #[test]
     fn invalid_battle_cannot_start_the_transport() {
         let cfg = settings(json!({
             "perServer":{"should_limit_runs":true,"limit_runs":"1"},
@@ -287,17 +332,14 @@ mod tests {
     }
 
     struct Fake {
-        menu: Option<Vec<u8>>,
+        frames: std::collections::VecDeque<(Vec<u8>, u64)>,
         sent: Rc<std::cell::RefCell<Vec<String>>>,
     }
 
     impl Transport for Fake {
         fn frame(&mut self) -> Result<(Vec<u8>, u64), String> {
             self.sent.borrow_mut().push("frame".into());
-            self.menu
-                .take()
-                .map(|bytes| (bytes, 0))
-                .ok_or("no more frames".into())
+            self.frames.pop_front().ok_or("no more frames".into())
         }
 
         fn command(&mut self, line: &str, _: Duration) -> Result<String, String> {
@@ -341,7 +383,7 @@ mod tests {
             let result = start(&cfg, host(), mode, &assets, root, |_, port| {
                 assert_eq!(port.is_some(), matches!(mode, Mode::Live(_)));
                 Ok(Box::new(Fake {
-                    menu: Some(menu()),
+                    frames: [(menu(), 0)].into(),
                     sent: sent.clone(),
                 }))
             });
@@ -358,6 +400,45 @@ mod tests {
                     assert_eq!(result.unwrap_err(), "frame capture failed");
                     assert_eq!(*sent.borrow(), ["frame", "frame"]);
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn expired_menu_action_requires_a_new_matching_screen() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let assets = root.join("../../fga/app/src/main/assets");
+        let mut black = Vec::new();
+        image::codecs::jpeg::JpegEncoder::new(&mut black)
+            .encode(
+                &vec![0; 1280 * 720],
+                1280,
+                720,
+                image::ExtendedColorType::L8,
+            )
+            .unwrap();
+        for (next, allowed) in [(black, false), (menu(), true)] {
+            let cfg = settings(json!({
+                "perServer":{"should_limit_runs":true,"limit_runs":"1"},
+                "battleConfig":{"support_mode":"First"}
+            }));
+            let sent = Rc::new(std::cell::RefCell::new(Vec::new()));
+            let result = start(&cfg, host(), Mode::Live(None), &assets, root, |_, _| {
+                Ok(Box::new(Fake {
+                    frames: [(menu(), 2000), (next, 0)].into(),
+                    sent: sent.clone(),
+                }))
+            });
+            let mut expected = vec!["STAT", "AVOID 120 150", "frame", "frame"];
+            if allowed {
+                expected.push("TAP 29311 10012 50");
+            }
+            assert_eq!(*sent.borrow(), expected);
+            let error = result.unwrap_err();
+            if allowed {
+                assert_eq!(error, "board communication failed");
+            } else {
+                assert_eq!(error, "expired input no longer matches the screen");
             }
         }
     }

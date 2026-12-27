@@ -48,7 +48,7 @@ class TransportTest(unittest.TestCase):
 
     def test_control_lines_are_set_before_open_and_replies_are_framed(self):
         response = self.exchange(b"BOARD 5000 STAT\nBOARD 5000 AVOID 120 150\n", "COM9999")
-        self.assertEqual(self.board.before_open, (False, True, 115200, "COM9999"))
+        self.assertEqual(self.board.before_open, (False, True, 115200, "COM9999", True))
         self.assertEqual(response, b"READY\nACK OK connected=1\nACK OK\n")
         self.assertEqual(self.board.writes, [b"STAT\n", b"AVOID 120 150\n"])
         self.assertEqual(self.opens, 1)

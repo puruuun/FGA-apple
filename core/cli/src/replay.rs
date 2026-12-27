@@ -1,7 +1,9 @@
 use crate::port::{Gesture, Port};
 use crate::recording::{Event, Kind, Recording, read_frame};
 use automata::{AutomataError, AutomataResult, Clock, ScriptControl, Sleep};
-use std::cell::{Cell, OnceCell};
+use std::cell::{Cell, OnceCell, RefCell};
+use std::collections::HashSet;
+use std::path::Path;
 use std::time::Duration;
 
 pub struct Replay {
@@ -10,6 +12,7 @@ pub struct Replay {
     matched: Cell<usize>,
     now: Cell<Duration>,
     idle_checks: Cell<u32>,
+    decoded_frames: RefCell<HashSet<u64>>,
     last_capture: Cell<Option<(u64, u64)>>,
     last_message: Cell<Option<&'static str>>,
     failure: OnceCell<String>,
@@ -29,28 +32,11 @@ impl Replay {
                 _ => {}
             }
         }
-        let mut has_capture = false;
-        for event in &recording.events {
-            match event.kind {
-                Kind::Screenshot { frame_until } => {
-                    has_capture = true;
-                    if recording.frame_at(frame_until).is_none() {
-                        return Err(format!(
-                            "line {}: no frame at or before screenshot t={}ms",
-                            event.line, event.t
-                        ));
-                    }
-                }
-                Kind::PerformedPinch => {
-                    return Err(format!(
-                        "line {}: recorded performed pinch is unsupported",
-                        event.line
-                    ));
-                }
-                _ => {}
-            }
-        }
-        if !has_capture {
+        if !recording
+            .events
+            .iter()
+            .any(|e| matches!(e.kind, Kind::Screenshot { .. }))
+        {
             return Err("recording has no screenshot events".into());
         }
         Ok(Self {
@@ -59,6 +45,7 @@ impl Replay {
             matched: Cell::new(0),
             now: Cell::new(Duration::ZERO),
             idle_checks: Cell::new(0),
+            decoded_frames: RefCell::default(),
             last_capture: Cell::new(None),
             last_message: Cell::new(None),
             failure: OnceCell::new(),
@@ -83,10 +70,18 @@ impl Replay {
 
     fn current(&self) -> Result<&Event, String> {
         self.check()?;
-        self.recording
+        let event = self
+            .recording
             .events
             .get(self.next.get())
-            .ok_or_else(|| self.fail("replay exhausted".into()))
+            .ok_or_else(|| self.fail("replay exhausted".into()))?;
+        if matches!(event.kind, Kind::PerformedPinch) {
+            return Err(self.fail(format!(
+                "line {}: recorded performed pinch is unsupported",
+                event.line
+            )));
+        }
+        Ok(event)
     }
 
     fn advance(&self, event: &Event) {
@@ -130,6 +125,44 @@ impl Replay {
         ))
     }
 
+    fn frame_at(&self, event: &Event, until: u64) -> Result<(u64, &Path), String> {
+        self.recording.frame_at(until).ok_or_else(|| {
+            self.fail(format!(
+                "line {}: no frame at or before screenshot t={}ms",
+                event.line, event.t
+            ))
+        })
+    }
+
+    fn read_jpeg(&self, event: &Event, time: u64, path: &Path) -> Result<Vec<u8>, String> {
+        read_frame(path).map_err(|_| {
+            self.fail(format!(
+                "line {}: cannot read frame at {time}ms",
+                event.line
+            ))
+        })
+    }
+
+    // Only a matching run needs the frames skipped due to different polling rates.
+    fn validate_skipped_frames(&self) -> Result<(), String> {
+        let mut decoded = self.decoded_frames.borrow_mut();
+        for event in &self.recording.events {
+            let Kind::Screenshot { frame_until } = event.kind else {
+                continue;
+            };
+            let (time, path) = self.frame_at(event, frame_until)?;
+            if decoded.contains(&time) {
+                continue;
+            }
+            let bytes = self.read_jpeg(event, time, path)?;
+            crate::images::validate_jpeg(&bytes, self.recording.screen).map_err(|_| {
+                self.fail(format!("line {}: invalid JPEG frame={time}ms", event.line))
+            })?;
+            decoded.insert(time);
+        }
+        Ok(())
+    }
+
     pub fn finish(&self, reason: &str, runs: i32) -> Result<usize, String> {
         let event = self.next_action()?;
         if let Kind::Exit {
@@ -146,6 +179,7 @@ impl Replay {
                     &format!("{} (no screenshot consumed)", exit_label(reason, runs)),
                 ));
             }
+            self.validate_skipped_frames()?;
             return Ok(self.matched.get());
         }
         Err(self.difference(event, &exit_label(reason, runs)))
@@ -218,15 +252,14 @@ impl Port for Replay {
                 self.difference(event, "screenshot (capture schedule exhausted)"),
             ));
         };
-        let (time, path) = self.recording.frame_at(frame_until).ok_or_else(|| {
-            AutomataError::Platform(self.fail(format!("line {}: missing frame", event.line)))
-        })?;
-        let bytes = read_frame(path).map_err(|_| {
-            AutomataError::Platform(self.fail(format!(
-                "line {}: cannot read frame at {time}ms",
-                event.line
-            )))
-        })?;
+        let (time, path) = self
+            .frame_at(event, frame_until)
+            .map_err(AutomataError::Platform)?;
+        let bytes = self
+            .read_jpeg(event, time, path)
+            .map_err(AutomataError::Platform)?;
+        // Platform::take_screenshot decodes every returned JPEG before the run can succeed.
+        self.decoded_frames.borrow_mut().insert(time);
         self.last_capture.set(Some((event.t, time)));
         self.advance(event);
         Ok(bytes)
@@ -264,7 +297,7 @@ mod tests {
             "{SHOT}{TAP}{SWIPE}{}{}{}",
             SWIPE.replace("swipe", "scroll"),
             SHOT.replace("10", "100000001"),
-            EXIT
+            EXIT.replace("38", "100000001")
         ));
         dir.write("frames/00000010.jpg", "exact");
         dir.write("frames/11.jpg", "future");
@@ -386,15 +419,44 @@ mod tests {
         let r = Replay::new(dir.open().unwrap()).unwrap();
         r.screenshot_jpeg().unwrap();
         assert_eq!(r.finish("LimitRuns", 1), Ok(0));
-        for events in [
-            format!("{SHOT}{}{EXIT}", PINCH.replace("false", "true")),
-            SHOT.to_string(),
-            format!("{}{EXIT}", SHOT.replace("10", "8")),
-            EXIT.to_string(),
-        ] {
+        dir.write(
+            "events.jsonl",
+            &format!("{SHOT}{}{EXIT}", PINCH.replace("false", "true")),
+        );
+        let r = Replay::new(dir.open().unwrap()).unwrap();
+        r.screenshot_jpeg().unwrap();
+        assert!(
+            r.finish("LimitRuns", 1)
+                .unwrap_err()
+                .contains("line 2: recorded performed pinch")
+        );
+        dir.write(
+            "events.jsonl",
+            &format!("{}{EXIT}", SHOT.replace("10", "8")),
+        );
+        let r = Replay::new(dir.open().unwrap()).unwrap();
+        assert!(r.screenshot_jpeg().is_err());
+        assert!(
+            r.finish("LimitRuns", 1)
+                .unwrap_err()
+                .contains("line 1: no frame")
+        );
+        for events in [SHOT.to_string(), EXIT.to_string()] {
             dir.write("events.jsonl", &events);
             assert!(Replay::new(dir.open().unwrap()).is_err());
         }
+    }
+
+    #[test]
+    fn missing_skipped_frame_blocks_an_otherwise_matching_exit() {
+        let dir = Fixture::new(&format!("{SHOT}{}{EXIT}", SHOT.replace("10", "8")));
+        let r = Replay::new(dir.open().unwrap()).unwrap();
+        r.screenshot_jpeg().unwrap();
+        assert!(
+            r.finish("LimitRuns", 1)
+                .unwrap_err()
+                .contains("line 2: no frame")
+        );
     }
 
     #[test]

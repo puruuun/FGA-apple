@@ -59,6 +59,7 @@ def open_board(create, name, sleep):
     port = create()
     try:
         port.port = name
+        port.exclusive = True
         port.baudrate = 115200
         port.timeout = 0.2
         port.write_timeout = 1

@@ -27,6 +27,12 @@ pub enum Gesture {
 }
 
 pub trait Port: Clock + ScriptControl {
+    fn prepare(
+        &self,
+        _make: &dyn Fn() -> AutomataResult<crate::screen_guard::ScreenGuard>,
+    ) -> AutomataResult<()> {
+        Ok(())
+    }
     fn message(&self, name: &'static str);
     fn screenshot_jpeg(&self) -> AutomataResult<Vec<u8>>;
     fn gesture(&self, gesture: Gesture) -> AutomataResult<()>;

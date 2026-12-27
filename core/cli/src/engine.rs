@@ -3,11 +3,11 @@ use crate::{
     port::{Gesture, Port, Screen},
 };
 use automata::{
-    AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GestureService,
-    HighlightColor, Location, OcrService, OcrText, PlatformImpl, PlatformPrefs, RealClicker,
-    RealHighlighter, RealImageMatcher, RealScale, RealSwiper, RealTransformer, RealWaiter, Region,
-    Scale, Screenshot, ScreenshotManager, ScreenshotService, Size, StandardAutomataApi,
-    TextLineOcrOptions, VisionPattern,
+    AutomataError, AutomataResult, Clock, ColorManager, ExitManager, GameAreaManager,
+    GestureService, HighlightColor, Location, OcrService, OcrText, PlatformImpl, PlatformPrefs,
+    RealClicker, RealHighlighter, RealImageMatcher, RealScale, RealSwiper, RealTransformer,
+    RealWaiter, Region, Scale, Screenshot, ScreenshotManager, ScreenshotService, Size,
+    StandardAutomataApi, TextLineOcrOptions, VisionPattern,
 };
 use scripts::{
     entrypoints::auto_battle::{AutoBattle, AutoBattleExit},
@@ -244,6 +244,17 @@ fn execute(
         QuestItemLocations::new(transforms.clone())?,
         BondLocations::new(transforms)?,
     )?;
+    port_ref.prepare(&|| {
+        crate::screen_guard::ScreenGuard::new(
+            size,
+            platform.target,
+            (area.game_area() * scale.screen_to_image().unwrap_or(1.0))?,
+            platform.prefs().min_similarity(),
+            &locations,
+            &transform,
+            &images,
+        )
+    })?;
     let fgo = FgoAutomataApi::new(&api, prefs, &images, &locations, &platform);
     let support = RealSupportScreen::new(&fgo, &swipe);
     let picker = SupportClassPicker::new(&support, run.supported());
@@ -267,7 +278,10 @@ mod tests {
     use scripts::entrypoints::auto_battle::ExitReason;
     use std::cell::RefCell;
     #[derive(Default)]
-    struct Fake(RefCell<Vec<Gesture>>);
+    struct Fake {
+        gestures: RefCell<Vec<Gesture>>,
+        guard: Option<std::cell::OnceCell<crate::screen_guard::ScreenGuard>>,
+    }
     impl Clock for Fake {
         fn now(&self) -> Duration {
             Duration::ZERO
@@ -288,12 +302,21 @@ mod tests {
         }
     }
     impl Port for Fake {
+        fn prepare(
+            &self,
+            make: &dyn Fn() -> AutomataResult<crate::screen_guard::ScreenGuard>,
+        ) -> AutomataResult<()> {
+            if let Some(guard) = &self.guard {
+                assert!(guard.set(make()?).is_ok());
+            }
+            Ok(())
+        }
         fn message(&self, _: &'static str) {}
         fn screenshot_jpeg(&self) -> AutomataResult<Vec<u8>> {
             Ok(vec![1, 2, 3])
         }
         fn gesture(&self, g: Gesture) -> AutomataResult<()> {
-            self.0.borrow_mut().push(g);
+            self.gestures.borrow_mut().push(g);
             Ok(())
         }
     }
@@ -314,7 +337,7 @@ mod tests {
         assert!(gestures.swipe(a, Location::new(0, 720)).is_err());
         assert!(gestures.scroll(Location::new(-1, 0), b).is_err());
         assert_eq!(
-            *fake.0.borrow(),
+            *fake.gestures.borrow(),
             [
                 Gesture::Tap {
                     x: 1279,
@@ -348,6 +371,93 @@ mod tests {
     }
 
     #[test]
+    fn expired_party_and_result_taps_need_the_right_marker_and_exact_target() {
+        use image::{ExtendedColorType, GrayImage, Luma, codecs::jpeg::JpegEncoder, imageops};
+        use scripts::{
+            enums::game_server_enum::GameServer,
+            prefs::{battle_config::BattleConfig, pref_maker::PrefStore, preferences::PrefsCore},
+        };
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let assets = path.join("../../fga/app/src/main/assets");
+        let templates = path.join("../testdata/synthetic/harness/En");
+        let store = PrefStore::new();
+        let config = BattleConfig::from_store("", &store);
+        // Physical taps from the Kotlin auto_battle_turn_wait traces.
+        for (width, height, plane_width, party, result, icon_x) in [
+            (1280, 720, 1280, (1200, 675), (800, 675), 208),
+            (2622, 1206, 1565, (2329, 1072), (1579, 1131), 350),
+            (2400, 1080, 1600, (2138, 960), (1440, 1013), 368),
+        ] {
+            let prefs = Preferences::new(
+                PrefsCore::from_store(&store),
+                GameServer::Kr,
+                Default::default(),
+            );
+            let port = Rc::new(Fake {
+                guard: Some(std::cell::OnceCell::new()),
+                ..Fake::default()
+            });
+            let out = run(
+                port.clone(),
+                &prefs,
+                SupportedRun::check(&config, &prefs).unwrap(),
+                Screen::checked(width, height).unwrap(),
+                &assets,
+                path,
+            )
+            .unwrap();
+            assert!(matches!(out.reason, ExitReason::Unexpected(_)));
+            let guard = port.guard.as_ref().unwrap().get().unwrap();
+            for ((x, y), name, px, py, other) in [
+                (
+                    party,
+                    "selected_party.png",
+                    i64::from(plane_width / 2),
+                    41,
+                    result,
+                ),
+                (result, "result.png", icon_x, 182, party),
+            ] {
+                let marker = image::open(templates.join(name)).unwrap().to_luma8();
+                let mut area = GrayImage::from_pixel(plane_width, 720, Luma([90]));
+                imageops::replace(&mut area, &marker, px, py);
+                let frame = imageops::resize(
+                    &area,
+                    width as u32,
+                    height as u32,
+                    imageops::FilterType::Nearest,
+                );
+                let mut jpeg = Vec::new();
+                JpegEncoder::new_with_quality(&mut jpeg, 100)
+                    .encode(
+                        frame.as_raw(),
+                        width as u32,
+                        height as u32,
+                        ExtendedColorType::L8,
+                    )
+                    .unwrap();
+                let tap = |x, y| Gesture::Tap { x, y, times: 1 };
+                assert!(guard.confirms(&jpeg, tap(x, y)).unwrap(), "{width} {name}");
+                assert!(!guard.confirms(&jpeg, tap(x + 1, y)).unwrap());
+                assert!(!guard.confirms(&jpeg, tap(other.0, other.1)).unwrap());
+                assert!(
+                    !guard
+                        .confirms(
+                            &jpeg,
+                            Gesture::Swipe {
+                                x1: x,
+                                y1: y,
+                                x2: x,
+                                y2: y + 1
+                            }
+                        )
+                        .unwrap()
+                );
+            }
+        }
+    }
+
+    #[test]
     fn checked_battle_stops_on_invalid_frame_before_any_gesture() {
         use scripts::{
             enums::game_server_enum::GameServers,
@@ -376,7 +486,7 @@ mod tests {
             );
             assert_eq!(exit.state.times_refilled, 0);
             assert_eq!(exit.state.times_ran, 0);
-            assert!(port.0.borrow().is_empty());
+            assert!(port.gestures.borrow().is_empty());
         }
     }
 }

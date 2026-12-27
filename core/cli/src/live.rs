@@ -1,6 +1,7 @@
 use crate::port::{Gesture, MAX_JPEG_BYTES, Port, Screen};
+use crate::screen_guard::ScreenGuard;
 use automata::{AutomataError, AutomataResult, Clock, ScriptAbortException, ScriptControl, Sleep};
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -58,6 +59,7 @@ pub struct Live {
     stopped: Cell<bool>,
     error: Cell<Option<&'static str>>,
     valid_until: Cell<Option<Instant>>,
+    guard: OnceCell<ScreenGuard>,
 }
 
 impl Live {
@@ -84,6 +86,7 @@ impl Live {
             stopped: Cell::new(false),
             error: Cell::new(None),
             valid_until: Cell::new(None),
+            guard: OnceCell::new(),
         };
         live.check().map_err(|e| e.to_string())?;
         if let Some((lo, hi)) = avoid {
@@ -160,7 +163,7 @@ impl Live {
         ))
     }
 
-    fn send(&self, line: &str, timeout: Duration) -> AutomataResult<()> {
+    fn send(&self, pending: Gesture, line: &str, timeout: Duration) -> AutomataResult<()> {
         self.check()?;
         let deadline = self
             .valid_until
@@ -169,8 +172,15 @@ impl Live {
         // Scripted waits and repeated result taps can outlast the last capture.
         if Instant::now() > deadline {
             let bytes = self.screenshot_jpeg()?;
-            crate::images::validate_jpeg(&bytes, self.screen)
-                .map_err(|_| self.fail("invalid refreshed frame"))?;
+            let confirmed = match self.guard.get() {
+                Some(guard) => guard
+                    .confirms(&bytes, pending)
+                    .map_err(|_| self.fail("invalid refreshed frame"))?,
+                None => false,
+            };
+            if !confirmed {
+                return Err(self.fail("expired input no longer matches the screen"));
+            }
             if self
                 .valid_until
                 .get()
@@ -178,6 +188,9 @@ impl Live {
             {
                 return Err(self.fail("refreshed frame expired"));
             }
+            // This check authorizes a single tap, not another gesture.
+            self.valid_until.set(Some(deadline));
+            self.check()?;
         }
         if self.dry_run {
             eprintln!("[dry-run] {line}");
@@ -227,6 +240,12 @@ impl Clock for Live {
 }
 
 impl Port for Live {
+    fn prepare(&self, make: &dyn Fn() -> AutomataResult<ScreenGuard>) -> AutomataResult<()> {
+        self.guard
+            .set(make()?)
+            .map_err(|_| self.fail("session already prepared"))
+    }
+
     fn message(&self, name: &'static str) {
         eprintln!("[script] {name}");
     }
@@ -261,7 +280,7 @@ impl Port for Live {
                 }
                 let line = format!("TAP {x} {y} {}", self.timing.click_hold_ms);
                 for _ in 0..times {
-                    self.send(&line, COMMAND_TIMEOUT)?;
+                    self.send(gesture, &line, COMMAND_TIMEOUT)?;
                 }
                 self.timing.click_wait_ms
             }
@@ -274,6 +293,7 @@ impl Port for Live {
                     self.timing.swipe_ms
                 };
                 self.send(
+                    gesture,
                     &format!("SWIPE {x1} {y1} {x2} {y2} {duration}"),
                     COMMAND_TIMEOUT + Duration::from_millis(duration),
                 )?;
@@ -545,12 +565,8 @@ mod tests {
     }
 
     #[test]
-    fn after_a_long_scripted_wait_only_valid_refresh_allows_input() {
-        for (bytes, age, ok) in [
-            (jpeg(), 1, true),
-            (jpeg(), 2001, false),
-            (vec![0, 1], 1, false),
-        ] {
+    fn a_fresh_jpeg_without_screen_evidence_never_authorizes_an_expired_input() {
+        for (bytes, age) in [(jpeg(), 1), (jpeg(), 2001), (vec![0, 1], 1)] {
             let mut fake = Fake::new(&[STAT, "OK", "OK", "OK"]);
             fake.frames[0].1 = 2000;
             fake.frames.push_back((bytes, age));
@@ -558,9 +574,9 @@ mod tests {
             let live = fake.open(BAND).unwrap();
             live.screenshot_jpeg().unwrap();
             live.sleep(Duration::from_millis(1)).unwrap();
-            assert_eq!(live.gesture(TAP).is_ok(), ok);
+            assert!(live.gesture(TAP).is_err());
             assert_eq!(log.borrow().frames, 2);
-            assert_eq!(log.borrow().commands.len(), if ok { 4 } else { 2 });
+            assert_eq!(log.borrow().commands.len(), 2);
         }
     }
     #[test]

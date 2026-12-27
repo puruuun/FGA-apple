@@ -160,3 +160,70 @@ fn matching_thresholds_stay_in_the_original_fine_tuning_range() {
         }
     }
 }
+
+#[test]
+fn check_rejects_unknown_selections_before_defaults_hide_them() {
+    let case = Fixture::new();
+    for (key, config) in [
+        (
+            "autoskill_party",
+            json!({"battleConfig":{"autoskill_party":"unpublished"}}),
+        ),
+        (
+            "autoskill_support_class",
+            json!({"battleConfig":{"autoskill_support_class":"unpublished"}}),
+        ),
+        (
+            "battle_config_mat",
+            json!({"battleConfig":{"battle_config_mat":["unpublished"]}}),
+        ),
+        (
+            "selected_boost_item",
+            json!({"global":{"selected_boost_item":"unpublished"}}),
+        ),
+    ] {
+        let file = case.write("cfg.json", config.to_string());
+        let output = case.run("check", &file, &[]);
+        assert!(!output.status.success(), "{key}");
+        assert!(text(&output).contains(key));
+        assert!(!text(&output).contains("unpublished"));
+    }
+}
+
+#[test]
+fn check_validates_turns_only_when_the_server_uses_them() {
+    let case = Fixture::new();
+    for server in ["Kr", "Jp", "Jp BFGO", "En", "En BFGO", "Cn", "Tw"] {
+        for (enabled, turns) in [
+            (true, "unpublished"),
+            (false, "unpublished"),
+            (true, ""),
+            (true, "0"),
+        ] {
+            let config = json!({"server":server,"battleConfig":{
+                "turn_limit_retreat_enabled":enabled,"turn_limit_retreat_turns":turns
+            }});
+            let file = case.write("cfg.json", config.to_string());
+            let output = case.run("check", &file, &[]);
+            let invalid =
+                enabled && turns == "unpublished" && matches!(server, "Kr" | "Jp" | "Jp BFGO");
+            assert_eq!(
+                output.status.success(),
+                !invalid,
+                "{server} enabled={enabled}"
+            );
+            assert!(!text(&output).contains("unpublished"));
+        }
+    }
+}
+
+#[test]
+fn check_keeps_empty_and_default_selections() {
+    let case = Fixture::new();
+    for (class, boost) in [("", ""), ("None", "-1"), ("Saber", "-1")] {
+        let config = json!({"global":{"selected_boost_item":boost},
+            "battleConfig":{"autoskill_support_class":class,"battle_config_mat":[]}});
+        let file = case.write("cfg.json", config.to_string());
+        assert!(case.run("check", &file, &[]).status.success());
+    }
+}
