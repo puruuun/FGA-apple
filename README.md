@@ -8,7 +8,7 @@
 
 최종 목표는 **iPhone과 ESP32 둘만으로** 주회가 도는 것입니다. 그 전 단계로 PC(JVM)에서 스크립트를 돌리는 호스트 버전을 먼저 만듭니다.
 
-[Rust 이식 진행 상황](docs/progress.md) · [개발 절차](docs/agents/development.md) · [검증 기준](docs/agents/testing.md)
+[Rust 이식 진행 상황](docs/progress.md) · [PC 실행기와 녹화 재생](docs/pc-runner.md) · [개발 절차](docs/agents/development.md) · [검증 기준](docs/agents/testing.md)
 
 ## 현재 상태
 

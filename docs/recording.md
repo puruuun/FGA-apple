@@ -1,5 +1,7 @@
 # 호스트 녹화 형식
 
+기존 녹화의 구조 검사와 동작 비교는 [Rust PC 실행기와 녹화 재생](pc-runner.md)을 참고합니다.
+
 `host battle`에 `--record=<폴더>`를 붙이면 한 번의 실행을 폴더 하나에 기록합니다. Rust 코어를 Kotlin 원본과 비교하기 위한 입력이며(`docs/design/0001-rust-core.md` 5절), 이 문서는 읽는 쪽을 만들 수 있을 만큼만 정확하게 형식을 적습니다. 녹화 형식 버전은 `1`입니다.
 
 ```
@@ -64,7 +66,7 @@ UTF-8, 한 줄에 JSON 객체 하나, 줄 끝은 `\n`입니다. 모든 객체에
 {"t":1520,"type":"screenshot"}
 {"t":1810,"type":"tap","x":1310,"y":603,"times":1}
 {"t":2410,"type":"notify","text":"[notify] CEGet"}
-{"t":91200,"type":"exit","reason":"RunLimitReached","runs":1}
+{"t":91200,"type":"exit","reason":"LimitRuns","runs":1}
 ```
 
 `exit` 줄이 없으면 실행이 비정상적으로 끝난 것입니다(프로세스 강제 종료 등). 그런 녹화도 `exit` 앞까지는 읽을 수 있습니다.

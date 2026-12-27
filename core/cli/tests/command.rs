@@ -1,0 +1,162 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::process::Command;
+
+#[test]
+fn help_lists_offline_and_hardware_commands_without_starting_them() {
+    let output = Command::new(env!("CARGO_BIN_EXE_cli"))
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    for name in ["inspect", "replay", "battle", "--dry-run", "--live"] {
+        assert!(help.contains(name), "missing {name}");
+    }
+}
+
+#[test]
+fn unknown_command_is_an_error() {
+    let output = Command::new(env!("CARGO_BIN_EXE_cli"))
+        .arg("unknown")
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+}
+
+#[test]
+fn version_remains_available() {
+    for args in [vec![], vec!["--version"]] {
+        let output = Command::new(env!("CARGO_BIN_EXE_cli"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        assert_eq!(
+            String::from_utf8(output.stdout).unwrap().trim(),
+            env!("CARGO_PKG_VERSION")
+        );
+    }
+}
+
+mod common;
+use common::{Fixture, text};
+use serde_json::json;
+
+#[test]
+fn check_accepts_the_host_config_and_all_servers_without_echoing_private_values() {
+    let case = Fixture::new();
+    for server in ["Kr", "Jp", "En", "Tw", "Cn", "En BFGO", "Jp BFGO"] {
+        let config = json!({
+            "server": server,
+            "global": {"wait_multiplier": 150},
+            "battleConfig": {"support_mode":"First", "name":"unpublished"},
+            "perServer":{"should_limit_runs":true,"limit_runs":"2"}
+        });
+        let file = case.write("config.json", config.to_string());
+        let output = case.run("check", &file, &[]);
+        let msg = text(&output);
+        assert!(output.status.success(), "{msg}");
+        assert!(msg.contains(server) && msg.contains("runs=2"), "{msg}");
+        assert!(!msg.contains("unpublished"));
+    }
+}
+
+#[test]
+fn exported_config_replaces_the_embedded_config_before_the_gate() {
+    let case = Fixture::new();
+    let config = case.write(
+        "run.json",
+        r#"{"server":"Kr","battleConfig":{"support_mode":"First"}}"#,
+    );
+    case.write("export.json", r#"{"command_start_mode":"CardCount"}"#);
+    let rejected = case.run("check", &config, &["--fga=export.json"]);
+    assert!(!rejected.status.success());
+    assert!(text(&rejected).contains("command_start_mode"));
+    assert!(case.run("check", &config, &[]).status.success());
+}
+
+#[test]
+fn check_refuses_malformed_or_unsupported_settings_and_unknown_flags() {
+    let case = Fixture::new();
+    for invalid in [
+        r#"{"server":"Unknown"}"#,
+        r#"{"perServer":{"refill_resource_x":["Copper","SQ"]}}"#,
+        r#"{"perServer":{"refill_resource_x":["Copper","typo"]}}"#,
+        r#"{"perServer":{"refill_resource_x":["Copper"],"selected_apple":"Gold"}}"#,
+        r#"{"perServer":{"refill_resource_x":["Copper"],"copperApple":"-1"}}"#,
+        r#"{"perServer":{"should_limit_runs":true,"limit_runs":"0"}}"#,
+        r#"{"perServer":{"should_limit_runs":true,"limit_runs":"one"}}"#,
+        r#"{"perServer":{"quest_use_teapot":true}}"#,
+        r#"{"global":{"wait_multiplier":0}}"#,
+        r#"{"global":{"screenshot_bond":true}}"#,
+        r#"{"global":{"wait_multiplier":"150"}}"#,
+        r#"{"battleConfig":null}"#,
+        r#"{"battleConfig":{"support_mode":true}}"#,
+        r#"{"perServer":{"should_limit_runs":true,"should_limit_runs":false}}"#,
+        r#"{"server":"unpublished","bad":true}"#,
+        r#"{"server":"Kr","server":"En"}"#,
+        "[]",
+    ] {
+        let file = case.write("config.json", invalid);
+        let result = case.run("check", &file, &[]);
+        assert!(!result.status.success(), "accepted {invalid}");
+        assert!(!text(&result).contains("unpublished"));
+    }
+    let file = case.write("ok.json", "{}");
+    for args in [
+        vec!["--unexpected"],
+        vec!["--live"],
+        vec!["--fga=ok.json", "--fga=ok.json"],
+    ] {
+        assert!(!case.run("check", &file, &args).status.success());
+    }
+}
+
+#[test]
+fn offline_preflight_reports_copper_budget_without_enabling_input() {
+    let case = Fixture::new();
+    let config = case.write("run.json",
+        r#"{"perServer":{"refill_resource_x":["Copper"],"selected_apple":"Copper","copperApple":"3"}}"#);
+    let output = case.run("check", &config, &[]);
+    assert!(output.status.success(), "{}", text(&output));
+    assert!(text(&output).contains("copper=3"));
+}
+
+#[test]
+fn check_verifies_the_battle_parser_modes_and_gesture_durations() {
+    let case = Fixture::new();
+    for invalid in [
+        r#"{"battleConfig":{"autoskill_cmd":"!unpublished!"}}"#,
+        r#"{"battleConfig":{"command_start_mode":"CardCoun"}}"#,
+        r#"{"battleConfig":{"support_mode":"Firstt"}}"#,
+        r#"{"battleConfig":{"support_fallback":"Firstt"}}"#,
+        r#"{"global":{"swipe_duration":0}}"#,
+        r#"{"global":{"click_duration":5000}}"#,
+        r#"{"global":{"click_wait_time":-1}}"#,
+    ] {
+        let file = case.write("config.json", invalid);
+        let result = case.run("check", &file, &[]);
+        assert!(!result.status.success(), "accepted {invalid}");
+        assert!(!text(&result).contains("unpublished"));
+    }
+}
+
+#[test]
+fn matching_thresholds_stay_in_the_original_fine_tuning_range() {
+    let case = Fixture::new();
+    for key in [
+        "min_similarity",
+        "stage_counter_similarity",
+        "mlb_similarity",
+    ] {
+        for level in [0, 49, 50, 100, 101] {
+            let input = case.write("cfg.json", json!({"global":{(key):level}}).to_string());
+            assert_eq!(
+                case.run("check", &input, &[]).status.success(),
+                (50..=100).contains(&level),
+                "{key} at {level}"
+            );
+        }
+    }
+}

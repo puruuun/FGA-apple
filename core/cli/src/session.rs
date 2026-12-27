@@ -1,0 +1,364 @@
+use std::path::Path;
+use std::rc::Rc;
+
+use scripts::entrypoints::auto_battle::ExitReason;
+use scripts::prefs::i_preferences::IPreferences;
+use serde::Deserialize;
+
+use crate::Options;
+use crate::config::{FileConfig, Settings, read_json};
+use crate::live::{Live, Transport};
+use crate::port::Screen;
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Host {
+    frame_url: String,
+    serial_port: Option<String>,
+    screen_width: i32,
+    screen_height: i32,
+    avoid_lo: Option<i32>,
+    avoid_hi: Option<i32>,
+}
+
+#[derive(Clone, Copy)]
+enum Mode {
+    Dry,
+    Live(Option<i32>),
+}
+
+impl Mode {
+    fn parse(options: &mut Options<'_>) -> Result<Self, String> {
+        let dry = options.flag("--dry-run");
+        let live = options.flag("--live");
+        let amount = options
+            .value("--allow-refill")?
+            .map(|n| {
+                n.parse::<i32>()
+                    .ok()
+                    .filter(|n| *n > 0)
+                    .ok_or("--allow-refill requires a positive copper count")
+            })
+            .transpose()?;
+        match (dry, live, amount) {
+            (true, false, None) => Ok(Self::Dry),
+            (false, true, count) => Ok(Self::Live(count)),
+            _ => Err(
+                "choose exactly one of --dry-run and --live, with a refill budget only for --live"
+                    .into(),
+            ),
+        }
+    }
+}
+
+pub fn battle(
+    input: &Path,
+    mut options: Options<'_>,
+    connect: impl FnOnce(&str, Option<&str>) -> Result<Box<dyn Transport>, String>,
+) -> Result<String, String> {
+    let mode = Mode::parse(&mut options)?;
+    let host = options
+        .value("--host")?
+        .ok_or("--host=FILE is required for battle")?;
+    let export = options.value("--fga")?.map(Path::new);
+    let assets = crate::assets_dir(&mut options)?;
+    let data = Path::new(options.value("--data")?.unwrap_or("data"));
+    options.finish()?;
+    let settings = FileConfig::load(input, export)?.decode()?;
+    start(
+        &settings,
+        read_json(Path::new(host))?,
+        mode,
+        assets,
+        data,
+        connect,
+    )
+}
+
+fn start(
+    settings: &Settings,
+    host: Host,
+    mode: Mode,
+    assets: &Path,
+    data: &Path,
+    connect: impl FnOnce(&str, Option<&str>) -> Result<Box<dyn Transport>, String>,
+) -> Result<String, String> {
+    let run = settings.checked()?;
+    let screen = Screen::checked(host.screen_width, host.screen_height)?;
+
+    let stop = data.join("stop");
+    if !data.is_dir() || crate::live::stop_requested(&stop)? {
+        return Err("expected a data directory without a stop marker".into());
+    }
+    if !assets.join("En/battle_menu.png").is_file() {
+        return Err("missing En templates under --assets".into());
+    }
+    let (port, avoid) = match mode {
+        Mode::Dry => (None, None),
+        Mode::Live(allow) => {
+            let per = settings.prefs.selected_server_config_pref();
+            if !per.should_limit_runs || per.limit_runs <= 0 {
+                return Err("live input requires a positive run limit".into());
+            }
+            if run.refill().copper_count() != allow {
+                return Err(
+                    "live copper budget must match the configured count (--allow-refill=N)".into(),
+                );
+            }
+            let port = host
+                .serial_port
+                .as_deref()
+                .filter(|s| !s.trim().is_empty())
+                .ok_or("live input requires serialPort")?;
+            let band = host
+                .avoid_lo
+                .zip(host.avoid_hi)
+                .filter(|&(lo, hi)| 0 <= lo && lo < hi && hi <= 32767)
+                .ok_or("live input requires calibrated avoidLo and avoidHi")?;
+            (Some(port), Some(band))
+        }
+    };
+    eprintln!(
+        "{} {}",
+        if avoid.is_some() { "live" } else { "dry-run" },
+        settings.summary(&run)
+    );
+    let device = connect(&host.frame_url, port)?;
+    let live = Rc::new(Live::new(device, screen, avoid, settings.timing, stop)?);
+    let exit = crate::engine::run(live.clone(), &settings.prefs, run, screen, assets, data)?;
+    if let Some(error) = live.failure() {
+        return Err(error);
+    }
+    let reason = crate::exit_name(&exit.reason);
+    let runs = settings.prefs.completed_runs().unwrap_or(0);
+    let report = format!(
+        "exit={reason} runs={runs} refills={}",
+        exit.state.times_refilled
+    );
+    match exit.reason {
+        ExitReason::LimitRuns(_) | ExitReason::StopAfterThisRun => Ok(report),
+        _ => Err(report),
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use std::cell::Cell;
+    use std::fs;
+    use std::time::Duration;
+
+    fn settings(json: serde_json::Value) -> Settings {
+        serde_json::from_value::<FileConfig>(json)
+            .unwrap()
+            .decode()
+            .unwrap()
+    }
+
+    fn host() -> Host {
+        serde_json::from_value(json!({
+            "screenWidth":1280,"screenHeight":720,
+            "frameUrl":"http://frames.invalid","serialPort":"COM9999",
+            "avoidLo":120,"avoidHi":150
+        }))
+        .unwrap()
+    }
+
+    fn start_with_fake(
+        settings: &Settings,
+        host: Host,
+        mode: Mode,
+        data: &Path,
+        opened: &Cell<usize>,
+    ) -> Result<String, String> {
+        let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fga/app/src/main/assets");
+        start(settings, host, mode, &assets, data, |_, port| {
+            opened.set(opened.get() + 1);
+            assert_eq!(port.is_some(), matches!(mode, Mode::Live(_)));
+            Err("test boundary".into())
+        })
+    }
+
+    #[test]
+    fn explicit_modes_and_flags_are_required() {
+        for flags in [
+            vec![],
+            vec!["--live", "--dry-run"],
+            vec!["--live", "--allow-refill"],
+            vec!["--live", "--allow-refill=0"],
+            vec!["--dry-run", "--allow-refill=3"],
+            vec!["--live", "--live"],
+        ] {
+            let mut args = Options(flags);
+            assert!(Mode::parse(&mut args).and_then(|_| args.finish()).is_err());
+        }
+    }
+
+    #[test]
+    fn unapproved_resource_or_unbounded_runs_never_construct_transport() {
+        let opened = Cell::new(0);
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let unrestricted = settings(json!({}));
+        let copper = settings(
+            json!({"perServer":{"should_limit_runs":true,"limit_runs":"2",
+            "refill_resource_x":["Copper"],"copperApple":"3"}}),
+        );
+        for (input, limit) in [
+            (&unrestricted, None),
+            (&copper, None),
+            (&copper, Some(1)),
+            (&copper, Some(4)),
+        ] {
+            assert!(start_with_fake(input, host(), Mode::Live(limit), root, &opened).is_err());
+        }
+        let mixed = settings(
+            json!({"perServer":{"should_limit_runs":true,"limit_runs":"2","refill_resource_x":["Copper","Gold"],"copperApple":"3"}}),
+        );
+        assert!(start_with_fake(&mixed, host(), Mode::Live(Some(3)), root, &opened).is_err());
+        assert_eq!(opened.get(), 0);
+        assert_eq!(
+            start_with_fake(&copper, host(), Mode::Live(Some(3)), root, &opened).unwrap_err(),
+            "test boundary"
+        );
+        assert_eq!(opened.get(), 1);
+    }
+
+    #[test]
+    fn no_connection_without_calibration_and_no_port_in_dry_run() {
+        let opened = Cell::new(0);
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let config = settings(json!({"perServer":{"should_limit_runs":true,"limit_runs":"1"}}));
+        let mut missing = host();
+        missing.avoid_hi = None;
+        assert!(start_with_fake(&config, missing, Mode::Live(None), root, &opened).is_err());
+        assert_eq!(opened.get(), 0);
+        assert_eq!(
+            start_with_fake(&config, host(), Mode::Dry, root, &opened).unwrap_err(),
+            "test boundary"
+        );
+        assert_eq!(opened.get(), 1);
+    }
+
+    #[test]
+    fn preexisting_stop_is_preserved_and_blocks_start() {
+        let opened = Cell::new(0);
+        let root = std::env::temp_dir().join("codex/pc-runner");
+        fs::create_dir_all(&root).unwrap();
+        let dir = root.join(format!("stop-before-launch-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let stop = dir.join("stop");
+        fs::write(&stop, b"stop").unwrap();
+        let config = settings(json!({"perServer":{"should_limit_runs":true,"limit_runs":"1"}}));
+        assert!(start_with_fake(&config, host(), Mode::Live(None), &dir, &opened).is_err());
+        assert_eq!(opened.get(), 0);
+        assert_eq!(fs::read(&stop).unwrap(), b"stop");
+        fs::remove_file(stop).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn only_waits_get_the_kotlin_wait_multiplier() {
+        let entry = settings(json!({"global":{"wait_multiplier":150}}));
+        let t = entry.timing;
+        assert_eq!(
+            (
+                t.click_hold_ms,
+                t.click_wait_ms,
+                t.swipe_ms,
+                t.swipe_wait_ms
+            ),
+            (50, 450, 300, 1050)
+        );
+    }
+
+    #[test]
+    fn invalid_battle_cannot_start_the_transport() {
+        let cfg = settings(json!({
+            "perServer":{"should_limit_runs":true,"limit_runs":"1"},
+            "battleConfig":{"autoskill_cmd":"!unpublished!"}
+        }));
+        let opened = Cell::new(0);
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let result = start_with_fake(&cfg, host(), Mode::Live(None), root, &opened);
+        assert_eq!(opened.get(), 0);
+        assert_eq!(result.unwrap_err(), "invalid skill command");
+    }
+
+    struct Fake {
+        menu: Option<Vec<u8>>,
+        sent: Rc<std::cell::RefCell<Vec<String>>>,
+    }
+
+    impl Transport for Fake {
+        fn frame(&mut self) -> Result<(Vec<u8>, u64), String> {
+            self.sent.borrow_mut().push("frame".into());
+            self.menu
+                .take()
+                .map(|bytes| (bytes, 0))
+                .ok_or("no more frames".into())
+        }
+
+        fn command(&mut self, line: &str, _: Duration) -> Result<String, String> {
+            self.sent.borrow_mut().push(line.into());
+            match line {
+                "STAT" => Ok("OK connected=1".into()),
+                "AVOID 120 150" => Ok("OK".into()),
+                _ => Err("private".into()),
+            }
+        }
+    }
+
+    // First frame of auto_battle_turn_wait_1280x720.recipe and its Kotlin trace.
+    fn menu() -> Vec<u8> {
+        use image::{ExtendedColorType, GrayImage, Luma, codecs::jpeg::JpegEncoder, imageops};
+        let template = image::load_from_memory(include_bytes!(
+            "../../testdata/synthetic/harness/En/menu.png"
+        ))
+        .unwrap()
+        .to_luma8();
+        let mut background = GrayImage::from_pixel(1280, 720, Luma([100]));
+        imageops::replace(&mut background, &template, 1082, 630);
+        let mut jpeg = Vec::new();
+        JpegEncoder::new_with_quality(&mut jpeg, 100)
+            .encode(background.as_raw(), 1280, 720, ExtendedColorType::L8)
+            .unwrap();
+        jpeg
+    }
+
+    #[test]
+    fn live_script_sends_one_mapped_tap_and_stops_on_lost_ack_while_dry_run_sends_none() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let assets = root.join("../../fga/app/src/main/assets");
+        for mode in [Mode::Live(None), Mode::Dry] {
+            let cfg = settings(json!({
+                "perServer":{"should_limit_runs":true,"limit_runs":"1"},
+                "global":{"wait_multiplier":1,"click_wait_time":0,"ignore_teapot_storm_pod_usage":true},
+                "battleConfig":{"support_mode":"First"}
+            }));
+            let sent = Rc::new(std::cell::RefCell::new(Vec::new()));
+            let result = start(&cfg, host(), mode, &assets, root, |_, port| {
+                assert_eq!(port.is_some(), matches!(mode, Mode::Live(_)));
+                Ok(Box::new(Fake {
+                    menu: Some(menu()),
+                    sent: sent.clone(),
+                }))
+            });
+            match mode {
+                Mode::Live(_) => {
+                    assert_eq!(result.unwrap_err(), "board communication failed");
+                    let expected = format!("TAP {} {} 50", 1145 * 32767 / 1280, 220 * 32767 / 720);
+                    assert_eq!(
+                        *sent.borrow(),
+                        ["STAT", "AVOID 120 150", "frame", &expected]
+                    );
+                }
+                Mode::Dry => {
+                    assert_eq!(result.unwrap_err(), "frame capture failed");
+                    assert_eq!(*sent.borrow(), ["frame", "frame"]);
+                }
+            }
+        }
+    }
+}
