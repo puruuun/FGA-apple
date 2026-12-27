@@ -33,6 +33,7 @@ impl Default for Timing {
 
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_AGE_MS: u64 = 2000;
+const FRAME_POLL: Duration = Duration::from_millis(50);
 const COORD_MAX: i32 = 32767;
 
 pub fn stop_requested(marker: &std::path::Path) -> Result<bool, &'static str> {
@@ -66,6 +67,7 @@ pub struct Live {
     stopped: Cell<bool>,
     error: Cell<Option<&'static str>>,
     valid_until: Cell<Option<Instant>>,
+    last_input_ack: Cell<Option<Instant>>,
     guard: OnceCell<Box<ConfirmTap>>,
 }
 
@@ -93,6 +95,7 @@ impl Live {
             stopped: Cell::new(false),
             error: Cell::new(None),
             valid_until: Cell::new(None),
+            last_input_ack: Cell::new(None),
             guard: OnceCell::new(),
         };
         live.check().map_err(|e| e.to_string())?;
@@ -145,6 +148,13 @@ impl Live {
             return Err(ScriptAbortException.into());
         }
         Ok(())
+    }
+
+    fn wait(&self, duration: Duration) -> AutomataResult<()> {
+        match self.sleep(duration)? {
+            Sleep::Elapsed => Ok(()),
+            Sleep::ExitRequested => Err(ScriptAbortException.into()),
+        }
     }
 
     fn command(&self, line: &str, timeout: Duration) -> AutomataResult<String> {
@@ -217,6 +227,7 @@ impl Live {
             eprintln!("[dry-run] {line}");
         } else {
             self.ack(line, timeout)?;
+            self.last_input_ack.set(Some(Instant::now()));
         }
         Ok(Delivery::Sent)
     }
@@ -273,23 +284,40 @@ impl Port for Live {
     }
 
     fn screenshot_jpeg(&self) -> AutomataResult<Vec<u8>> {
-        self.check()?;
-        let (bytes, age) = self
-            .transport
-            .borrow_mut()
-            .frame()
-            .map_err(|_| self.fail("frame capture failed"))?;
-        let received = Instant::now();
-        self.check()?;
-        if bytes.is_empty() || bytes.len() > MAX_JPEG_BYTES {
-            return Err(self.fail("invalid frame size"));
+        let after = self.last_input_ack.get();
+        if let Some(ack) = after
+            && let Some(delay) = FRAME_POLL.checked_sub(ack.elapsed())
+        {
+            self.wait(delay)?;
         }
-        if age > MAX_AGE_MS {
-            return Err(self.fail("stale frame"));
+        loop {
+            self.check()?;
+            let requested = Instant::now();
+            let (bytes, age) = self
+                .transport
+                .borrow_mut()
+                .frame()
+                .map_err(|_| self.fail("frame capture failed"))?;
+            let received = Instant::now();
+            self.check()?;
+            if bytes.is_empty() || bytes.len() > MAX_JPEG_BYTES {
+                return Err(self.fail("invalid frame size"));
+            }
+            if age > MAX_AGE_MS {
+                return Err(self.fail("stale frame"));
+            }
+            // mac-capture may publish only every 250 ms. /frame reports the file's
+            // age in whole milliseconds. Require a strictly newer file even when
+            // the request itself took time or the reported age was rounded down.
+            if after.is_some_and(|ack| requested.duration_since(ack).as_millis() <= u128::from(age))
+            {
+                self.wait(FRAME_POLL)?;
+                continue;
+            }
+            self.valid_until
+                .set(Some(received + Duration::from_millis(MAX_AGE_MS - age)));
+            return Ok(bytes);
         }
-        self.valid_until
-            .set(Some(received + Duration::from_millis(MAX_AGE_MS - age)));
-        Ok(bytes)
     }
 
     fn frame_error(&self, _: AutomataError) -> AutomataError {
@@ -328,10 +356,7 @@ impl Port for Live {
                 self.timing.swipe_wait_ms
             }
         };
-        match self.sleep(Duration::from_millis(wait_ms))? {
-            Sleep::Elapsed => Ok(()),
-            Sleep::ExitRequested => Err(ScriptAbortException.into()),
-        }
+        self.wait(Duration::from_millis(wait_ms))
     }
 }
 #[allow(clippy::unwrap_used)]
@@ -393,7 +418,11 @@ mod tests {
 
         // A known two-tap target for the transport protocol tests. Session tests
         // exercise the actual game templates and transitions.
-        fn prepared(mut self, band: Option<(i32, i32)>, timing: Timing) -> Live {
+        fn prepared(self, band: Option<(i32, i32)>, timing: Timing) -> Live {
+            self.with_frames(band, timing, &[10; 3])
+        }
+
+        fn with_frames(mut self, band: Option<(i32, i32)>, timing: Timing, ages: &[u64]) -> Live {
             use image::{GrayImage, Luma, codecs::jpeg::JpegEncoder, imageops};
             let mut frame = GrayImage::from_pixel(1280, 720, Luma([90]));
             imageops::replace(
@@ -404,7 +433,7 @@ mod tests {
             );
             let mut known = Vec::new();
             JpegEncoder::new(&mut known).encode_image(&frame).unwrap();
-            self.frames = vec![(known.clone(), 10); 3].into();
+            self.frames = ages.iter().map(|&age| (known.clone(), age)).collect();
             let live = self.timed(band, timing).unwrap();
             assert!(
                 live.guard
@@ -468,6 +497,47 @@ mod tests {
         assert!(live.gesture(TAP).is_err());
         assert_eq!(log.borrow().commands.len(), 2);
         assert!(live.is_exit_requested());
+    }
+
+    #[test]
+    fn post_ack_capture_skips_cached_frames_even_outside_a_burst() {
+        let fake = Fake::new(&[STAT, "OK", "OK"]);
+        let log = fake.log.clone();
+        let live = fake.with_frames(BAND, FAST, &[0, 900, 10]);
+        live.screenshot_jpeg().unwrap();
+        live.gesture(Gesture::Tap {
+            x: 640,
+            y: 360,
+            times: 1,
+        })
+        .unwrap();
+        live.screenshot_jpeg().unwrap();
+        assert_eq!(log.borrow().frames, 3);
+        assert_eq!(log.borrow().commands.len(), 3);
+    }
+
+    #[test]
+    fn post_ack_capture_requires_new_evidence_before_resuming_a_burst() {
+        for fresh in [false, true] {
+            let mut ages = vec![10, 10, 900];
+            if fresh {
+                ages.push(10);
+            }
+            let fake = Fake::new(&[STAT, "OK", "OK", "OK"]);
+            let log = fake.log.clone();
+            let live = fake.with_frames(BAND, FAST, &ages);
+            live.screenshot_jpeg().unwrap();
+            let result = live.gesture(TAP);
+            assert_eq!(log.borrow().frames, 4);
+            if fresh {
+                result.unwrap();
+                assert_eq!(log.borrow().commands.len(), 4);
+            } else {
+                assert!(result.is_err());
+                assert!(live.is_exit_requested());
+                assert_eq!(log.borrow().commands.len(), 3);
+            }
+        }
     }
 
     #[test]

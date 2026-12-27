@@ -496,12 +496,14 @@ mod tests {
         before: Vec<u8>,
         after: Vec<u8>,
         delay: Duration,
+        stale_age_ms: Option<u64>,
         expected: [(i32, i32); 2],
     ) {
         struct Transition {
             delay: Duration,
             before: Vec<u8>,
             after: Vec<u8>,
+            stale_age_ms: Option<u64>,
             remaining: usize,
             taps: Rc<std::cell::RefCell<Vec<String>>>,
         }
@@ -513,6 +515,8 @@ mod tests {
                     .ok_or("unexpected extra screenshot")?;
                 if self.taps.borrow().is_empty() {
                     Ok((self.before.clone(), 0))
+                } else if let Some(age) = self.stale_age_ms.take() {
+                    Ok((self.before.clone(), age))
                 } else {
                     Ok((self.after.clone(), 0))
                 }
@@ -539,6 +543,7 @@ mod tests {
         let result = start(cfg, host(), Mode::Live, &assets, root, |_, _| {
             Ok(Box::new(Transition {
                 delay,
+                stale_age_ms,
                 remaining: 10,
                 before,
                 after,
@@ -551,29 +556,39 @@ mod tests {
         assert_eq!(result.unwrap_err(), "board communication failed");
     }
 
-    #[test]
-    fn result_burst_stops_on_transition_and_returns_to_detection() {
+    fn check_result_transition(delay: Duration, stale_age_ms: Option<u64>) {
         let cfg = settings(
             json!({"perServer":{"should_limit_runs":true,"limit_runs":"1"},
             "global":{"wait_multiplier":1,"ignore_teapot_storm_pod_usage":true}}),
         );
+        check_burst_transition(
+            &cfg,
+            marked_frame(
+                include_bytes!("../../testdata/synthetic/harness/Kr/result.png"),
+                208,
+                182,
+            ),
+            marked_frame(
+                include_bytes!("../../testdata/synthetic/harness/Kr/mat_rewards.png"),
+                1053,
+                626,
+            ),
+            delay,
+            stale_age_ms,
+            [(800, 675), (1110, 643)],
+        );
+    }
+
+    #[test]
+    fn result_burst_stops_on_transition_and_returns_to_detection() {
         for delay in [Duration::from_millis(210), Duration::from_millis(2050)] {
-            check_burst_transition(
-                &cfg,
-                marked_frame(
-                    include_bytes!("../../testdata/synthetic/harness/Kr/result.png"),
-                    208,
-                    182,
-                ),
-                marked_frame(
-                    include_bytes!("../../testdata/synthetic/harness/Kr/mat_rewards.png"),
-                    1053,
-                    626,
-                ),
-                delay,
-                [(800, 675), (1110, 643)],
-            );
+            check_result_transition(delay, None);
         }
+    }
+
+    #[test]
+    fn stale_result_after_ack_does_not_repeat_tap() {
+        check_result_transition(Duration::from_millis(210), Some(400));
     }
 
     #[test]
@@ -592,6 +607,7 @@ mod tests {
             ),
             menu(),
             Duration::from_millis(210),
+            None,
             [(640, 50), (1145, 220)],
         );
     }
@@ -657,6 +673,7 @@ mod tests {
             before,
             menu(),
             Duration::from_millis(210),
+            None,
             [(640, 275), (1145, 220)],
         );
     }
