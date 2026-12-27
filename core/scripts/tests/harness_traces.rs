@@ -174,6 +174,8 @@ scenarios!(
     battle_master_skills_found,
     battle_master_skills_found_2622x1206,
     battle_master_skills_found_2400x1080,
+    battle_servant_skills_2622x1206,
+    battle_servant_skills_2400x1080,
     battle_master_skills_not_found,
     battle_skill_targets,
     battle_auto_choose_target,
@@ -709,6 +711,8 @@ fn rust_candidates_are_kotlins_positions_with_close_scores() {
         "v_tie_tiny_20_2_f",
         "battle_master_skills_found_2622x1206",
         "battle_master_skills_found_2400x1080",
+        "battle_servant_skills_2622x1206",
+        "battle_servant_skills_2400x1080",
     ] {
         let i = inputs(name);
         assert_eq!(i.kotlin.len(), i.rust.len(), "{name}");
