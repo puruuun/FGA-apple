@@ -367,6 +367,44 @@ fn copper_refill_is_verifiable_offline_without_changing_the_profile() {
 }
 
 #[test]
+fn direct_card_shortage_matches_only_the_recorded_exit_and_completed_runs() {
+    let case = sample(1280, 720);
+    let mut meta: Value =
+        serde_json::from_slice(&fs::read(case.0.join("meta.json")).unwrap()).unwrap();
+    // Kotlin Card.kt exits before the first face-card tap when &bbb is unavailable.
+    meta["battleConfig"]["autoskill_cmd"] = json!("&bbb");
+    case.write("meta.json", meta.to_string());
+    let mut events = read_events(&case);
+    let first_card = events.iter().filter(|e| e["type"] == "tap").nth(4).unwrap()["t"]
+        .as_u64()
+        .unwrap();
+    events.retain(|e| e["t"].as_u64().unwrap() < first_card);
+    events.push(json!({"t":first_card,"type":"exit","reason":"DirectCardsUnavailable","runs":0}));
+    write_events(&case, &events);
+    let output = replay(&case);
+    assert!(output.status.success(), "{}", text(&output));
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap().trim(),
+        "matched=4 exit=DirectCardsUnavailable runs=0 refills=0"
+    );
+
+    for (reason, runs) in [("LimitRuns", 0), ("DirectCardsUnavailable", 1)] {
+        let exit = events.last_mut().unwrap();
+        exit["reason"] = json!(reason);
+        exit["runs"] = json!(runs);
+        write_events(&case, &events);
+        let mismatch = replay(&case);
+        assert!(!mismatch.status.success());
+        let message = text(&mismatch);
+        assert!(
+            message.contains("actual exit DirectCardsUnavailable runs=0"),
+            "{message}"
+        );
+        assert!(!message.contains("&bbb"));
+    }
+}
+
+#[test]
 fn copper_exhaustion_matches_the_recorded_stop_without_changing_the_budget() {
     let config = json!({
         "server":"Kr", "global":{"ignore_teapot_storm_pod_usage":true},

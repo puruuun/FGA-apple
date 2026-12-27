@@ -178,7 +178,7 @@ impl Replay {
         } = &event.kind
             && expected == reason
             && *count == runs
-            && normal_reason(reason)
+            && comparable_exit(reason)
         {
             if self.last_capture.get().is_none() {
                 return Err(self.difference(
@@ -193,13 +193,15 @@ impl Replay {
     }
 }
 
-fn normal_reason(reason: &str) -> bool {
+// Compare Kotlin AutoBattle.ExitReason outcomes, excluding setup errors, aborts
+// and Rust-only safety stops. The v1 host records the class name, not card data.
+fn comparable_exit(reason: &str) -> bool {
     matches!(
         reason,
         "CEGet"
             | "FirstClearRewards"
             | "InventoryFull"
-            | "PodUseConfirmation"
+            | "DirectCardsUnavailable"
             | "LimitRuns"
             | "StopAfterThisRun"
             | "OutOfCommandSpells"
@@ -215,7 +217,7 @@ fn normal_reason(reason: &str) -> bool {
 }
 
 fn exit_label(reason: &str, runs: i32) -> String {
-    let name = if normal_reason(reason) {
+    let name = if comparable_exit(reason) {
         reason
     } else {
         "<unrecognized or failed exit>"
@@ -511,6 +513,17 @@ mod tests {
                 .unwrap_err()
                 .contains("no screenshot consumed")
         );
+    }
+
+    #[test]
+    fn a_rust_only_pod_safety_stop_cannot_match_a_kotlin_recording() {
+        let dir = Fixture::new(&format!(
+            "{SHOT}{}",
+            EXIT.replace("LimitRuns", "PodUseConfirmation")
+        ));
+        let r = Replay::new(dir.open().unwrap()).unwrap();
+        r.screenshot_jpeg().unwrap();
+        assert!(r.finish("PodUseConfirmation", 1).is_err());
     }
 
     #[test]
