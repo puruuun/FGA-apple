@@ -365,3 +365,22 @@ fn copper_refill_is_verifiable_offline_without_changing_the_profile() {
     assert!(!limited.status.success());
     assert!(text(&limited).contains("APRanOut"), "{}", text(&limited));
 }
+
+#[test]
+fn copper_exhaustion_matches_the_recorded_stop_without_changing_the_budget() {
+    let config = json!({
+        "server":"Kr", "global":{"ignore_teapot_storm_pod_usage":true},
+        "perServer":{"refill_resource_x":["Copper"],"selected_apple":"Copper","copperApple":"1"}
+    });
+    let case = render(1280, 720, "auto_battle_copper_exhausted", config.clone());
+    let output = replay(&case);
+    assert!(output.status.success(), "{}", text(&output));
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap().trim(),
+        "matched=12 exit=APRanOut runs=1 refills=1"
+    );
+    assert_eq!(
+        fs::read_to_string(case.0.join("run.json")).unwrap(),
+        config.to_string()
+    );
+}

@@ -30,7 +30,7 @@ Usage:
              [--fga=FILE] [--assets=DIR] [--data=DIR]
 
 check, inspect and replay are offline. Both battle modes read a frame server.
-Only --live can send input. AP refills are only supported in offline checks and replays.";
+Only --live can send input. AP recovery, master skills and order change are offline only.";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -103,7 +103,7 @@ fn execute(args: &[&str]) -> Result<String, String> {
             let export = options.value("--fga")?.map(Path::new);
             options.finish()?;
             let settings = FileConfig::load(input, export)?.decode()?;
-            Ok(settings.summary(&settings.checked()?))
+            settings.check_summary()
         }
         "battle" => session::battle(input, options, bridge::open),
         "inspect" => {

@@ -1,5 +1,9 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+mod common;
+use common::{Fixture, text};
+use serde_json::json;
+
 use std::process::Command;
 
 #[test]
@@ -39,9 +43,33 @@ fn version_remains_available() {
     }
 }
 
-mod common;
-use common::{Fixture, text};
-use serde_json::json;
+#[test]
+fn check_requires_a_positive_ce_limit_only_when_enabled() {
+    let case = Fixture::new();
+    for (enabled, limit, valid) in [
+        (true, i32::MIN, false),
+        (true, -1, false),
+        (true, 0, false),
+        (true, 1, true),
+        (true, i32::MAX, true),
+        (false, i32::MIN, true),
+        (false, 0, true),
+    ] {
+        let config =
+            json!({"perServer":{"should_limit_ces":enabled,"limit_ces":limit.to_string()}});
+        let file = case.write("config.json", config.to_string());
+        let output = case.run("check", &file, &[]);
+        assert_eq!(
+            output.status.success(),
+            valid,
+            "{enabled} {limit}: {}",
+            text(&output)
+        );
+        if !valid {
+            assert!(text(&output).contains("limit_ces must be positive"));
+        }
+    }
+}
 
 #[test]
 fn check_accepts_the_host_config_and_all_servers_without_echoing_private_values() {
@@ -121,6 +149,22 @@ fn offline_preflight_reports_copper_budget_without_enabling_input() {
     let output = case.run("check", &config, &[]);
     assert!(output.status.success(), "{}", text(&output));
     assert!(text(&output).contains("copper=3"));
+    assert!(text(&output).contains("AP recovery is offline only"));
+}
+
+#[test]
+fn check_explains_when_master_actions_in_an_export_require_offline_replay() {
+    let case = Fixture::new();
+    let file = case.write("config.json", r#"{"battleConfig":{"autoskill_cmd":"a1"}}"#);
+    let export = case.write("skill.fga", r#"{"autoskill_cmd":"a1,#,x11"}"#);
+    let base = case.run("check", &file, &[]);
+    assert!(base.status.success());
+    assert!(!text(&base).contains("offline only"));
+    let result = case.run("check", &file, &[&format!("--fga={}", export.display())]);
+    assert!(result.status.success(), "{}", text(&result));
+    let output = text(&result);
+    assert!(output.contains("master skills") && output.contains("offline only"));
+    assert!(!output.contains("x11"));
 }
 
 #[test]
@@ -131,6 +175,7 @@ fn check_verifies_the_battle_parser_modes_and_gesture_durations() {
         r#"{"battleConfig":{"command_start_mode":"CardCoun"}}"#,
         r#"{"battleConfig":{"support_mode":"Firstt"}}"#,
         r#"{"battleConfig":{"support_fallback":"Firstt"}}"#,
+        r#"{"battleConfig":{"shuffle_cards":"NoEffectivee"}}"#,
         r#"{"global":{"swipe_duration":0}}"#,
         r#"{"global":{"click_duration":5000}}"#,
         r#"{"global":{"click_wait_time":-1}}"#,

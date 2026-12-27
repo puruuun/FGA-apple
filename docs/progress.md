@@ -2,7 +2,7 @@
 
 [PR #77](https://github.com/puruuun/FGA-apple/pull/77)까지의 회귀 검증과 이 브랜치의 PC 실행기 기준입니다. 단계별 완료 조건은 [설계 4절](design/0001-rust-core.md)에 있습니다.
 
-첫 목표는 iPhone과 ESP32로 본가 FGA의 스크립트 반복 주회를 실행하는 것입니다. 서버 전용 편의 기능, 티포트·스톰 포드 사용은 보류합니다. Rust [코어의 회복 설정](../core/scripts/src/modules/unsupported_settings.rs)은 오프라인에서 동사과 시나리오를 검증합니다. PC 실행기의 두 연결 모드는 AP 회복 설정을 시작 전에 거부합니다.
+첫 목표는 iPhone과 ESP32로 본가 FGA의 스크립트 반복 주회를 실행하는 것입니다. 서버 전용 편의 기능, 티포트·스톰 포드 사용은 보류합니다. Rust [코어의 회복 설정](../core/scripts/src/modules/unsupported_settings.rs)은 오프라인에서 동사과 시나리오를 검증합니다. PC 실행기의 두 연결 모드는 AP 회복, 마스터 스킬과 오더 체인지가 필요한 설정을 시작 전에 거부합니다. [실행기 제한](pc-runner.md#기기-연결-경계)에 간접 호출 조건과 이유를 정리했습니다.
 
 | 단계 | 저장소에서 확인할 수 있는 내용 | 남은 확인 |
 | --- | --- | --- |

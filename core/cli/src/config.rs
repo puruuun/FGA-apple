@@ -11,9 +11,11 @@ use scripts::enums::command_start_mode::CommandStartMode;
 use scripts::enums::game_server_enum::GameServers;
 use scripts::enums::material_enum::MaterialEnum;
 use scripts::enums::refill_resource_enum::RefillResourceEnum;
+use scripts::enums::shuffle_cards_enum::ShuffleCardsEnum;
 use scripts::enums::support_class::SupportClass;
 use scripts::enums::support_selection_mode_enum::SupportSelectionModeEnum;
 use scripts::kotlin::to_int;
+use scripts::models::auto_skill_action::AutoSkillAction;
 use scripts::modules::battle_execution::BattleExecution;
 use scripts::modules::turn_limit_retreat::TurnLimitRetreat;
 use scripts::modules::unsupported_settings::SupportedRun;
@@ -202,12 +204,14 @@ impl FileConfig {
             "support_mode",
             "support_fallback",
             "command_start_mode",
+            "shuffle_cards",
             "autoskill_support_class",
         ] {
             if let Some(value) = self.battle_config.get(key) {
                 let name = value.as_str().ok_or("invalid battle mode")?;
                 let known = match key {
                     "command_start_mode" => CommandStartMode::from_name(name).is_some(),
+                    "shuffle_cards" => ShuffleCardsEnum::from_name(name).is_some(),
                     "autoskill_support_class" => {
                         name.is_empty() || SupportClass::from_name(name).is_some()
                     }
@@ -327,6 +331,9 @@ fn decode_server(values: &Object) -> Result<PerServerConfigPrefs, String> {
     if prefs.should_limit_runs && prefs.limit_runs <= 0 {
         return Err("limit_runs must be positive".into());
     }
+    if prefs.should_limit_ces && prefs.limit_ces <= 0 {
+        return Err("limit_ces must be positive".into());
+    }
     Ok(prefs)
 }
 
@@ -371,7 +378,7 @@ pub fn initialization_error(error: ScriptError) -> String {
 }
 
 impl Settings {
-    pub fn checked(&self) -> Result<SupportedRun<'_>, String> {
+    fn preflight(&self) -> Result<(SupportedRun<'_>, BattleExecution), String> {
         let run =
             SupportedRun::check(&self.battle, &self.prefs).map_err(|reason| match reason {
                 ExitReason::UnsupportedSetting(setting) => {
@@ -380,7 +387,58 @@ impl Settings {
                 _ => "unsupported battle settings".to_owned(),
             })?;
         // Battle::new uses this parser. Fail before constructing any transport.
-        BattleExecution::new(&self.battle).map_err(initialization_error)?;
+        let execution = BattleExecution::new(&self.battle).map_err(initialization_error)?;
+        Ok((run, execution))
+    }
+
+    pub fn checked(&self) -> Result<SupportedRun<'_>, String> {
+        self.preflight().map(|(run, _)| run)
+    }
+
+    fn offline_reason(
+        &self,
+        run: &SupportedRun<'_>,
+        execution: &BattleExecution,
+    ) -> Option<&'static str> {
+        // The host has no visual evidence for the resource on the final confirmation.
+        if run.refill().copper_count().is_some()
+            || self.prefs.selected_server_config_pref().wait_for_ap_regen
+        {
+            return Some(
+                "AP recovery is offline only. Disable refill resources and AP waiting for battle",
+            );
+        }
+        // A timed delay cannot prove that the master menu or party swap dialog is open.
+        // Battle::shuffle_cards also casts master skill C for these two shuffle modes.
+        let shuffle = matches!(
+            execution.shuffle_cards,
+            ShuffleCardsEnum::NoEffective | ShuffleCardsEnum::NoNPMatching
+        );
+        let command = &execution.active().skill_command;
+        let scripted = command.stages().iter().flatten().flatten().any(|action| {
+            matches!(
+                action,
+                AutoSkillAction::MasterSkill(_) | AutoSkillAction::OrderChange(_)
+            )
+        });
+        (shuffle || scripted)
+            .then_some("master skills, order change and master skill shuffles are offline only")
+    }
+
+    pub fn check_summary(&self) -> Result<String, String> {
+        let (run, execution) = self.preflight()?;
+        let summary = self.summary(&run);
+        Ok(match self.offline_reason(&run, &execution) {
+            Some(reason) => format!("{summary}\n{reason}"),
+            None => summary,
+        })
+    }
+
+    pub fn checked_for_session(&self) -> Result<SupportedRun<'_>, String> {
+        let (run, execution) = self.preflight()?;
+        if let Some(reason) = self.offline_reason(&run, &execution) {
+            return Err(reason.into());
+        }
         Ok(run)
     }
 

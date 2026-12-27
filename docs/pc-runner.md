@@ -13,8 +13,8 @@ cargo run --locked -p cli -- check ../configs/first-test.json
 cargo run --locked -p cli -- check ../configs/oberon-test.json
 ```
 
-- 재생 비교만 실행할 때는 `cargo test --locked -p cli --test replay`를 씁니다. 테스트가 [Kotlin 기준 시나리오](../core/testdata/traces/harness/auto_battle_turn_wait_1280x720.recipe)와 같은 합성 화면을 임시 JPEG로 만들고 종료 시 지웁니다. 1280×720, 2622×1206, 2400×1080에서 각각 12개 입력과 1회 완료, `LimitRuns` 종료를 기대합니다. 연속 탭은 횟수를 포함한 입력 1개로 셉니다. 별도 [동사과 시나리오](../core/testdata/traces/harness/auto_battle_copper_refill.recipe)는 오프라인으로 입력 21개, 주회 2회, 회복 2회를 비교합니다.
-- `check`는 서버, 횟수 제한, 동사과 예산을 표시합니다. 설정 형식, 스킬 명령·카드 우선순위, 지원 범위, 입력 시간과 원본 앱의 인식 임계값 범위(50~100)를 검사합니다. 파티 번호는 기본값 `-1` 또는 `0`~`14`입니다. 실행 중 바뀌는 `stop_after_this_run`을 켜는 설정과 인식할 수 없는 `global` 키는 거부합니다. 1회 실행에는 `perServer`의 `should_limit_runs`를 `true`로, `limit_runs`를 문자열 `"1"`로 둡니다. 서포트 이미지 보유 여부와 화면 일치는 별도로 확인해야 합니다. `--fga=FILE`을 지정하면 내보낸 전투 설정이 JSON의 `battleConfig`를 대체합니다.
+- 재생 비교만 실행할 때는 `cargo test --locked -p cli --test replay`를 씁니다. 테스트가 [Kotlin 기준 시나리오](../core/testdata/traces/harness/auto_battle_turn_wait_1280x720.recipe)와 같은 합성 화면을 임시 JPEG로 만들고 종료 시 지웁니다. 1280×720, 2622×1206, 2400×1080에서 각각 12개 입력과 1회 완료, `LimitRuns` 종료를 기대합니다. 연속 탭은 횟수를 포함한 입력 1개로 셉니다. 별도 [동사과 시나리오](../core/testdata/traces/harness/auto_battle_copper_refill.recipe)는 오프라인으로 입력 21개, 주회 2회, 회복 2회를 비교합니다. [예산 소진 시나리오](../core/testdata/traces/harness/auto_battle_copper_exhausted.recipe)는 동사과 1개를 사용한 뒤 다음 회복 요청에서 `APRanOut`으로 종료하는지 확인합니다.
+- `check`는 서버, 횟수 제한, 동사과 예산을 표시합니다. 오프라인에서만 지원하는 설정은 해당 사유도 표시합니다. 주회나 예장 드롭 제한을 켜면 각각 `limit_runs`, `limit_ces`에 양수 문자열을 지정합니다. 설정 형식, 스킬 명령·카드 우선순위, 지원 범위, 입력 시간과 원본 앱의 인식 임계값 범위(50~100)를 검사합니다. 파티 번호는 기본값 `-1` 또는 `0`~`14`입니다. 실행 중 바뀌는 `stop_after_this_run`을 켜는 설정과 인식할 수 없는 `global` 키는 거부합니다. 1회 실행에는 `perServer`의 `should_limit_runs`를 `true`로, `limit_runs`를 문자열 `"1"`로 둡니다. 서포트 이미지 보유 여부와 화면 일치는 별도로 확인해야 합니다. `--fga=FILE`을 지정하면 내보낸 전투 설정이 JSON의 `battleConfig`를 대체합니다.
 - 전송 모듈만 검증하려면 저장소 루트에서 `py -3 -B -m unittest discover tools/ci/tests -p test_pc_transport.py`를 실행합니다. macOS와 Linux에서는 `python3`을 사용합니다. 모든 테스트가 가짜 장치를 사용하며 시리얼 드라이버를 요구하지 않습니다.
 
 ## 기존 녹화 대조하기
@@ -41,5 +41,6 @@ cargo run --release --locked -p cli -- replay /path/to/recording --config=/path/
 - `--data` 폴더를 미리 준비합니다. 그 안에 `stop` 파일이 있으면 시작하지 않습니다. 실행 중 생성하면 이후 입력을 중단합니다. 파일은 실행기가 지우지 않습니다. 폴더에 접근할 수 없거나 응답이 끊겨도 중단합니다. 이미 보낸 명령은 취소할 수 없고 진행 중인 통신은 응답 또는 시간 제한까지 기다릴 수 있습니다.
 - 화면은 가로 방향의 JPEG여야 합니다. 수신 지연을 포함해 2초를 넘긴 화면을 거부합니다. 대기 중 화면이 만료되면 메뉴의 퀘스트 선택, 파티 화면의 출발, 전투 결과 탭에 한해 해당 좌표와 새 화면의 템플릿을 다시 확인합니다. 일치할 때만 한 번 누릅니다. 전투 결과 연속 탭은 응답 후 다음 탭을 보내기 전에도 결과 화면을 재확인합니다. 화면이 바뀌면 남은 탭을 취소하고 다음 화면을 판정합니다. 그 밖의 입력은 판단이 만료되면 실행을 중단합니다. 화면 수신 직후 앱이 전환되는 상황은 감지하지 못할 수 있습니다.
 - **AP 회복은 오프라인에서만 검증합니다.** `check`와 `replay`는 [코어 검사](../core/scripts/src/modules/unsupported_settings.rs)를 통과하는 동사과 설정을 읽고 설정 파일을 변경하지 않습니다. `battle`은 두 모드 모두 회복 자원이 하나라도 지정되거나 `wait_for_ap_regeneration`이 켜져 있으면 연결 전에 거부합니다. 기존 템플릿으로는 소비 직전 확인창에서 동사과를 구별할 수 없습니다. 티포트·스톰 포드 사용과 OCR에 의존하는 선택 기능은 이번 검증 범위에서 제외합니다.
+- **마스터 스킬과 오더 체인지는 오프라인에서만 검증합니다.** 기본 메뉴 대기 1,500ms와 탭 후 대기 300ms에 모의 보드 응답 210ms를 더하면 2초를 넘습니다. 현재 템플릿으로는 메뉴가 열렸는지 확인할 수 없습니다. 두 연결 모드 모두 명령을 해석한 뒤 마스터 스킬과 오더 체인지를 연결 전에 거부합니다. [마스터 스킬 C를 호출하는 셔플](../core/scripts/src/modules/battle.rs) 설정인 `NoEffective`와 `NoNPMatching`도 포함합니다.
 
 합성 재생과 모의 통신으로 확인한 범위는 [진행 상황](progress.md)에 기록합니다. 실제 11-23 두 설정의 녹화 대조와 기기 검증은 별도로 진행합니다.

@@ -70,15 +70,8 @@ fn start(
     data: &Path,
     connect: impl FnOnce(&str, Option<&str>) -> Result<Box<dyn Transport>, String>,
 ) -> Result<String, String> {
-    let run = settings.checked()?;
+    let run = settings.checked_for_session()?;
     let per = settings.prefs.selected_server_config_pref();
-    // The host has no visual evidence for the resource on the final confirmation.
-    if run.refill().copper_count().is_some() || per.wait_for_ap_regen {
-        return Err(
-            "AP recovery is offline only. Disable refill resources and AP waiting for battle"
-                .into(),
-        );
-    }
     let screen = Screen::checked(host.screen_width, host.screen_height)?;
 
     let stop = data.join("stop");
@@ -171,6 +164,25 @@ mod tests {
     }
 
     #[test]
+    fn invalid_ce_limit_never_constructs_transport() {
+        let opened = Cell::new(0);
+        for mode in [Mode::Dry, Mode::Live] {
+            for limit in [i32::MIN, -1, 0] {
+                let config = serde_json::from_value::<FileConfig>(json!({"perServer":{
+                    "should_limit_runs":true,"limit_runs":"1",
+                    "should_limit_ces":true,"limit_ces":limit.to_string()
+                }}))
+                .unwrap();
+                let result = config.decode().and_then(|settings| {
+                    start_with_fake(&settings, host(), mode, Path::new("."), &opened)
+                });
+                assert_eq!(opened.get(), 0);
+                assert_eq!(result.unwrap_err(), "limit_ces must be positive");
+            }
+        }
+    }
+
+    #[test]
     fn explicit_modes_and_flags_are_required() {
         for flags in [
             vec![],
@@ -214,6 +226,47 @@ mod tests {
             }
         }
         assert_eq!(opened.get(), 0);
+    }
+
+    #[test]
+    fn master_menu_actions_are_offline_only_even_when_a_shuffle_calls_them() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let opened = Cell::new(0);
+        for battle in [
+            json!({"autoskill_cmd":"j1k"}),
+            json!({"autoskill_cmd":"a1,#,b,l"}),
+            json!({"autoskill_cmd":"a,x11"}),
+            json!({"shuffle_cards":"NoEffective"}),
+            json!({"shuffle_cards":"NoNPMatching"}),
+        ] {
+            let config = settings(json!({
+                "perServer":{"should_limit_runs":true,"limit_runs":"1"},
+                "battleConfig":battle
+            }));
+            config.checked().unwrap();
+            for mode in [Mode::Live, Mode::Dry] {
+                let error = start_with_fake(&config, host(), mode, root, &opened).unwrap_err();
+                assert_eq!(opened.get(), 0, "{battle}");
+                assert!(error.contains("master skill"), "{error}");
+            }
+        }
+    }
+
+    #[test]
+    fn servant_skills_and_inactive_shuffle_do_not_need_the_master_menu() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let opened = Cell::new(0);
+        for shuffle in ["None", "FirstTurnStartCondition"] {
+            let config = settings(json!({
+                "perServer":{"should_limit_runs":true,"limit_runs":"1"},
+                "battleConfig":{"autoskill_cmd":"a1,b2", "shuffle_cards":shuffle}
+            }));
+            for mode in [Mode::Live, Mode::Dry] {
+                let error = start_with_fake(&config, host(), mode, root, &opened).unwrap_err();
+                assert_eq!(error, "test boundary");
+            }
+        }
+        assert_eq!(opened.get(), 4);
     }
 
     #[test]
